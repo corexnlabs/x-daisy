@@ -1,5 +1,7 @@
 import xas, { autoInstall, install } from './plugin.js';
 import { Xas } from './xas.js';
+import { Dropdown } from './components/dropdown/dropdown.js';
+import { DropdownTrigger } from './components/dropdown/dropdown-trigger.js';
 import { Option } from './components/select/option.js';
 import { Select } from './components/select/select.js';
 import { SelectControl } from './components/select/select-control.js';
@@ -13,6 +15,8 @@ Xas.components.register('select-control', SelectControl);
 Xas.components.register('tabs', Tabs);
 Xas.components.register('tab', Tab);
 Xas.components.register('tab-panel', TabPanel);
+Xas.components.register('dropdown', Dropdown);
+Xas.components.register('dropdown-trigger', DropdownTrigger);
 
 export default xas;
 export { install, autoInstall };
@@ -28,3 +32,5 @@ export { SelectControl } from './components/select/select-control.js';
 export { Tabs } from './components/tabs/tabs.js';
 export { Tab } from './components/tabs/tab.js';
 export { TabPanel } from './components/tabs/tab-panel.js';
+export { Dropdown } from './components/dropdown/dropdown.js';
+export { DropdownTrigger } from './components/dropdown/dropdown-trigger.js';
