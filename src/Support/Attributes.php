@@ -35,6 +35,27 @@ final class Attributes
     }
 
     /**
+     * Keep field directives on the wrapper. The native control receives the rest.
+     *
+     * @return array{0: ComponentAttributeBag, 1: ComponentAttributeBag}
+     */
+    public static function partition(ComponentAttributeBag $attributes): array
+    {
+        $host = [];
+        $control = [];
+
+        foreach ($attributes->getAttributes() as $key => $value) {
+            if (self::onHost($key)) {
+                $host[$key] = $value;
+            } else {
+                $control[$key] = $value;
+            }
+        }
+
+        return [new ComponentAttributeBag($host), new ComponentAttributeBag($control)];
+    }
+
+    /**
      * Fill empty props from the attribute bag, then remove those keys so they do not render.
      *
      * @param  array<string, mixed>  $props
@@ -86,6 +107,16 @@ final class Attributes
         }
 
         return null;
+    }
+
+    private static function onHost(string $key): bool
+    {
+        return $key === 'class'
+            || $key === 'error'
+            || str_starts_with($key, 'x-')
+            || str_starts_with($key, ':')
+            || str_starts_with($key, '@')
+            || str_starts_with($key, 'wire:');
     }
 
     private static function blank(mixed $value): bool

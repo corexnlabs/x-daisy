@@ -24,6 +24,15 @@ final class Modifiers
     public const INPUT_VARIANTS = ['ghost'];
 
     /** @var list<string> */
+    public const TEXTAREA_VARIANTS = ['ghost'];
+
+    /** @var list<string> */
+    public const SELECT_VARIANTS = ['ghost'];
+
+    /** @var list<string> */
+    public const FILE_VARIANTS = ['ghost'];
+
+    /** @var list<string> */
     public const SHAPES = ['square', 'circle'];
 
     /**
@@ -79,6 +88,76 @@ final class Modifiers
     public static function input(?string $color, ?string $variant, ?string $size): array
     {
         return self::classes('input', $color, $variant, self::INPUT_VARIANTS, $size);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function textarea(?string $color, ?string $variant, ?string $size): array
+    {
+        return self::classes('textarea', $color, $variant, self::TEXTAREA_VARIANTS, $size);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function select(?string $color, ?string $variant, ?string $size): array
+    {
+        return self::classes('select', $color, $variant, self::SELECT_VARIANTS, $size);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function file(?string $color, ?string $variant, ?string $size): array
+    {
+        return self::classes('file-input', $color, $variant, self::FILE_VARIANTS, $size);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function checkbox(?string $color, ?string $size): array
+    {
+        return self::classes('checkbox', $color, null, [], $size);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function radio(?string $color, ?string $size): array
+    {
+        return self::classes('radio', $color, null, [], $size);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function toggle(?string $color, ?string $size): array
+    {
+        return self::classes('toggle', $color, null, [], $size);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function range(?string $color, ?string $size, bool $vertical): array
+    {
+        $classes = self::classes('range', $color, null, [], $size);
+
+        if ($vertical) {
+            $classes[] = 'range-vertical';
+        }
+
+        return $classes;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function progress(?string $color): array
+    {
+        return self::classes('progress', $color, null, [], null);
     }
 
     /**

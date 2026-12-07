@@ -71,6 +71,50 @@ class ModifiersTest extends TestCase
         Modifiers::input(null, 'outline', null);
     }
 
+    public function test_textarea_select_and_file_classes_include_color_variant_and_size(): void
+    {
+        $this->assertSame(
+            ['textarea', 'textarea-primary', 'textarea-ghost', 'textarea-sm'],
+            Modifiers::textarea('primary', 'ghost', 'sm'),
+        );
+        $this->assertSame(
+            ['select', 'select-error', 'select-ghost', 'select-lg'],
+            Modifiers::select('error', 'ghost', 'lg'),
+        );
+        $this->assertSame(
+            ['file-input', 'file-input-neutral', 'file-input-ghost', 'file-input-xs'],
+            Modifiers::file('neutral', 'ghost', 'xs'),
+        );
+    }
+
+    public function test_choice_controls_include_color_and_size(): void
+    {
+        $this->assertSame(['checkbox', 'checkbox-primary', 'checkbox-sm'], Modifiers::checkbox('primary', 'sm'));
+        $this->assertSame(['radio', 'radio-accent', 'radio-lg'], Modifiers::radio('accent', 'lg'));
+        $this->assertSame(['toggle', 'toggle-error', 'toggle-xs'], Modifiers::toggle('error', 'xs'));
+        $this->assertSame(['checkbox'], Modifiers::checkbox(null, null));
+    }
+
+    public function test_range_adds_vertical_only_when_requested(): void
+    {
+        $this->assertSame(['range', 'range-primary', 'range-md'], Modifiers::range('primary', 'md', false));
+        $this->assertSame(['range', 'range-primary', 'range-md', 'range-vertical'], Modifiers::range('primary', 'md', true));
+    }
+
+    public function test_progress_includes_color_only(): void
+    {
+        $this->assertSame(['progress', 'progress-primary'], Modifiers::progress('primary'));
+        $this->assertSame(['progress'], Modifiers::progress(null));
+    }
+
+    public function test_unknown_textarea_variant_is_rejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('outline');
+
+        Modifiers::textarea(null, 'outline', null);
+    }
+
     public function test_unknown_button_variant_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);

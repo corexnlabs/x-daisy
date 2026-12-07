@@ -101,6 +101,39 @@ class AttributesTest extends TestCase
         $this->assertSame([], $rest->getAttributes());
     }
 
+    public function test_partition_keeps_field_directives_on_the_host(): void
+    {
+        $attributes = new ComponentAttributeBag([
+            'class' => 'max-w-xs',
+            'error' => 'Required',
+            'x-model' => 'bio',
+            'x-bind:error' => 'invalid',
+            ':class' => 'extra',
+            '@click' => 'save',
+            'wire:model' => 'bio',
+            'name' => 'bio',
+            'placeholder' => 'Bio',
+            'rows' => '4',
+        ]);
+
+        [$host, $control] = Attributes::partition($attributes);
+
+        $this->assertSame([
+            'class' => 'max-w-xs',
+            'error' => 'Required',
+            'x-model' => 'bio',
+            'x-bind:error' => 'invalid',
+            ':class' => 'extra',
+            '@click' => 'save',
+            'wire:model' => 'bio',
+        ], $host->getAttributes());
+        $this->assertSame([
+            'name' => 'bio',
+            'placeholder' => 'Bio',
+            'rows' => '4',
+        ], $control->getAttributes());
+    }
+
     public function test_blank_bag_value_does_not_fill_a_prop(): void
     {
         $attributes = new ComponentAttributeBag([

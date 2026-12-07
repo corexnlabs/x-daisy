@@ -136,6 +136,24 @@ class ComponentsTest extends TestCase
                 'class="btn"',
                 'Filters',
             ],
+            'textarea' => [
+                '<x-ui::textarea label="Bio" placeholder="Bio" />',
+                'input',
+                'class="textarea w-full"',
+                'placeholder="Bio"',
+            ],
+            'select' => [
+                '<x-ui::select label="Owner"><option value="ada">Ada</option></x-ui::select>',
+                'input',
+                'class="select w-full"',
+                'Ada',
+            ],
+            'progress' => [
+                '<x-ui::progress max="100" />',
+                'progress',
+                'class="progress"',
+                'max="100"',
+            ],
         ];
     }
 
@@ -376,6 +394,162 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('<abbr title="Optional">Opt</abbr>', $html);
         $this->assertStringContainsString('Work email', $html);
         $this->assertStringContainsString('<span>0/120</span>', $html);
+    }
+
+    public function test_textarea_keeps_directives_on_the_field_and_attributes_on_the_control(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-ui::textarea
+                label="Bio"
+                label-end="Optional"
+                description="Public"
+                description-end="0/120"
+                color="primary"
+                variant="ghost"
+                size="sm"
+                class="max-w-xs"
+                x-model="bio"
+                wire:model="bio"
+                name="bio"
+                rows="4"
+                placeholder="Bio"
+            />
+        BLADE);
+
+        preg_match('/<fieldset\b[^>]*>/', $html, $fieldset);
+        preg_match('/<textarea\b[^>]*>/', $html, $textarea);
+
+        $this->assertStringContainsString('x-as="input"', $fieldset[0]);
+        $this->assertStringContainsString('x-model="bio"', $fieldset[0]);
+        $this->assertStringContainsString('wire:model="bio"', $fieldset[0]);
+        $this->assertStringContainsString('max-w-xs', $fieldset[0]);
+        $this->assertStringContainsString('textarea textarea-primary textarea-ghost textarea-sm w-full', $textarea[0]);
+        $this->assertStringContainsString('name="bio"', $textarea[0]);
+        $this->assertStringContainsString('rows="4"', $textarea[0]);
+        $this->assertStringContainsString('placeholder="Bio"', $textarea[0]);
+        $this->assertStringContainsString("'textarea-error': \$input.invalid", $textarea[0]);
+        $this->assertStringNotContainsString('x-model', $textarea[0]);
+        $this->assertStringNotContainsString('wire:model', $textarea[0]);
+        $this->assertStringContainsString('Optional', $html);
+        $this->assertStringContainsString('Public', $html);
+        $this->assertStringContainsString('0/120', $html);
+        $this->assertStringNotContainsString('x-as="select"', $html);
+    }
+
+    public function test_select_renders_a_placeholder_option_and_leaves_directives_on_the_field(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-ui::select label="Owner" placeholder="Choose" x-model="owner" name="owner" multiple>
+                <option value="ada">Ada</option>
+            </x-ui::select>
+        BLADE);
+
+        preg_match('/<fieldset\b[^>]*>/', $html, $fieldset);
+        preg_match('/<select\b[^>]*>/', $html, $select);
+
+        $this->assertStringContainsString('x-as="input"', $fieldset[0]);
+        $this->assertStringContainsString('x-model="owner"', $fieldset[0]);
+        $this->assertStringNotContainsString('x-model', $select[0]);
+        $this->assertStringContainsString('name="owner"', $select[0]);
+        $this->assertStringContainsString('multiple', $select[0]);
+        $this->assertStringContainsString('class="select w-full"', $html);
+        $this->assertStringContainsString("'select-error': \$input.invalid", $select[0]);
+        $this->assertStringContainsString('<option value="" disabled selected>Choose</option>', $html);
+        $this->assertStringContainsString('<option value="ada">Ada</option>', $html);
+        $this->assertStringNotContainsString('x-as="select"', $html);
+    }
+
+    public function test_checkbox_puts_the_model_on_the_control_and_an_error_replaces_the_color(): void
+    {
+        $html = Blade::render('<x-ui::checkbox label="Remember me" description="Stay signed in" color="primary" size="sm" name="remember" x-model="remember" />');
+
+        preg_match('/<input\b[^>]*>/', $html, $input);
+
+        $this->assertStringContainsString('type="checkbox"', $input[0]);
+        $this->assertStringContainsString('checkbox checkbox-primary checkbox-sm', $input[0]);
+        $this->assertStringContainsString('x-model="remember"', $input[0]);
+        $this->assertStringContainsString('name="remember"', $input[0]);
+        $this->assertStringContainsString('Remember me', $html);
+        $this->assertStringContainsString('Stay signed in', $html);
+        $this->assertStringNotContainsString('x-as=', $html);
+
+        $invalid = Blade::render('<x-ui::checkbox label="Accept" color="primary" description="Required to continue" error="Please accept" />');
+
+        $this->assertStringContainsString('checkbox-error', $invalid);
+        $this->assertStringNotContainsString('checkbox-primary', $invalid);
+        $this->assertStringContainsString('Please accept', $invalid);
+        $this->assertStringNotContainsString('Required to continue', $invalid);
+    }
+
+    public function test_radio_and_toggle_render_their_native_controls(): void
+    {
+        $radio = Blade::render('<x-ui::radio name="size" value="sm" label="Small" color="accent" size="lg" />');
+        $toggle = Blade::render('<x-ui::toggle label="Alerts" color="success" wire:model="alerts" />');
+
+        preg_match('/<input\b[^>]*>/', $radio, $radioInput);
+        preg_match('/<input\b[^>]*>/', $toggle, $toggleInput);
+
+        $this->assertStringContainsString('type="radio"', $radioInput[0]);
+        $this->assertStringContainsString('radio radio-accent radio-lg', $radioInput[0]);
+        $this->assertStringContainsString('name="size"', $radioInput[0]);
+        $this->assertStringContainsString('value="sm"', $radioInput[0]);
+        $this->assertStringContainsString('Small', $radio);
+        $this->assertStringContainsString('type="checkbox"', $toggleInput[0]);
+        $this->assertStringContainsString('toggle toggle-success', $toggleInput[0]);
+        $this->assertStringContainsString('wire:model="alerts"', $toggleInput[0]);
+        $this->assertStringNotContainsString('x-as=', $radio);
+        $this->assertStringNotContainsString('x-as=', $toggle);
+    }
+
+    public function test_range_and_file_input_keep_the_model_on_the_control(): void
+    {
+        $range = Blade::render('<x-ui::range label="Volume" color="primary" size="md" min="0" max="100" x-model.number="volume" vertical />');
+        $file = Blade::render('<x-ui::file-input label="Avatar" color="neutral" variant="ghost" size="xs" accept="image/*" wire:model="avatar" error="Choose a file" />');
+
+        preg_match('/<input\b[^>]*>/', $range, $rangeInput);
+        preg_match('/<input\b[^>]*>/', $file, $fileInput);
+        preg_match('/<fieldset\b[^>]*>/', $range, $fieldset);
+
+        $this->assertStringContainsString('type="range"', $rangeInput[0]);
+        $this->assertStringContainsString('range range-primary range-md range-vertical', $rangeInput[0]);
+        $this->assertStringContainsString('x-model.number="volume"', $rangeInput[0]);
+        $this->assertStringContainsString('min="0"', $rangeInput[0]);
+        $this->assertStringNotContainsString('w-full', $rangeInput[0]);
+        $this->assertStringNotContainsString('x-model', $fieldset[0]);
+        $this->assertStringContainsString('Volume', $range);
+        $this->assertStringContainsString('type="file"', $fileInput[0]);
+        $this->assertStringContainsString('file-input file-input-error file-input-ghost file-input-xs w-full', $fileInput[0]);
+        $this->assertStringContainsString('accept="image/*"', $fileInput[0]);
+        $this->assertStringContainsString('wire:model="avatar"', $fileInput[0]);
+        $this->assertStringContainsString('Choose a file', $file);
+        $this->assertStringNotContainsString('file-input-neutral', $file);
+        $this->assertStringNotContainsString('x-as=', $range);
+        $this->assertStringNotContainsString('x-as=', $file);
+    }
+
+    public function test_progress_renders_a_bar_or_a_radial_meter(): void
+    {
+        $bar = Blade::render('<x-ui::progress color="primary" x-model="amount" max="100" class="w-56" />');
+        $radial = Blade::render('<x-ui::progress radial color="primary" size="5rem" thickness="4px" x-model="amount" max="100" />');
+        $labeled = Blade::render('<x-ui::progress radial><span>Done</span></x-ui::progress>');
+
+        preg_match('/<progress\b[^>]*>/', $bar, $progress);
+
+        $this->assertStringContainsString('x-as="progress"', $progress[0]);
+        $this->assertStringContainsString('progress progress-primary', $progress[0]);
+        $this->assertStringContainsString('x-model="amount"', $progress[0]);
+        $this->assertStringContainsString('max="100"', $progress[0]);
+        $this->assertStringContainsString('w-56', $progress[0]);
+        $this->assertStringContainsString('radial-progress', $radial);
+        $this->assertStringContainsString('text-primary', $radial);
+        $this->assertStringContainsString('role="progressbar"', $radial);
+        $this->assertStringContainsString('--size: 5rem;', $radial);
+        $this->assertStringContainsString('--thickness: 4px;', $radial);
+        $this->assertStringContainsString('$progress.percentage', $radial);
+        $this->assertStringContainsString('Math.round($progress.percentage)', $radial);
+        $this->assertStringContainsString('Done', $labeled);
+        $this->assertStringNotContainsString('Math.round($progress.percentage)', $labeled);
+        $this->assertStringNotContainsString('progress-primary', $radial);
     }
 
     public function test_button_with_href_renders_an_anchor(): void
