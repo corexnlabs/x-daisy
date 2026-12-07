@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace XDaisy\Tests\Livewire;
 
 use Livewire\Livewire;
+use XDaisy\Tests\Livewire\Fixtures\ButtonHost;
 use XDaisy\Tests\Livewire\Fixtures\Host;
 use XDaisy\Tests\LivewireTestCase;
 
@@ -33,5 +34,14 @@ class ComponentsTest extends LivewireTestCase
         $this->assertStringContainsString('x-as="overlay"', $html);
         $this->assertStringContainsString('x-as="overlay-panel"', $html);
         $this->assertStringContainsString('Active', $html);
+    }
+
+    public function test_button_keeps_wire_click_inside_livewire(): void
+    {
+        $html = Livewire::test(ButtonHost::class)->html();
+
+        $this->assertStringContainsString('wire:click="save"', $html);
+        $this->assertStringContainsString('i-tabler-plus', $html);
+        $this->assertStringContainsString('Save', $html);
     }
 }

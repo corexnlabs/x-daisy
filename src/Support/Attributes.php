@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace XDaisy\Support;
+
+use Illuminate\Support\Str;
+use Illuminate\View\ComponentAttributeBag;
+
+final class Attributes
+{
+    public static function prefixed(ComponentAttributeBag $attributes, string ...$prefixes): ComponentAttributeBag
+    {
+        $forwarded = [];
+
+        foreach ($prefixes as $prefix) {
+            $needle = $prefix.':';
+
+            foreach ($attributes->whereStartsWith($needle)->getAttributes() as $key => $value) {
+                $forwarded[Str::after($key, $needle)] = $value;
+            }
+        }
+
+        return new ComponentAttributeBag($forwarded);
+    }
+
+    public static function exceptPrefixed(ComponentAttributeBag $attributes, string ...$prefixes): ComponentAttributeBag
+    {
+        $needles = array_map(
+            fn (string $prefix): string => $prefix.':',
+            $prefixes,
+        );
+
+        return $attributes->whereDoesntStartWith($needles);
+    }
+
+    /**
+     * Fill empty props from the attribute bag, then remove those keys so they do not render.
+     *
+     * @param  array<string, mixed>  $props
+     * @return array{0: array<string, mixed>, 1: ComponentAttributeBag}
+     */
+    public static function promote(ComponentAttributeBag $attributes, array $props): array
+    {
+        $keys = [];
+
+        foreach ($props as $key => $value) {
+            $kebab = Str::kebab($key);
+            $keys[] = $kebab;
+
+            if ($kebab !== $key) {
+                $keys[] = $key;
+            }
+
+            if (! self::blank($value)) {
+                continue;
+            }
+
+            $fromBag = self::bagValue($attributes, $kebab === $key ? [$key] : [$kebab, $key]);
+
+            if ($fromBag !== null) {
+                $props[$key] = $fromBag;
+            }
+        }
+
+        return [$props, $attributes->except($keys)];
+    }
+
+    /**
+     * @param  list<string>  $keys
+     */
+    private static function bagValue(ComponentAttributeBag $attributes, array $keys): mixed
+    {
+        $values = $attributes->getAttributes();
+
+        foreach ($keys as $key) {
+            if (! array_key_exists($key, $values)) {
+                continue;
+            }
+
+            if (self::blank($values[$key])) {
+                return null;
+            }
+
+            return $values[$key];
+        }
+
+        return null;
+    }
+
+    private static function blank(mixed $value): bool
+    {
+        return $value === null || $value === false || $value === '';
+    }
+}

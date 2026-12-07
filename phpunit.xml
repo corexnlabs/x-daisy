@@ -6,6 +6,9 @@
          cacheDirectory=".phpunit.cache"
 >
     <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
         <testsuite name="Blade">
             <directory>tests/Blade</directory>
         </testsuite>
