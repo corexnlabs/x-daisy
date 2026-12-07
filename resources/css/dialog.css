@@ -1,0 +1,10 @@
+/* Dialogs behind the front one step back. DaisyUI paints every open modal
+   with the same scrim and resets the box transform, both inside a cascade layer. */
+.modal[data-behind]:not([data-behind="0"]) > .modal-box {
+    translate: 0 calc(var(--x-dialog-behind) * -1.75rem);
+    scale: calc(1 - var(--x-dialog-behind) * 0.05);
+}
+
+.modal[open][data-depth]:not([data-depth="0"]) {
+    background-color: transparent;
+}
