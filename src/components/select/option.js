@@ -102,7 +102,15 @@ export class Option extends Component {
     }
 
     textContent() {
-        return normalizeText(this.el.textContent);
+        if (!this.el.querySelector('[data-x-option-selection], [data-x-option-affix]')) {
+            return normalizeText(this.el.textContent);
+        }
+
+        const clone = this.el.cloneNode(true);
+        clone.querySelectorAll('[data-x-option-selection], [data-x-option-affix]').forEach((node) => {
+            node.remove();
+        });
+        return normalizeText(clone.textContent);
     }
 
     resolveLabel() {
@@ -118,7 +126,8 @@ export class Option extends Component {
     }
 
     resolveDescription() {
-        return String(this.attrs.get('description') ?? '').trim();
+        if (this.attrs.has('description')) return String(this.attrs.get('description') ?? '').trim();
+        return normalizeText(this.el.querySelector('[data-x-option-description]')?.textContent ?? '');
     }
 
     descriptionText() {
@@ -133,7 +142,16 @@ export class Option extends Component {
         return this.state?.keywords ?? this.resolveKeywords();
     }
 
+    selectionMarkup() {
+        const template = this.el.querySelector('[data-x-option-selection]');
+        if (!template) return null;
+        const markup = template.innerHTML.trim();
+        return markup === '' ? null : markup;
+    }
+
     resolveSelection() {
+        const markup = this.selectionMarkup();
+        if (markup !== null) return markup;
         if (this.attrs.has('selection')) return String(this.attrs.get('selection') ?? '');
         return this.resolveLabel() || this.resolveValue();
     }
@@ -143,7 +161,7 @@ export class Option extends Component {
     }
 
     hasCustomSelection() {
-        return this.attrs.has('selection');
+        return this.selectionMarkup() !== null || this.attrs.has('selection');
     }
 
     hasSelectedAttribute() {

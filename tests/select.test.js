@@ -116,6 +116,37 @@ describe('headless select and option', () => {
         expect(read(root, '$select.options.map(option => option.value)')).toEqual(['grace']);
     });
 
+    it('publishes selection markup without including it in the label', async () => {
+        const root = mount(`
+            <div x-data="{ owner: 'ada' }" x-as="select" x-model="owner">
+                <button type="button" data-ada x-as="option" value="ada">
+                    <template data-x-option-selection><strong>Ada L.</strong></template>
+                    <span data-x-option-affix data-x-option-description>Platform</span>
+                    Ada Lovelace
+                </button>
+                <button type="button" x-as="option" value="grace" label="Grace Hopper" selection="Grace"></button>
+            </div>
+        `);
+        await settle();
+
+        expect(read(root, '$select.selectedOption.label')).toBe('Ada Lovelace');
+        expect(read(root, '$select.selectedOption.description')).toBe('Platform');
+        expect(read(root, '$select.selectedOption.selection')).toBe('<strong>Ada L.</strong>');
+        expect(read(root, '$select.selectedOption.selectionCustom')).toBe(true);
+        expect(read(root, "$select.options[0].matches('platform')")).toBe(true);
+        expect(read(root, '$select.options[1].selection')).toBe('Grace');
+        expect(read(root, '$select.options[1].selectionCustom')).toBe(true);
+
+        const ada = root.querySelector('[data-ada]');
+        Alpine.destroyTree(ada);
+        ada.remove();
+        await settle();
+
+        expect(read(root, '$select.selectedOption.selection')).toBe('<strong>Ada L.</strong>');
+        expect(read(root, '$select.selectedOption.selectionCustom')).toBe(true);
+        expect(read(root, '$select.selectedOption.attached')).toBe(false);
+    });
+
     it('ignores disabled options and can clear or select every enabled option', async () => {
         const root = mount(`
             <div x-data="{ people: [] }" x-as="select" x-model="people" multiple>
@@ -157,6 +188,7 @@ describe('headless select and option', () => {
         expect(new FormData(root).get('owner')).toBe('ada');
         expect(control.validationMessage).toBe('Choose an owner');
         expect(read(root.querySelector('[x-as=select]'), '$select.invalid')).toBe(true);
+        expect(read(root.querySelector('[x-as=select]'), '$select.validationMessage')).toBe('Choose an owner');
 
         control.value = 'grace';
         control.dispatchEvent(new Event('change', { bubbles: true }));
@@ -164,6 +196,25 @@ describe('headless select and option', () => {
 
         expect(read(root.querySelector('[x-as=select]'), 'owner')).toBe('grace');
         expect(read(root.querySelector('[x-as=select]'), '$select.value')).toBe('grace');
+    });
+
+    it('refreshes the visible message when the error attribute changes', async () => {
+        const root = mount(`
+            <div x-data="{ message: false }" x-as="select" :error="message">
+                <button type="button" x-as="option" value="ada" label="Ada"></button>
+                <select x-as="select-control" name="owner"></select>
+                <p data-error x-show="$select.invalid" x-text="$select.validationMessage || 'Invalid'"></p>
+            </div>
+        `);
+        await settle();
+
+        expect(root.querySelector('[data-error]').textContent).toBe('Invalid');
+
+        Alpine.evaluate(root, "message = 'Choose an owner'");
+        await settle();
+
+        expect(root.querySelector('[data-error]').textContent).toBe('Choose an owner');
+        expect(read(root, '$select.invalid')).toBe(true);
     });
 
     it('uses a native select host as its own form control', async () => {

@@ -94,7 +94,10 @@ export class Select extends Component {
             get validity() { return this.formControlElement()?.validity ?? null; },
             get valid() { return this.formControlElement()?.validity?.valid ?? true; },
             get invalid() { return this.state.validationVisible; },
-            get validationMessage() { return this.formControlElement()?.validationMessage ?? ''; },
+            get validationMessage() {
+                const message = this.state.validationMessage;
+                return this.formControlElement()?.validationMessage || message || '';
+            },
             get willValidate() { return this.formControlElement()?.willValidate ?? false; },
             select: this.select,
             unselect: this.unselect,
