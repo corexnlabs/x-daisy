@@ -16,9 +16,11 @@ function resolveError(attributes) {
     return { active: true, message: value };
 }
 
+const FIELD_TAGS = new Set(['input', 'textarea', 'select']);
+
 /**
  * Headless text field. The wrapper owns the value, clear, and validity.
- * The consumer supplies the input, clear control, and error text.
+ * The consumer supplies an input, textarea, or select, plus any clear control and error text.
  */
 export class Input extends Component {
     setup() {
@@ -73,8 +75,8 @@ export class Input extends Component {
     }
 
     field() {
-        if (this.el.localName === 'input') return this.el;
-        return this.el.querySelector('input');
+        if (FIELD_TAGS.has(this.el.localName)) return this.el;
+        return this.el.querySelector('input, textarea, select');
     }
 
     requireField() {
@@ -82,7 +84,7 @@ export class Input extends Component {
         if (field) return field;
         if (!this.missingFieldReported) {
             this.missingFieldReported = true;
-            console.error("Component 'input' requires a descendant input.");
+            console.error("Component 'input' requires a descendant input, textarea, or select.");
         }
         return null;
     }

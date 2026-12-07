@@ -101,6 +101,52 @@ describe('headless input', () => {
         expect(field.hasAttribute('aria-invalid')).toBe(false);
     });
 
+    it('clears a textarea descendant', async () => {
+        const root = mount(`
+            <div x-data="{ bio: 'Hello' }" x-as="input" x-model="bio">
+                <textarea data-field></textarea>
+            </div>
+        `);
+        const field = root.querySelector('[data-field]');
+        await settle();
+
+        expect(field.value).toBe('Hello');
+        expect(read(root, '$input.clear()')).toBe(true);
+        await settle();
+        expect(field.value).toBe('');
+        expect(read(root, 'bio')).toBe('');
+    });
+
+    it('clears a select descendant', async () => {
+        const root = mount(`
+            <div x-data="{ owner: 'ada' }" x-as="input" x-model="owner">
+                <select data-field>
+                    <option value="">Choose</option>
+                    <option value="ada">Ada</option>
+                </select>
+            </div>
+        `);
+        const field = root.querySelector('[data-field]');
+        await settle();
+
+        expect(field.value).toBe('ada');
+        expect(read(root, '$input.clear()')).toBe(true);
+        await settle();
+        expect(field.value).toBe('');
+        expect(read(root, 'owner')).toBe('');
+    });
+
+    it('treats a textarea host as the field', async () => {
+        const root = mount(`<textarea x-data="{ bio: 'Hello' }" x-as="input" x-model="bio"></textarea>`);
+        await settle();
+
+        expect(root.value).toBe('Hello');
+        expect(read(root, '$input.clear()')).toBe(true);
+        await settle();
+        expect(root.value).toBe('');
+        expect(read(root, 'bio')).toBe('');
+    });
+
     it('marks a true error invalid without a custom message', async () => {
         const root = mount(`
             <div x-as="input" error="true">
