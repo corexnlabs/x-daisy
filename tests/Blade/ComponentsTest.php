@@ -552,6 +552,117 @@ class ComponentsTest extends TestCase
         $this->assertStringNotContainsString('progress-primary', $radial);
     }
 
+    public function test_combobox_keeps_the_model_on_the_field_and_the_name_on_the_hidden_control(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-ui::combobox
+                label="Owner"
+                description="Release owner"
+                placeholder="Choose"
+                color="primary"
+                variant="ghost"
+                size="sm"
+                class="max-w-xs"
+                x-model="owner"
+                wire:model="owner"
+                name="owner"
+                required
+                multiple
+                searchable
+                max-selection-shown="2"
+                filter="manual"
+            >
+                <x-ui::option value="ada" label="Ada">Ada</x-ui::option>
+            </x-ui::combobox>
+        BLADE);
+
+        preg_match('/<fieldset\b[^>]*>/', $html, $fieldset);
+        preg_match('/<button\b[^>]*>/', $html, $trigger);
+        preg_match('/<select\b[^>]*>/', $html, $control);
+
+        $this->assertStringContainsString('data-combobox', $fieldset[0]);
+        $this->assertStringContainsString('x-as="select"', $fieldset[0]);
+        $this->assertStringContainsString('x-model="owner"', $fieldset[0]);
+        $this->assertStringContainsString('wire:model="owner"', $fieldset[0]);
+        $this->assertStringContainsString('multiple', $fieldset[0]);
+        $this->assertStringContainsString('filter="manual"', $fieldset[0]);
+        $this->assertStringContainsString('max-w-xs', $fieldset[0]);
+        $this->assertStringContainsString('fieldset dropdown w-full', $fieldset[0]);
+        $this->assertStringNotContainsString('name="owner"', $fieldset[0]);
+        $this->assertStringContainsString('data-combobox-trigger', $trigger[0]);
+        $this->assertStringContainsString('input input-primary input-ghost input-sm', $trigger[0]);
+        $this->assertStringContainsString('h-auto min-h-10 py-2', $trigger[0]);
+        $this->assertStringContainsString("'input-error': \$select.invalid", $trigger[0]);
+        $this->assertStringContainsString('aria-haspopup="listbox"', $trigger[0]);
+        $this->assertStringNotContainsString('x-model', $trigger[0]);
+        $this->assertStringContainsString('x-as="select-control"', $control[0]);
+        $this->assertStringContainsString('name="owner"', $control[0]);
+        $this->assertStringContainsString('required', $control[0]);
+        $this->assertStringContainsString('multiple', $control[0]);
+        $this->assertStringNotContainsString('x-model', $control[0]);
+        $this->assertStringNotContainsString('wire:model', $control[0]);
+        $this->assertStringContainsString('data-combobox-search', $html);
+        $this->assertStringContainsString('data-combobox-values', $html);
+        $this->assertStringContainsString('index &lt; 2', $html);
+        $this->assertStringContainsString('Choose', $html);
+        $this->assertStringContainsString('Release owner', $html);
+        $this->assertStringContainsString('No options found', $html);
+        $this->assertStringContainsString('ArrowDown', $html);
+        $this->assertStringContainsString('$select.validationMessage', $html);
+    }
+
+    public function test_combobox_selection_search_and_empty_slots_replace_the_defaults(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-ui::combobox label="Editors" searchable>
+                <x-slot:selection>Chosen people</x-slot:selection>
+                <x-slot:search><input type="search" data-custom-search /></x-slot:search>
+                <x-slot:empty>Nobody matches</x-slot:empty>
+                <x-slot:prepend>At</x-slot:prepend>
+                <x-ui::option value="ada">Ada</x-ui::option>
+            </x-ui::combobox>
+        BLADE);
+
+        $this->assertStringContainsString('Chosen people', $html);
+        $this->assertStringContainsString('data-custom-search', $html);
+        $this->assertStringContainsString('Nobody matches', $html);
+        $this->assertStringContainsString('At', $html);
+        $this->assertStringNotContainsString('data-combobox-values', $html);
+        $this->assertStringNotContainsString('data-combobox-search', $html);
+        $this->assertStringNotContainsString('No options found', $html);
+        $this->assertStringContainsString('i-tabler-chevron-down', $html);
+    }
+
+    public function test_option_renders_a_selection_template_and_keeps_the_row_text(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-ui::option value="ada" label="Ada Lovelace" description="Platform" keywords="math" selected>
+                <x-slot:prepend><span>AL</span></x-slot:prepend>
+                <x-slot:selection><strong>Ada</strong></x-slot:selection>
+                Ada Lovelace
+            </x-ui::option>
+        BLADE);
+
+        preg_match('/<li\b[^>]*>/', $html, $option);
+        preg_match('/<button\b[^>]*>/', $html, $button);
+
+        $this->assertStringContainsString('x-as="option"', $option[0]);
+        $this->assertStringContainsString('value="ada"', $option[0]);
+        $this->assertStringContainsString('label="Ada Lovelace"', $option[0]);
+        $this->assertStringContainsString('description="Platform"', $option[0]);
+        $this->assertStringContainsString('keywords="math"', $option[0]);
+        $this->assertStringContainsString('selected', $option[0]);
+        $this->assertStringContainsString('role="option"', $button[0]);
+        $this->assertStringContainsString('menu-active', $button[0]);
+        $this->assertStringContainsString('Ada Lovelace', $html);
+        $this->assertStringContainsString('Platform', $html);
+        $this->assertStringContainsString('AL', $html);
+        $this->assertStringContainsString('data-x-option-selection', $html);
+        $this->assertStringContainsString('<strong>Ada</strong>', $html);
+        $this->assertStringContainsString('data-x-option-affix', $html);
+        $this->assertStringContainsString('i-tabler-check', $html);
+    }
+
     public function test_button_with_href_renders_an_anchor(): void
     {
         $html = Blade::render('<x-ui::button variant="outline" icon-end="arrow-right" href="/ui">Next</x-ui::button>');
