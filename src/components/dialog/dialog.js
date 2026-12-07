@@ -24,6 +24,50 @@ function closeRequest(value, options) {
     return callOptions(value);
 }
 
+const openDialogs = [];
+let escapeHandled = false;
+
+function markEscapeHandled() {
+    if (escapeHandled) return;
+    escapeHandled = true;
+    queueMicrotask(() => {
+        escapeHandled = false;
+    });
+}
+
+function syncDialogStack() {
+    const open = openDialogs.filter((dialog) => dialog.state.open && dialog.el?.isConnected);
+
+    open.forEach((dialog, index) => {
+        const panel = dialog.panel?.el;
+        if (!panel) return;
+
+        const behind = String(open.length - 1 - index);
+        panel.dataset.depth = String(index);
+        panel.dataset.behind = behind;
+        panel.style.setProperty('--x-dialog-behind', behind);
+    });
+}
+
+function enterDialogStack(dialog) {
+    if (!openDialogs.includes(dialog)) openDialogs.push(dialog);
+    syncDialogStack();
+}
+
+function leaveDialogStack(dialog) {
+    const index = openDialogs.indexOf(dialog);
+    if (index >= 0) openDialogs.splice(index, 1);
+
+    const panel = dialog.panel?.el;
+    if (panel) {
+        delete panel.dataset.depth;
+        delete panel.dataset.behind;
+        panel.style.removeProperty('--x-dialog-behind');
+    }
+
+    syncDialogStack();
+}
+
 /**
  * Headless modal layer. The descendant dialog element does the showing.
  * Markup, roles, and classes stay with the consumer.
@@ -45,10 +89,16 @@ export class Dialog extends Component {
 
     mount() {
         this.listen(this.el.ownerDocument, 'keydown', (event) => {
-            if (event.key !== 'Escape' || !this.state.open) return;
+            if (event.key !== 'Escape' || escapeHandled || !this.state.open) return;
+            if (this.panel?.el?.dataset.behind !== '0') return;
+            markEscapeHandled();
             event.preventDefault();
             if (this.dismissMode() === 'manual') return;
-            this.close();
+            // Close after this key event. Closing during it lets the browser pass Escape to the dialog behind.
+            queueMicrotask(() => {
+                if (!this.state.open || this.panel?.el?.dataset.behind !== '0') return;
+                this.close();
+            });
         }, true);
         queueMicrotask(() => queueMicrotask(() => this.initialize()));
     }
@@ -61,6 +111,8 @@ export class Dialog extends Component {
                 else this.hide();
             },
             get returnValue() { return this.state.returnValue; },
+            get behind() { return Number(this.panel?.el?.dataset.behind ?? 0); },
+            get depth() { return Number(this.panel?.el?.dataset.depth ?? 0); },
             show: this.show,
             hide: this.hide,
             close: this.close,
@@ -147,6 +199,7 @@ export class Dialog extends Component {
         }
         if (!panel.open) return false;
         this.state.open = true;
+        enterDialogStack(this);
         if (dispatch) {
             this.commitOpen();
             this.dispatchChange();
@@ -185,7 +238,9 @@ export class Dialog extends Component {
 
     finishClose() {
         if (!this.state.open) return false;
+        markEscapeHandled();
         this.state.open = false;
+        leaveDialogStack(this);
         this.state.returnValue = String(this.panel?.el?.returnValue ?? '');
         this.focusTrigger();
         const dispatch = this.closeDispatch !== false;
@@ -202,11 +257,11 @@ export class Dialog extends Component {
         try {
             this.el._x_model?.set(this.state.open);
             this.el.dispatchEvent(new CustomEvent('input', {
-                bubbles: true,
+                bubbles: false,
                 detail: this.state.open,
             }));
             this.el.dispatchEvent(new CustomEvent('change', {
-                bubbles: true,
+                bubbles: false,
                 detail: this.state.open,
             }));
         } finally {
@@ -246,6 +301,7 @@ export class Dialog extends Component {
     }
 
     destroy() {
+        leaveDialogStack(this);
         this.panel = null;
         this.triggers = [];
         this.activeTrigger = null;
