@@ -1,5 +1,8 @@
 import xas, { autoInstall, install } from './plugin.js';
 import { Xas } from './xas.js';
+import { Dialog } from './components/dialog/dialog.js';
+import { DialogPanel } from './components/dialog/dialog-panel.js';
+import { DialogTrigger } from './components/dialog/dialog-trigger.js';
 import { Dropdown } from './components/dropdown/dropdown.js';
 import { DropdownTrigger } from './components/dropdown/dropdown-trigger.js';
 import { Option } from './components/select/option.js';
@@ -17,6 +20,9 @@ Xas.components.register('tab', Tab);
 Xas.components.register('tab-panel', TabPanel);
 Xas.components.register('dropdown', Dropdown);
 Xas.components.register('dropdown-trigger', DropdownTrigger);
+Xas.components.register('dialog', Dialog);
+Xas.components.register('dialog-trigger', DialogTrigger);
+Xas.components.register('dialog-panel', DialogPanel);
 
 export default xas;
 export { install, autoInstall };
@@ -34,3 +40,6 @@ export { Tab } from './components/tabs/tab.js';
 export { TabPanel } from './components/tabs/tab-panel.js';
 export { Dropdown } from './components/dropdown/dropdown.js';
 export { DropdownTrigger } from './components/dropdown/dropdown-trigger.js';
+export { Dialog } from './components/dialog/dialog.js';
+export { DialogTrigger } from './components/dialog/dialog-trigger.js';
+export { DialogPanel } from './components/dialog/dialog-panel.js';
