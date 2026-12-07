@@ -273,6 +273,111 @@ class ComponentsTest extends TestCase
         $this->assertStringNotContainsString('badge-end:', $html);
     }
 
+    public function test_input_renders_label_description_and_adornments(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-ui::input label="Email" label-end="Optional" description="Work email" description-end="0/120" icon="mail" badge-end="New" color="primary" size="sm">
+                <input type="email" class="grow" />
+            </x-ui::input>
+        BLADE);
+
+        $this->assertStringContainsString('fieldset w-full', $html);
+        $this->assertStringContainsString('fieldset-legend me-0 w-full', $html);
+        $this->assertStringContainsString('input input-primary input-sm w-full', $html);
+        $this->assertStringContainsString("'input-error': \$input.invalid", $html);
+        $this->assertLessThan(strpos($html, 'class="input '), strpos($html, 'Email'));
+        $this->assertLessThan(strpos($html, 'Optional'), strpos($html, 'Email'));
+        $this->assertLessThan(strpos($html, 'i-tabler-mail'), strpos($html, 'class="input '));
+        $this->assertLessThan(strpos($html, 'type="email"'), strpos($html, 'i-tabler-mail'));
+        $this->assertLessThan(strpos($html, 'class="badge"'), strpos($html, 'type="email"'));
+        $this->assertLessThan(strpos($html, 'Work email'), strpos($html, '</label>'));
+        $this->assertLessThan(strpos($html, '0/120'), strpos($html, 'Work email'));
+        $this->assertStringNotContainsString('$input.clear()', $html);
+        $this->assertStringNotContainsString('label-end=', $html);
+    }
+
+    public function test_input_clearable_renders_a_clear_icon_button(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-ui::input clearable>
+                <input type="text" />
+            </x-ui::input>
+        BLADE);
+
+        $this->assertStringContainsString('type="button"', $html);
+        $this->assertStringContainsString('aria-label="Clear"', $html);
+        $this->assertStringContainsString('@click="$input.clear()"', $html);
+        $this->assertStringContainsString(':disabled="$input.value === \'\'"', $html);
+        $this->assertStringContainsString('i-tabler-x', $html);
+        $this->assertLessThan(strpos($html, 'i-tabler-x'), strpos($html, 'type="text"'));
+    }
+
+    public function test_input_clear_icon_can_be_replaced(): void
+    {
+        $html = Blade::render('<x-ui::input clearable clear-icon="circle-x"><input type="text" /></x-ui::input>');
+
+        $this->assertStringContainsString('i-tabler-circle-x', $html);
+        $this->assertStringNotContainsString('i-tabler-x"', $html);
+    }
+
+    public function test_input_forwards_prefixed_attributes(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-ui::input
+                label="Email"
+                label:class="font-medium"
+                label-end="Optional"
+                label-end:class="text-xs"
+                description="Work email"
+                description:class="italic"
+                description-end="0/120"
+                description-end:class="tabular-nums"
+                icon="mail"
+                icon:class="size-4"
+                badge-end="New"
+                badge-end:color="error"
+                clearable
+                clear:aria-label="Reset"
+                clear:class="opacity-70"
+            >
+                <input type="email" />
+            </x-ui::input>
+        BLADE);
+
+        $this->assertStringContainsString('class="font-medium"', $html);
+        $this->assertStringContainsString('class="text-xs"', $html);
+        $this->assertStringContainsString('class="label italic"', $html);
+        $this->assertStringContainsString('class="label tabular-nums"', $html);
+        $this->assertStringContainsString('class="i-tabler-mail shrink-0 size-4"', $html);
+        $this->assertStringContainsString('badge badge-error', $html);
+        $this->assertStringContainsString('aria-label="Reset"', $html);
+        $this->assertStringContainsString('opacity-70', $html);
+        $this->assertStringNotContainsString('label:class', $html);
+        $this->assertStringNotContainsString('clear:class', $html);
+        $this->assertStringNotContainsString('aria-label="Clear"', $html);
+
+        preg_match('/<fieldset\b[^>]*>/', $html, $fieldset);
+
+        $this->assertStringNotContainsString('size-4', $fieldset[0]);
+        $this->assertStringNotContainsString('font-medium', $fieldset[0]);
+    }
+
+    public function test_input_slot_replaces_the_label_prop(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-ui::input label="Email" description="Work email">
+                <x-slot:label-end><abbr title="Optional">Opt</abbr></x-slot:label-end>
+                <x-slot:description-end><span>0/120</span></x-slot:description-end>
+                <input type="email" />
+            </x-ui::input>
+        BLADE);
+
+        $this->assertStringContainsString('Email', $html);
+        $this->assertStringContainsString('<abbr title="Optional">Opt</abbr>', $html);
+        $this->assertStringContainsString('Work email', $html);
+        $this->assertStringContainsString('<span>0/120</span>', $html);
+    }
+
     public function test_button_with_href_renders_an_anchor(): void
     {
         $html = Blade::render('<x-ui::button variant="outline" icon-end="arrow-right" href="/ui">Next</x-ui::button>');

@@ -21,6 +21,9 @@ final class Modifiers
     public const BADGE_VARIANTS = ['outline', 'dash', 'soft', 'ghost'];
 
     /** @var list<string> */
+    public const INPUT_VARIANTS = ['ghost'];
+
+    /** @var list<string> */
     public const SHAPES = ['square', 'circle'];
 
     /**
@@ -68,6 +71,14 @@ final class Modifiers
         }
 
         return $classes;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function input(?string $color, ?string $variant, ?string $size): array
+    {
+        return self::classes('input', $color, $variant, self::INPUT_VARIANTS, $size);
     }
 
     /**

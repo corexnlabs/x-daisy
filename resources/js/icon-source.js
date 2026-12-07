@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-const tagPattern = /<x-ui::(icon|button|badge)\b([\s\S]*?)>/g;
-const attributePattern = /\b(name|icon|icon-start|icon-end)=(?:"([^"]*)"|'([^']*)')/g;
+const tagPattern = /<x-ui::(icon|button|badge|input)\b([\s\S]*?)>/g;
+const attributePattern = /\b(name|icon|icon-start|icon-end|clear-icon)=(?:"([^"]*)"|'([^']*)')/g;
 
 /**
  * @param {string} source
@@ -19,7 +19,7 @@ export function iconClassesIn(source) {
             const key = attribute[1];
             const value = (attribute[2] ?? attribute[3] ?? '').trim();
 
-            if (kind === 'button' && key === 'name') {
+            if ((kind === 'button' || kind === 'input') && key === 'name') {
                 continue;
             }
 

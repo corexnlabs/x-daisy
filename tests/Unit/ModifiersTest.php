@@ -49,6 +49,28 @@ class ModifiersTest extends TestCase
         Modifiers::badge('primry', null, null);
     }
 
+    public function test_input_classes_include_color_variant_and_size(): void
+    {
+        $this->assertSame(
+            ['input', 'input-primary', 'input-ghost', 'input-sm'],
+            Modifiers::input('primary', 'ghost', 'sm'),
+        );
+    }
+
+    public function test_input_omits_optional_modifiers(): void
+    {
+        $this->assertSame(['input'], Modifiers::input(null, null, null));
+        $this->assertSame(['input'], Modifiers::input('', '', ''));
+    }
+
+    public function test_unknown_input_variant_is_rejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('outline');
+
+        Modifiers::input(null, 'outline', null);
+    }
+
     public function test_unknown_button_variant_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
