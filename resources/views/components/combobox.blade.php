@@ -12,6 +12,8 @@
     'disabled' => false,
     'filter' => null,
     'maxSelectionShown' => null,
+    'mode' => 'adaptive',
+    'breakpoint' => null,
 ])
 
 @php
@@ -36,6 +38,8 @@
         'disabled' => $disabled ?? false,
         'filter' => $filter ?? null,
         'maxSelectionShown' => $maxSelectionShown ?? null,
+        'mode' => $mode ?? 'adaptive',
+        'breakpoint' => $breakpoint ?? null,
     ]);
 
     $text = function (mixed $value): ?string {
@@ -74,6 +78,9 @@
     $isSearchable = $flag($promoted['searchable']);
     $isDisabled = $flag($promoted['disabled']);
     $filterText = $text($promoted['filter']);
+    $modeText = strtolower(trim($text($promoted['mode']) ?? 'adaptive'));
+    $mode = in_array($modeText, ['adaptive', 'dropdown', 'dialog'], true) ? $modeText : 'adaptive';
+    $breakpointText = $text($promoted['breakpoint']);
     $selectionSlot = $filled($selection ?? null) ? $selection : null;
     $prependSlot = $filled($prepend ?? null) ? $prepend : null;
     $appendSlot = $filled($append ?? null) ? $append : null;
@@ -111,6 +118,7 @@
         $hostAttributes = $hostAttributes->merge(['id' => $id]);
     }
     $listboxId = $id.'-listbox';
+    $titleId = $id.'-title';
     $errorId = $id.'-error';
 @endphp
 
@@ -120,61 +128,58 @@
     @if ($isMultiple) multiple @endif
     @if ($isDisabled) disabled @endif
     @if ($filterText !== null) filter="{{ $filterText }}" @endif
-    :class="{ 'dropdown-open': $select.open }"
-    @click.outside="if ($select.open) { $select.hide(); $select.clearSearch() }"
-    @keydown="
-        const key = $event.key;
-        const trigger = $el.querySelector('[data-combobox-trigger]');
-        const movable = function () {
-            return Array.from($el.querySelectorAll('[role=option]')).filter(function (option) {
-                return option.offsetParent !== null && !option.disabled;
-            });
-        };
-        if (key === 'Escape' && $select.open) {
-            $event.preventDefault();
-            $event.stopPropagation();
-            $select.hide();
-            $select.clearSearch();
-            trigger?.focus();
-            return;
-        }
-        if (key === 'Enter' && $event.target === trigger) {
-            $event.preventDefault();
-            $select.toggleOpen();
-            return;
-        }
-        if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key)) return;
-        $event.preventDefault();
-        const wasOpen = $select.open;
-        if (!wasOpen) $select.show();
-        $nextTick(function () {
-            const items = movable();
-            if (items.length === 0) return;
-            const current = items.indexOf(document.activeElement);
-            const last = items.length - 1;
-            let next = 0;
-            if (key === 'End' || (!wasOpen && key === 'ArrowUp')) next = last;
-            else if (key === 'Home' || (!wasOpen && key === 'ArrowDown') || (key === 'ArrowDown' && current === -1)) next = 0;
-            else if (key === 'ArrowDown') next = Math.min(last, current + 1);
-            else next = Math.max(0, current === -1 ? last : current - 1);
-            items[next].focus();
-        });
-    "
-    {{ $hostAttributes->class(['fieldset', 'dropdown', 'w-full']) }}
+    {{ $hostAttributes->class(['fieldset', 'w-full']) }}
 >
     @include('x-ui::partials.field-legend')
 
+    <div
+        class="w-full"
+        x-as="overlay"
+        mode="{{ $mode }}"
+        @if ($breakpointText !== null) breakpoint="{{ $breakpointText }}" @endif
+        x-effect="if ($select.open !== $overlay.open) { if ($select.open) $overlay.show(); else $overlay.hide(); }"
+        @input.stop
+        @change.stop
+        @overlaychange="if ($event.detail.open) { $select.show(); } else { $select.hide(); $select.clearSearch(); }"
+        @keydown="
+            const key = $event.key;
+            const movable = function () {
+                return Array.from($el.querySelectorAll('[role=option]')).filter(function (option) {
+                    return option.offsetParent !== null && !option.disabled;
+                });
+            };
+            if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(key)) return;
+            $event.preventDefault();
+            const wasOpen = $select.open || $overlay.open;
+            if (!wasOpen) {
+                $overlay.show();
+                $select.show();
+            }
+            $nextTick(function () {
+                const items = movable();
+                if (items.length === 0) return;
+                const current = items.indexOf(document.activeElement);
+                const last = items.length - 1;
+                let next = 0;
+                if (key === 'End' || (!wasOpen && key === 'ArrowUp')) next = last;
+                else if (key === 'Home' || (!wasOpen && key === 'ArrowDown') || (key === 'ArrowDown' && current === -1)) next = 0;
+                else if (key === 'ArrowDown') next = Math.min(last, current + 1);
+                else next = Math.max(0, current === -1 ? last : current - 1);
+                items[next].focus();
+            });
+        "
+    >
     <button
         type="button"
         data-combobox-trigger
+        x-as="overlay-trigger"
         @if ($isDisabled) disabled @endif
-        aria-haspopup="listbox"
         aria-controls="{{ $listboxId }}"
-        :aria-expanded="$select.open ? 'true' : 'false'"
+        :aria-haspopup="$overlay.presentation === 'dialog' ? 'dialog' : 'listbox'"
+        :aria-expanded="$overlay.open ? 'true' : 'false'"
         :aria-invalid="$select.invalid ? 'true' : 'false'"
         :aria-describedby="$select.invalid ? '{{ $errorId }}' : null"
         :disabled="$select.disabled"
-        @click="$select.toggleOpen()"
         {{ new Illuminate\View\ComponentAttributeBag(['class' => implode(' ', $triggerClasses)]) }}
         :class="{ 'input-error': $select.invalid }"
     >
@@ -214,50 +219,78 @@
         </span>
     </button>
 
-    <div
-        class="dropdown-content z-20 mt-1 w-full rounded-box border border-base-300 bg-base-100 p-2 shadow"
-        x-show="$select.open"
-        x-cloak
+    <dialog
+        x-as="overlay-panel"
+        anchored
+        aria-labelledby="{{ $titleId }}"
+        :class="$overlay.presentation === 'dialog' ? 'modal' : 'm-0 w-full max-w-none rounded-box border border-base-300 bg-base-100 p-2 shadow'"
     >
-        @if ($showSearch)
-            <div class="mb-2">
-                @if ($searchSlot)
-                    {{ $searchSlot }}
+        <div :class="$overlay.presentation === 'dialog' ? 'modal-box' : ''">
+            <header class="mb-3 flex items-center justify-between gap-3" x-show="$overlay.presentation === 'dialog'" x-cloak>
+                <h2 id="{{ $titleId }}" class="min-w-0 truncate text-lg font-semibold">
+                    @if ($labelSlot)
+                        {{ $labelSlot }}
+                    @elseif ($labelText !== null)
+                        {{ $labelText }}
+                    @else
+                        {{ $placeholderText }}
+                    @endif
+                </h2>
+                <button type="button" data-combobox-close class="btn btn-ghost btn-sm btn-square" aria-label="Close" @click="$overlay.close()">
+                    <x-ui::icon name="x" />
+                </button>
+            </header>
+
+            @if ($showSearch)
+                <div class="mb-2">
+                    @if ($searchSlot)
+                        {{ $searchSlot }}
+                    @else
+                        <input
+                            type="search"
+                            data-combobox-search
+                            class="input input-sm w-full"
+                            placeholder="Search options"
+                            autocomplete="off"
+                            aria-label="Search options"
+                            x-model="$select.query"
+                            @keydown.enter.prevent
+                        />
+                    @endif
+                </div>
+            @endif
+
+            <ul
+                id="{{ $listboxId }}"
+                role="listbox"
+                :aria-multiselectable="$select.multiple ? 'true' : 'false'"
+                class="menu max-h-72 w-full overflow-y-auto p-0"
+            >
+                {{ $slot }}
+            </ul>
+
+            <div
+                class="px-3 py-6 text-center text-sm text-base-content/50"
+                x-show="$select.options.length === 0 || ($select.filter !== 'manual' && !$select.options.some(option => option.matchesQuery))"
+                x-cloak
+            >
+                @if ($emptySlot)
+                    {{ $emptySlot }}
                 @else
-                    <input
-                        type="search"
-                        data-combobox-search
-                        class="input input-sm w-full"
-                        placeholder="Search options"
-                        autocomplete="off"
-                        aria-label="Search options"
-                        x-model="$select.query"
-                        @keydown.enter.prevent
-                    />
+                    No options found
                 @endif
             </div>
-        @endif
 
-        <ul
-            id="{{ $listboxId }}"
-            role="listbox"
-            :aria-multiselectable="$select.multiple ? 'true' : 'false'"
-            class="menu max-h-72 w-full overflow-y-auto p-0"
-        >
-            {{ $slot }}
-        </ul>
-
-        <div
-            class="px-3 py-6 text-center text-sm text-base-content/50"
-            x-show="$select.options.length === 0 || ($select.filter !== 'manual' && !$select.options.some(option => option.matchesQuery))"
-            x-cloak
-        >
-            @if ($emptySlot)
-                {{ $emptySlot }}
-            @else
-                No options found
+            @if ($isMultiple)
+                <footer class="mt-3 flex justify-end" x-show="$overlay.presentation === 'dialog'" x-cloak>
+                    <button type="button" data-combobox-done class="btn btn-primary btn-sm" @click="$overlay.close()">Done</button>
+                </footer>
             @endif
         </div>
+        <form method="dialog" class="modal-backdrop" x-show="$overlay.presentation === 'dialog'" x-cloak>
+            <button type="submit">close</button>
+        </form>
+    </dialog>
     </div>
 
     <div

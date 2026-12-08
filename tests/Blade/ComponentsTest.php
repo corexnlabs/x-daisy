@@ -587,13 +587,15 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('multiple', $fieldset[0]);
         $this->assertStringContainsString('filter="manual"', $fieldset[0]);
         $this->assertStringContainsString('max-w-xs', $fieldset[0]);
-        $this->assertStringContainsString('fieldset dropdown w-full', $fieldset[0]);
+        $this->assertStringContainsString('fieldset w-full', $fieldset[0]);
+        $this->assertStringNotContainsString('dropdown', $fieldset[0]);
         $this->assertStringNotContainsString('name="owner"', $fieldset[0]);
         $this->assertStringContainsString('data-combobox-trigger', $trigger[0]);
+        $this->assertStringContainsString('x-as="overlay-trigger"', $trigger[0]);
         $this->assertStringContainsString('input input-primary input-ghost input-sm', $trigger[0]);
         $this->assertStringContainsString('h-auto min-h-10 py-2', $trigger[0]);
         $this->assertStringContainsString("'input-error': \$select.invalid", $trigger[0]);
-        $this->assertStringContainsString('aria-haspopup="listbox"', $trigger[0]);
+        $this->assertStringContainsString('$overlay.presentation === \'dialog\' ? \'dialog\' : \'listbox\'', $trigger[0]);
         $this->assertStringNotContainsString('x-model', $trigger[0]);
         $this->assertStringContainsString('x-as="select-control"', $control[0]);
         $this->assertStringContainsString('name="owner"', $control[0]);
@@ -603,6 +605,16 @@ class ComponentsTest extends TestCase
         $this->assertStringNotContainsString('wire:model', $control[0]);
         $this->assertStringContainsString('data-combobox-search', $html);
         $this->assertStringContainsString('data-combobox-values', $html);
+        $this->assertStringContainsString('x-as="overlay"', $html);
+        $this->assertStringContainsString('@input.stop', $html);
+        $this->assertStringContainsString('@change.stop', $html);
+        $this->assertStringContainsString('mode="adaptive"', $html);
+        $this->assertStringNotContainsString('breakpoint=', $html);
+        $this->assertStringContainsString('x-as="overlay-panel"', $html);
+        $this->assertStringContainsString('anchored', $html);
+        $this->assertStringContainsString('data-combobox-close', $html);
+        $this->assertStringContainsString('data-combobox-done', $html);
+        $this->assertSame(1, substr_count($html, 'role="listbox"'));
         $this->assertStringContainsString('index &lt; 2', $html);
         $this->assertStringContainsString('Choose', $html);
         $this->assertStringContainsString('Release owner', $html);
@@ -630,7 +642,22 @@ class ComponentsTest extends TestCase
         $this->assertStringNotContainsString('data-combobox-values', $html);
         $this->assertStringNotContainsString('data-combobox-search', $html);
         $this->assertStringNotContainsString('No options found', $html);
+        $this->assertStringNotContainsString('data-combobox-done', $html);
         $this->assertStringContainsString('i-tabler-chevron-down', $html);
+    }
+
+    public function test_combobox_can_force_a_dialog_and_a_breakpoint(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-ui::combobox label="City" mode="dialog" breakpoint="md">
+                <x-ui::option value="oslo">Oslo</x-ui::option>
+            </x-ui::combobox>
+        BLADE);
+
+        $this->assertStringContainsString('mode="dialog"', $html);
+        $this->assertStringContainsString('breakpoint="md"', $html);
+        $this->assertSame(1, substr_count($html, 'role="listbox"'));
+        $this->assertSame(1, substr_count($html, 'x-as="option"'));
     }
 
     public function test_option_renders_a_selection_template_and_keeps_the_row_text(): void
