@@ -5,7 +5,10 @@ function closesDialog(form) {
     return String(method).toLowerCase() === 'dialog';
 }
 
-/** The native dialog an overlay shows while its presentation is dialog. */
+/**
+ * The native dialog an overlay shows.
+ * With `anchored`, the same dialog is also the dropdown surface.
+ */
 export class OverlayPanel extends Component {
     setup() {
         this.overlay = null;
@@ -19,6 +22,7 @@ export class OverlayPanel extends Component {
         }
         this.connectOwner();
         this.listen(this.el, 'close', () => {
+            if (this.overlay?.takeIgnoredClose()) return;
             this.overlay?.finishClose();
         });
         this.listen(this.el, 'cancel', (event) => {
@@ -36,6 +40,10 @@ export class OverlayPanel extends Component {
             this.ownerErrorReported = true;
             console.error("Component 'overlay-panel' requires an ancestor component 'overlay'.");
         });
+    }
+
+    isAnchored() {
+        return this.attrs.boolean('anchored');
     }
 
     connectOwner() {

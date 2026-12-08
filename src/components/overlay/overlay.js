@@ -46,6 +46,8 @@ export class Overlay extends Component {
         this.transitioning = false;
         this.closeDispatch = true;
         this.missingPanelReported = false;
+        this.anchorWatching = false;
+        this.ignoreNextClose = false;
         this.state = this.reactive({
             open: false,
             returnValue: '',
@@ -251,16 +253,35 @@ export class Overlay extends Component {
         return panel;
     }
 
+    panelAnchored() {
+        return Boolean(this.panel?.isAnchored?.());
+    }
+
+    nativePanelOpen() {
+        return Boolean(this.panel?.el?.open);
+    }
+
     reconcile(width = this.displayWidth()) {
         const next = this.desiredPresentation(width);
         if (next === this.state.presentation) return false;
 
         const previous = this.state.presentation;
         const wasOpen = this.state.open;
-        if (wasOpen && previous === 'dialog') this.leaveDialog();
+        if (wasOpen && this.nativePanelOpen()) this.leaveDialog();
         this.state.presentation = next;
         if (wasOpen && next === 'dialog') this.enterDialog();
+        if (wasOpen && next === 'dropdown' && this.panelAnchored()) this.enterAnchoredDropdown();
         this.dispatchPresentation(previous, next);
+        return true;
+    }
+
+    prepareIgnoredClose() {
+        this.ignoreNextClose = true;
+    }
+
+    takeIgnoredClose() {
+        if (!this.ignoreNextClose) return false;
+        this.ignoreNextClose = false;
         return true;
     }
 
@@ -268,9 +289,11 @@ export class Overlay extends Component {
         const panel = this.panel?.el;
         if (!panel?.open) return;
         this.transitioning = true;
+        this.prepareIgnoredClose();
         try {
             panel.close();
         } catch {
+            this.ignoreNextClose = false;
             // The presentation change still proceeds. Open state stays put.
         } finally {
             this.transitioning = false;
@@ -280,6 +303,7 @@ export class Overlay extends Component {
     enterDialog() {
         const panel = this.panelElement();
         if (!panel || panel.open) return false;
+        this.clearAnchor(panel);
         try {
             panel.showModal();
         } catch {
@@ -288,19 +312,33 @@ export class Overlay extends Component {
         return Boolean(panel.open);
     }
 
+    enterAnchoredDropdown() {
+        const panel = this.panelElement();
+        if (!panel || panel.open) return false;
+        if (!this.openNonModal(panel)) return false;
+        this.placePanel(panel);
+        this.ensureAnchorWatch();
+        return true;
+    }
+
+    openNonModal(panel) {
+        try {
+            if (typeof panel.show === 'function') panel.show();
+            else panel.setAttribute('open', '');
+        } catch {
+            panel.setAttribute('open', '');
+        }
+        return Boolean(panel.open || panel.hasAttribute('open'));
+    }
+
     show(options) {
         const { dispatch = true, trigger = null } = callOptions(options);
         if (!this.initialized || this.state.open) return false;
         if (trigger) this.activeTrigger = trigger;
         if (this.state.presentation === 'dialog') {
-            const panel = this.panelElement();
-            if (!panel || panel.open) return false;
-            try {
-                panel.showModal();
-            } catch {
-                return false;
-            }
-            if (!panel.open) return false;
+            if (!this.enterDialog()) return false;
+        } else if (this.panelAnchored()) {
+            if (!this.enterAnchoredDropdown()) return false;
         }
         this.state.open = true;
         if (dispatch) {
@@ -327,10 +365,12 @@ export class Overlay extends Component {
 
     requestClose({ returnValue, dispatch = true, restoreFocus = false } = {}) {
         if (!this.initialized || !this.state.open || this.transitioning) return false;
-        if (this.state.presentation === 'dialog') {
+        this.ignoreNextClose = false;
+        if (this.state.presentation === 'dialog' || (this.panelAnchored() && this.nativePanelOpen())) {
             const panel = this.panelElement();
             if (!panel) return false;
             this.closeDispatch = dispatch;
+            this.clearAnchor(panel);
             try {
                 if (returnValue === undefined) panel.close();
                 else panel.close(returnValue);
@@ -400,6 +440,59 @@ export class Overlay extends Component {
             composed: true,
             detail: { oldPresentation, newPresentation },
         }));
+    }
+
+    anchorElement() {
+        const active = this.activeTrigger?.el;
+        if (active?.isConnected) return active;
+        return this.triggers.find((entry) => entry.el?.isConnected)?.el ?? null;
+    }
+
+    ensureAnchorWatch() {
+        if (this.anchorWatching) return;
+        this.anchorWatching = true;
+        const refresh = () => this.refreshAnchor();
+        this.listen(this.el.ownerDocument, 'scroll', refresh, true);
+        this.listen(window, 'resize', refresh);
+    }
+
+    refreshAnchor() {
+        if (!this.state.open || this.state.presentation !== 'dropdown' || !this.panelAnchored()) return;
+        const panel = this.panel?.el;
+        if (panel) this.placePanel(panel);
+    }
+
+    placePanel(panel) {
+        const trigger = this.anchorElement();
+        if (!trigger || typeof trigger.getBoundingClientRect !== 'function') return;
+        const rect = trigger.getBoundingClientRect();
+        const gap = 4;
+        const height = typeof panel.getBoundingClientRect === 'function'
+            ? panel.getBoundingClientRect().height
+            : 0;
+        const spaceBelow = window.innerHeight - rect.bottom;
+        const spaceAbove = rect.top;
+        const placeAbove = height + gap > spaceBelow && spaceAbove > spaceBelow;
+        panel.style.position = 'fixed';
+        panel.style.margin = '0';
+        panel.style.width = `${rect.width}px`;
+        panel.style.left = `${rect.left}px`;
+        panel.style.right = 'auto';
+        panel.style.bottom = 'auto';
+        panel.style.top = placeAbove
+            ? `${Math.max(0, rect.top - height - gap)}px`
+            : `${rect.bottom + gap}px`;
+    }
+
+    clearAnchor(panel) {
+        if (!panel?.style) return;
+        panel.style.position = '';
+        panel.style.margin = '';
+        panel.style.width = '';
+        panel.style.left = '';
+        panel.style.right = '';
+        panel.style.top = '';
+        panel.style.bottom = '';
     }
 
     focusTrigger() {

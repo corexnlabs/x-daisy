@@ -291,4 +291,101 @@ describe('headless overlay', () => {
         expect(read(overlay, 'open')).toBe(false);
         expect(read(overlay, '$overlay.returnValue')).toBe('cancel');
     });
+
+    it('anchors one dialog for both presentations', async () => {
+        const rect = (top, bottom) => ({
+            x: 10,
+            y: top,
+            left: 10,
+            top,
+            right: 210,
+            bottom,
+            width: 200,
+            height: bottom - top,
+            toJSON() { return this; },
+        });
+        const root = mount(`
+            <div>
+                <div data-overlay x-as="overlay" mode="dropdown">
+                    <button type="button" data-trigger x-as="overlay-trigger">Open</button>
+                    <dialog data-panel x-as="overlay-panel" anchored>
+                        <span data-item>Ada</span>
+                    </dialog>
+                </div>
+                <button type="button" data-outside>Outside</button>
+            </div>
+        `);
+        const overlay = root.querySelector('[data-overlay]');
+        const panel = overlay.querySelector('[data-panel]');
+        const trigger = overlay.querySelector('[data-trigger]');
+        trigger.getBoundingClientRect = () => rect(20, 60);
+        panel.getBoundingClientRect = () => rect(64, 164);
+        await settle();
+
+        trigger.click();
+        await settle();
+        expect(read(overlay, '$overlay.open')).toBe(true);
+        expect(read(overlay, '$overlay.presentation')).toBe('dropdown');
+        expect(panel.open).toBe(true);
+        expect(panel.style.position).toBe('fixed');
+        expect(panel.style.width).toBe('200px');
+        expect(panel.style.left).toBe('10px');
+        expect(panel.style.top).toBe('64px');
+
+        trigger.getBoundingClientRect = () => rect(700, 740);
+        window.dispatchEvent(new Event('resize'));
+        expect(panel.style.top).toBe('596px');
+
+        pointerdown(root.querySelector('[data-outside]'));
+        await settle();
+        expect(read(overlay, '$overlay.open')).toBe(false);
+        expect(panel.open).toBe(false);
+        expect(panel.style.position).toBe('');
+
+        trigger.getBoundingClientRect = () => rect(20, 60);
+        trigger.click();
+        await settle();
+        overlay.setAttribute('mode', 'dialog');
+        await settle();
+        expect(read(overlay, '$overlay.presentation')).toBe('dialog');
+        expect(read(overlay, '$overlay.open')).toBe(true);
+        expect(panel.open).toBe(true);
+        expect(panel.style.position).toBe('');
+        expect(panel.querySelector('[data-item]')).not.toBeNull();
+
+        overlay.setAttribute('mode', 'dropdown');
+        await settle();
+        expect(read(overlay, '$overlay.presentation')).toBe('dropdown');
+        expect(read(overlay, '$overlay.open')).toBe(true);
+        expect(panel.open).toBe(true);
+        expect(panel.style.position).toBe('fixed');
+        expect(panel.querySelector('[data-item]')).not.toBeNull();
+    });
+
+    it('keeps an anchored dialog open when its swap close event arrives late', async () => {
+        const overlay = mount(`
+            <div data-overlay x-as="overlay" mode="dropdown">
+                <button type="button" data-trigger x-as="overlay-trigger">Open</button>
+                <dialog data-panel x-as="overlay-panel" anchored>
+                    <span data-item>Ada</span>
+                </dialog>
+            </div>
+        `);
+        const panel = overlay.querySelector('[data-panel]');
+        await settle();
+        overlay.querySelector('[data-trigger]').click();
+        await settle();
+
+        panel.close = () => {
+            panel.open = false;
+            queueMicrotask(() => panel.dispatchEvent(new Event('close')));
+        };
+
+        overlay.setAttribute('mode', 'dialog');
+        await settle();
+        expect(read(overlay, '$overlay.open')).toBe(true);
+        expect(read(overlay, '$overlay.presentation')).toBe('dialog');
+        expect(panel.open).toBe(true);
+        expect(panel.querySelector('[data-item]')).not.toBeNull();
+    });
 });
