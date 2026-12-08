@@ -663,6 +663,84 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('i-tabler-check', $html);
     }
 
+    public function test_file_upload_keeps_wire_model_on_the_field_and_name_on_the_input(): void
+    {
+        $livewire = Blade::render(<<<'BLADE'
+            <x-ui::file-upload
+                label="Photos"
+                description="Chosen pictures"
+                class="max-w-lg"
+                name="photos"
+                accept="image/*"
+                multiple
+                required
+                capture="user"
+                wire:model="photos"
+                max-file-size="2048"
+            />
+        BLADE);
+        $form = Blade::render('<x-ui::file-upload label="Avatar" name="avatar" accept="image/*" />');
+
+        preg_match('/<fieldset\b[^>]*>/', $livewire, $fieldset);
+        preg_match('/<input\b[^>]*>/', $livewire, $livewireInput);
+        preg_match('/<input\b[^>]*>/', $form, $formInput);
+
+        $this->assertStringContainsString('data-file-upload', $fieldset[0]);
+        $this->assertStringContainsString('x-as="file-upload"', $fieldset[0]);
+        $this->assertStringContainsString('wire:ignore', $fieldset[0]);
+        $this->assertStringContainsString('wire:model="photos"', $fieldset[0]);
+        $this->assertStringContainsString('multiple', $fieldset[0]);
+        $this->assertStringContainsString('accept="image/*"', $fieldset[0]);
+        $this->assertStringContainsString('max-file-size="2048"', $fieldset[0]);
+        $this->assertStringContainsString('max-w-lg', $fieldset[0]);
+        $this->assertStringContainsString('fieldset w-full', $fieldset[0]);
+        $this->assertStringNotContainsString('name="photos"', $fieldset[0]);
+        $this->assertStringContainsString('x-as="file-control"', $livewireInput[0]);
+        $this->assertStringContainsString('type="file"', $livewireInput[0]);
+        $this->assertStringContainsString('accept="image/*"', $livewireInput[0]);
+        $this->assertStringContainsString('multiple', $livewireInput[0]);
+        $this->assertStringContainsString('required', $livewireInput[0]);
+        $this->assertStringContainsString('capture="user"', $livewireInput[0]);
+        $this->assertStringContainsString('class="sr-only"', $livewireInput[0]);
+        $this->assertStringNotContainsString('name=', $livewireInput[0]);
+        $this->assertStringNotContainsString('wire:model', $livewireInput[0]);
+        $this->assertStringContainsString('data-x-file-dropzone', $livewire);
+        $this->assertStringContainsString('Drop files here', $livewire);
+        $this->assertStringContainsString('Chosen pictures', $livewire);
+        $this->assertStringContainsString('$fileUpload.validationMessage', $livewire);
+        $this->assertStringContainsString('i-tabler-cloud-upload', $livewire);
+        $this->assertStringContainsString('name="avatar"', $formInput[0]);
+        $this->assertStringContainsString('Drop a file here', $form);
+        $this->assertStringNotContainsString('wire:model', $form);
+        $this->assertStringNotContainsString('x-as=', Blade::render('<x-ui::file-input />'));
+    }
+
+    public function test_file_upload_slots_replace_the_dropzone_row_and_empty_state(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-ui::file-upload>
+                <x-slot:dropzone>Bring files</x-slot:dropzone>
+                <x-slot:file><span data-custom-file>Row</span></x-slot:file>
+                <x-slot:empty>Nothing yet</x-slot:empty>
+                <x-slot:prepend>Left</x-slot:prepend>
+                <x-slot:append>Right</x-slot:append>
+            </x-ui::file-upload>
+        BLADE);
+
+        $this->assertStringContainsString('Bring files', $html);
+        $this->assertStringContainsString('data-custom-file', $html);
+        $this->assertStringContainsString('Nothing yet', $html);
+        $this->assertStringContainsString('Left', $html);
+        $this->assertStringContainsString('Right', $html);
+        $this->assertStringContainsString('data-x-file-dropzone', $html);
+        $this->assertStringContainsString('x-for="item in $fileUpload.items"', $html);
+        $this->assertStringContainsString('get $file()', $html);
+        $this->assertStringContainsString('$fileUpload.count === 0', $html);
+        $this->assertStringNotContainsString('Drop a file here', $html);
+        $this->assertStringNotContainsString('>Remove<', $html);
+        $this->assertStringNotContainsString('i-tabler-cloud-upload', $html);
+    }
+
     public function test_button_with_href_renders_an_anchor(): void
     {
         $html = Blade::render('<x-ui::button variant="outline" icon-end="arrow-right" href="/ui">Next</x-ui::button>');
