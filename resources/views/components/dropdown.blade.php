@@ -14,7 +14,7 @@
     {{ $attributes->class(['dropdown', $placementClass]) }}
 >
     {{ $trigger ?? '' }}
-    <ul class="dropdown-content menu bg-base-100 rounded-box z-10 w-52 p-2 shadow">
+    <x-ui::menu class="dropdown-content bg-base-100 rounded-box z-10 w-52 p-2 shadow">
         {{ $slot }}
-    </ul>
+    </x-ui::menu>
 </div>

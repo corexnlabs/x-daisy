@@ -1,0 +1,39 @@
+/* Alpine owns visibility for the Blade tooltip, including during focus and hover. */
+.tooltip[data-ui-tooltip]:not([data-tooltip-open])::after,
+.tooltip[data-ui-tooltip] > .tooltip-content[hidden] {
+    display: none;
+}
+
+.tooltip[data-ui-tooltip][data-tooltip-open]::after,
+.tooltip[data-ui-tooltip][data-tooltip-open] > .tooltip-content {
+    opacity: 1;
+    --tt-pos: 0rem;
+}
+
+.tooltip[data-ui-tooltip][data-tooltip-open] > .tooltip-content {
+    pointer-events: auto;
+    max-width: min(20rem, calc(100vw - 1rem));
+}
+
+/* Extend the bubble's hit area over DaisyUI's gap. */
+.tooltip[data-ui-tooltip][data-tooltip-open] > .tooltip-content::before {
+    content: "";
+    position: absolute;
+}
+
+.tooltip[data-ui-tooltip].tooltip-top > .tooltip-content::before,
+.tooltip[data-ui-tooltip].tooltip-bottom > .tooltip-content::before {
+    inset-inline: 0;
+    height: .5rem;
+}
+
+.tooltip[data-ui-tooltip].tooltip-left > .tooltip-content::before,
+.tooltip[data-ui-tooltip].tooltip-right > .tooltip-content::before {
+    inset-block: 0;
+    width: .5rem;
+}
+
+.tooltip[data-ui-tooltip].tooltip-top > .tooltip-content::before { top: 100%; }
+.tooltip[data-ui-tooltip].tooltip-bottom > .tooltip-content::before { bottom: 100%; }
+.tooltip[data-ui-tooltip].tooltip-left > .tooltip-content::before { left: 100%; }
+.tooltip[data-ui-tooltip].tooltip-right > .tooltip-content::before { right: 100%; }
