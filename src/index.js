@@ -20,6 +20,7 @@ import { SelectControl } from './components/select/select-control.js';
 import { Tab } from './components/tabs/tab.js';
 import { TabPanel } from './components/tabs/tab-panel.js';
 import { Tabs } from './components/tabs/tabs.js';
+import { Tooltip } from './components/tooltip/tooltip.js';
 
 Xas.components.register('countdown', Countdown);
 Xas.components.register('input', Input);
@@ -41,6 +42,7 @@ Xas.components.register('dialog-panel', DialogPanel);
 Xas.components.register('overlay', Overlay);
 Xas.components.register('overlay-trigger', OverlayTrigger);
 Xas.components.register('overlay-panel', OverlayPanel);
+Xas.components.register('tooltip', Tooltip);
 
 export default xas;
 export { install, autoInstall };
@@ -71,3 +73,4 @@ export { DialogPanel } from './components/dialog/dialog-panel.js';
 export { Overlay } from './components/overlay/overlay.js';
 export { OverlayTrigger } from './components/overlay/overlay-trigger.js';
 export { OverlayPanel } from './components/overlay/overlay-panel.js';
+export { Tooltip } from './components/tooltip/tooltip.js';
