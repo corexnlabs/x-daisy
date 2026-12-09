@@ -267,10 +267,13 @@ export class Overlay extends Component {
 
         const previous = this.state.presentation;
         const wasOpen = this.state.open;
+        const focused = this.el.ownerDocument.activeElement;
+        const focusWasInPanel = wasOpen && this.panel?.el.contains(focused);
         if (wasOpen && this.nativePanelOpen()) this.leaveDialog();
         this.state.presentation = next;
         if (wasOpen && next === 'dialog') this.enterDialog();
         if (wasOpen && next === 'dropdown' && this.panelAnchored()) this.enterAnchoredDropdown();
+        if (focusWasInPanel && focused.isConnected) focused.focus({ preventScroll: true });
         this.dispatchPresentation(previous, next);
         return true;
     }
@@ -467,6 +470,10 @@ export class Overlay extends Component {
         if (!trigger || typeof trigger.getBoundingClientRect !== 'function') return;
         const rect = trigger.getBoundingClientRect();
         const gap = 4;
+        if (panel.hasAttribute('natural-width')) {
+            this.placeNaturalPanel(panel, rect, gap);
+            return;
+        }
         const height = typeof panel.getBoundingClientRect === 'function'
             ? panel.getBoundingClientRect().height
             : 0;
@@ -484,6 +491,27 @@ export class Overlay extends Component {
             : `${rect.bottom + gap}px`;
     }
 
+    placeNaturalPanel(panel, rect, gap) {
+        const margin = 8;
+        const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        panel.style.position = 'fixed';
+        panel.style.margin = '0';
+        panel.style.width = '';
+        panel.style.right = 'auto';
+        panel.style.bottom = 'auto';
+        panel.style.maxHeight = '';
+        const bounds = panel.getBoundingClientRect();
+        const above = Math.max(0, rect.top - gap - margin);
+        const below = Math.max(0, viewportHeight - rect.bottom - gap - margin);
+        const placeAbove = bounds.height > below && above > below;
+        const available = placeAbove ? above : below;
+        const start = panel.closest('[dir]')?.dir === 'rtl' ? rect.right - bounds.width : rect.left;
+        panel.style.maxHeight = `${available}px`;
+        panel.style.left = `${Math.max(margin, Math.min(start, viewportWidth - bounds.width - margin))}px`;
+        panel.style.top = `${placeAbove ? rect.top - gap - Math.min(bounds.height, available) : rect.bottom + gap}px`;
+    }
+
     clearAnchor(panel) {
         if (!panel?.style) return;
         panel.style.position = '';
@@ -492,6 +520,7 @@ export class Overlay extends Component {
         panel.style.left = '';
         panel.style.right = '';
         panel.style.top = '';
+        if (panel.hasAttribute('natural-width')) panel.style.maxHeight = '';
         panel.style.bottom = '';
     }
 

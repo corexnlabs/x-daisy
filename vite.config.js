@@ -3,13 +3,13 @@ import { defineConfig } from 'vite';
 export default defineConfig({
     build: {
         lib: {
-            entry: 'src/index.js',
+            entry: { index: 'src/index.js', calendar: 'src/calendar.js' },
             name: 'xAs',
             formats: ['es', 'cjs'],
-            fileName: (format) => (format === 'es' ? 'index.js' : 'index.cjs'),
+            fileName: (format, entryName) => format === 'es' ? entryName + '.js' : entryName + '.cjs',
         },
         rollupOptions: {
-            external: ['alpinejs'],
+            external: (id) => id === 'alpinejs' || id.startsWith('@zag-js/') || id === '@internationalized/date',
             output: {
                 exports: 'named',
             },
