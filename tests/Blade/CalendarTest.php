@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+namespace XDaisy\Tests\Blade;
+
+use Dom\HTMLDocument;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\View;
+use XDaisy\Tests\TestCase;
+
+class CalendarTest extends TestCase
+{
+    public function test_calendar_routes_host_and_native_attributes_and_merges_day_slot_attributes(): void
+    {
+        $markup = Blade::render(<<<'BLADE'
+            <x-ui::calendar id="period" class="p-3" selection="range" months="2" name="dates"
+                form="outside" required value="2026-08-12/2026-08-14" x-model="period"
+                native:data-control="native" day:class="font-bold" day:data-priority="forwarded"
+                previous:data-action="prev">
+                <x-slot:day class="text-primary" data-priority="slot"><span>Day</span></x-slot:day>
+                <x-ui::date-preset preset="today" data-preset-button="yes">Today</x-ui::date-preset>
+            </x-ui::calendar>
+            BLADE);
+        $page = HTMLDocument::createFromString('<!doctype html>'.$markup);
+        $host = $page->querySelector('#period.p-3[x-as="calendar"][x-model="period"]');
+        $this->assertSame('range', $host->getAttribute('selection'));
+        $this->assertSame('2', $host->getAttribute('months'));
+        $this->assertFalse($host->hasAttribute('name'));
+        $this->assertCount(1, $host->querySelectorAll('[name="dates"]'));
+        $control = $host->querySelector('input[type="text"][name="dates"][required][hidden]');
+        $this->assertSame('outside', $control->getAttribute('form'));
+        $this->assertSame('native', $control->getAttribute('data-control'));
+        $this->assertSame('2026-08-12/2026-08-14', $control->getAttribute('value'));
+        $this->assertNotNull($host->querySelector('button[type="button"][data-action="prev"]'));
+        $this->assertNotNull($host->querySelector('button[data-preset-button][x-as="date-preset"][preset="today"]'));
+        // HTML templates keep their descendants in a separate document fragment.
+        $this->assertStringContainsString('data-priority="slot"', $markup);
+        $this->assertStringNotContainsString('data-priority="forwarded"', $markup);
+        $this->assertMatchesRegularExpression('/class="[^"]*text-primary[^"]*font-bold/', $markup);
+    }
+
+    public function test_picker_authors_one_adaptive_panel_and_keeps_interactive_accessories_outside_trigger(): void
+    {
+        $markup = Blade::render(<<<'BLADE'
+            <x-ui::date-picker id="depart" name="depart" mode="dialog" breakpoint="720"
+                value="2026-08-12" wire:model.live="departure" size="xl" color="accent" variant="ghost" clearable
+                trigger:data-trigger="custom" panel:class="border-primary" clear-action:aria-label="Clear departure"
+                append:class="text-xs">
+                <x-slot:label>Departure</x-slot:label>
+                <x-slot:value class="font-semibold"><span data-custom-value></span></x-slot:value>
+                <x-slot:append class="link"><a href="/schedule">Schedule</a></x-slot:append>
+            </x-ui::date-picker>
+            BLADE);
+        $page = HTMLDocument::createFromString('<!doctype html>'.$markup);
+        $host = $page->querySelector('#depart[x-as="date-picker"]');
+        $this->assertSame('departure', $host->getAttribute('wire:model.live'));
+        $this->assertNotNull($host->querySelector('[x-as="overlay"][mode="dialog"][breakpoint="720"]'));
+        $this->assertCount(1, $host->querySelectorAll('dialog[anchored]'));
+        $this->assertNotNull($host->querySelector('dialog#depart-panel.border-primary'));
+        $shell = $host->querySelector('.input.input-accent.input-xl.input-ghost');
+        $trigger = $shell->querySelector('button[data-trigger="custom"][aria-controls="depart-panel"]');
+        $this->assertNotNull($trigger->querySelector('.font-semibold > [data-custom-value]'));
+        $this->assertNull($trigger->querySelector('button, a'));
+        $this->assertNotNull($shell->querySelector('.link.text-xs > a[href="/schedule"]'));
+        $this->assertNotNull($shell->querySelector('button[aria-label="Clear departure"]'));
+        $this->assertCount(1, $host->querySelectorAll('[name="depart"]'));
+        $this->assertSame('2026-08-12', $host->querySelector('[name="depart"]')->getAttribute('value'));
+    }
+
+    public function test_exact_day_template_and_fallback_are_both_authored_with_forwarded_attributes(): void
+    {
+        View::addNamespace('calendar-tests', __DIR__.'/Fixtures');
+
+        $markup = Blade::render(<<<'BLADE'
+            <x-ui::calendar :day-views="['2026-12-25' => 'calendar-tests::calendar-holiday']" day:class="font-bold">
+                <x-slot:day data-default-day="yes">Ordinary day</x-slot:day>
+            </x-ui::calendar>
+            BLADE);
+
+        $this->assertStringContainsString('2026-12-25', $markup);
+        $this->assertMatchesRegularExpression('/<button\b(?=[^>]*data-exact-day="yes")(?=[^>]*class="[^"]*\bfont-bold\b)[^>]*>/', $markup);
+        $this->assertMatchesRegularExpression('/<button\b(?=[^>]*data-default-day="yes")(?=[^>]*class="[^"]*\bfont-bold\b)[^>]*>/', $markup);
+    }
+
+    public function test_local_datetime_draft_fields_stay_out_of_native_form_submission(): void
+    {
+        $markup = Blade::render(<<<'BLADE'
+            <x-ui::date-picker type="datetime-local" selection="range" name="shift"
+                value="2026-08-12T09:00/2026-08-12T16:00" min="2026-08-12T08:00"
+                time:class="font-mono" time:name="draft-time" apply:aria-label="Apply shift" />
+            BLADE);
+        $page = HTMLDocument::createFromString('<!doctype html>'.$markup);
+        $host = $page->querySelector('[x-as="date-picker"][type="datetime-local"][selection="range"]');
+
+        $this->assertCount(1, $host->querySelectorAll('input[name]'));
+        $this->assertSame('2026-08-12T09:00/2026-08-12T16:00', $host->querySelector('[name="shift"]')->getAttribute('value'));
+        $this->assertStringNotContainsString('name="draft-time"', $markup);
+        $this->assertStringContainsString('type="date" form=""', $markup);
+        $this->assertStringContainsString('type="time" step="60" form=""', $markup);
+        $this->assertStringContainsString('aria-label="Apply shift"', $markup);
+    }
+}
