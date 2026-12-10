@@ -89,13 +89,17 @@ export class Input extends Component {
                     return;
                 }
                 this.checkedInvalid = false;
-                this.state.value = readValue(field);
+                this.resetValue(field);
                 this.commitModel();
                 this.syncValidation();
             }, 0);
         }, true);
 
         queueMicrotask(() => queueMicrotask(() => this.initialize()));
+    }
+
+    resetValue(field) {
+        this.state.value = readValue(field);
     }
 
     mergeScope() {
@@ -151,6 +155,10 @@ export class Input extends Component {
             ?? null;
     }
 
+    usesOwnModel(field) {
+        return isMultiple(field) && field !== this.el;
+    }
+
     connectControl() {
         const field = this.field();
         const changed = field !== this.control;
@@ -161,8 +169,8 @@ export class Input extends Component {
         }
         if (field) {
             this.adoptRenderedFeedback();
-            if (isMultiple(field) && field !== this.el) {
-                // Alpine's wrapper listener reads the first native value. This component commits the whole selection.
+            if (this.usesOwnModel(field)) {
+                // The wrapper behavior commits the model in its own value format.
                 this.el._x_removeModelListeners?.default?.();
             }
             if (changed || field.localName === 'select') {
@@ -235,10 +243,14 @@ export class Input extends Component {
         this.syncValidation();
     }
 
+    modelValue() {
+        return this.state.value;
+    }
+
     commitModel() {
         this.syncingHost = true;
         try {
-            this.el._x_model?.set(this.state.value);
+            this.el._x_model?.set(this.modelValue());
         } finally {
             this.syncingHost = false;
         }
@@ -252,7 +264,7 @@ export class Input extends Component {
         try {
             field.dispatchEvent(new Event('input', { bubbles: true }));
             field.dispatchEvent(new Event('change', { bubbles: true }));
-            this.el._x_model?.set(this.state.value);
+            this.el._x_model?.set(this.modelValue());
         } finally {
             this.syncingHost = false;
         }
