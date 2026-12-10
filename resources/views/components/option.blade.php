@@ -88,7 +88,7 @@
             $el.closest('[data-combobox]')?.querySelector('[data-combobox-trigger]')?.focus();
         }
     "
-    {{ $buttonAttributes->class('flex w-full items-center gap-2 text-left') }}
+    {{ $buttonAttributes->class('flex min-h-6 w-full items-center gap-2 text-left') }}
 >
     @if ($prependSlot)
         <span data-x-option-affix class="inline-flex shrink-0 items-center">{{ $prependSlot }}</span>
@@ -105,7 +105,7 @@
             @endif
         </span>
         @if ($descriptionSlot || $descriptionText !== null)
-            <span data-x-option-affix data-x-option-description class="block truncate text-xs text-base-content/60">
+            <span data-x-option-affix data-x-option-description class="block truncate text-[length:max(.6875rem,.875em)] text-base-content/60">
                 @if ($descriptionSlot)
                     {{ $descriptionSlot }}
                 @else

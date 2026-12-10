@@ -37,9 +37,10 @@
     $native = $part('native')->merge($fieldAttributes->only($formKeys)->getAttributes(), escape: false)
         ->except(['type', 'id', 'value', 'disabled', 'readonly', 'required', 'hidden', 'tabindex', 'aria-hidden', 'data-calendar-control']);
     $fieldAttributes = $fieldAttributes->except(array_merge($rootOnly, $formKeys, $pickerOptions, ['x-as']));
-    $triggerClasses = Modifiers::input($attributes->get('color'), $attributes->get('variant'), $attributes->get('size'));
+    $size = $attributes->get('size');
+    $triggerClasses = Modifiers::input($attributes->get('color'), $attributes->get('variant'), $size);
     if ($attributes->get('error')) {
-        $triggerClasses = Modifiers::input('error', $attributes->get('variant'), $attributes->get('size'));
+        $triggerClasses = Modifiers::input('error', $attributes->get('variant'), $size);
     }
     $triggerIcon = $attributes->get('icon-end', 'calendar');
     $icon = $attributes->get('icon');
@@ -101,7 +102,9 @@
                 @if ($clearable)
                     <x-ui::button data-calendar-clear size="xs" variant="ghost" shape="square"
                         x-cloak x-show="$datePicker.value && !$datePicker.readonly && !$datePicker.disabled"
-                        x-on:click="$datePicker.clear()" :attributes="$part('clear-action')->merge(['aria-label' => 'Clear date'])">
+                        x-on:click="$datePicker.clear()" :attributes="$part('clear-action')->class([
+                            '[:where(&)]:[font-size:clamp(.75rem,1em,1.25rem)]' => filled($size),
+                        ])->merge(['aria-label' => 'Clear date'])">
                         <x-ui::icon name="x" :attributes="$part('clear-icon')" />
                     </x-ui::button>
                 @endif

@@ -328,7 +328,7 @@ class ComponentsTest extends TestCase
         $this->assertLessThan(strpos($html, 'Optional'), strpos($html, 'Email'));
         $this->assertLessThan(strpos($html, 'i-tabler-mail'), strpos($html, 'class="input '));
         $this->assertLessThan(strpos($html, 'type="email"'), strpos($html, 'i-tabler-mail'));
-        $this->assertLessThan(strpos($html, 'class="badge"'), strpos($html, 'type="email"'));
+        $this->assertLessThan(strpos($html, 'class="badge badge-xs"'), strpos($html, 'type="email"'));
         $this->assertLessThan(strpos($html, 'Work email'), strpos($html, 'i-tabler-mail'));
         $this->assertLessThan(strpos($html, '0/120'), strpos($html, 'Work email'));
         $this->assertStringNotContainsString('$input.clear()', $html);
@@ -613,7 +613,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('data-combobox-trigger', $trigger[0]);
         $this->assertStringContainsString('x-as="overlay-trigger"', $trigger[0]);
         $this->assertStringContainsString('input input-primary input-ghost input-sm', $trigger[0]);
-        $this->assertStringContainsString('h-auto min-h-10 py-2', $trigger[0]);
+        $this->assertStringContainsString('h-auto min-h-(--size) py-0.5', $trigger[0]);
         $this->assertStringContainsString("'input-error': \$select.invalid", $trigger[0]);
         $this->assertStringContainsString('$overlay.presentation === \'dialog\' ? \'dialog\' : \'listbox\'', $trigger[0]);
         $this->assertStringNotContainsString('x-model', $trigger[0]);

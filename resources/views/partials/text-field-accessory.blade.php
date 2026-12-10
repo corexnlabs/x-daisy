@@ -11,6 +11,6 @@
         <span data-input-accessory
             {{ $accessoryBadge->attributes->merge($badgeAttributes->getAttributes(), escape: false)->class('inline-flex shrink-0 items-center') }}>{{ $accessoryBadge }}</span>
     @elseif ($hasContent($accessoryBadge))
-        <x-ui::badge :attributes="$badgeAttributes">{{ $accessoryBadge }}</x-ui::badge>
+        <x-ui::badge :attributes="\XDaisy\Support\Attributes::withDefaultSize($badgeAttributes, 'badge', $badgeSize)">{{ $accessoryBadge }}</x-ui::badge>
     @endif
 @endif

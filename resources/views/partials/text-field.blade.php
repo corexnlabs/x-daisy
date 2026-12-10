@@ -68,6 +68,16 @@
     $hasActions = $clearable || $inlineError;
     $twoActions = $clearable && $inlineError;
     $controlClasses = Modifiers::{$fieldType}($color, $variant, $size);
+    $accessoryTextSize = $isInput ? null : match ($size) {
+        'xs' => '[:where(&)]:text-[.6875rem]',
+        'sm' => '[:where(&)]:text-xs',
+        'md' => '[:where(&)]:text-sm',
+        'lg' => '[:where(&)]:text-lg',
+        'xl' => '[:where(&)]:text-[1.375rem]',
+        default => null,
+    };
+    $badgeSize = Modifiers::compactSize($size);
+    $actionIconScale = $badgeSize !== null ? '[:where(&)]:[font-size:clamp(.75rem,1em,1.25rem)]' : null;
     $clearAttributes = Attributes::prefixed($attributes, 'clear', 'clear-action');
     $multiple = $isSelect && ! in_array($forwardedNative->get('multiple'), [false, null], true);
     $listbox = $isSelect && ($multiple || (int) $forwardedNative->get('size') > 1 || ! $generated);
@@ -118,6 +128,7 @@
             'w-full min-w-0',
             '[&>input]:min-w-0 [&>input]:flex-1 data-[input-invalid=true]:input-error!' => $isInput,
             'group/input-control flex gap-2' => ! $isInput,
+            $accessoryTextSize,
             'items-start' => $isTextarea,
             'items-center data-[input-listbox=true]:items-start' => $isSelect,
             'validator' => $validator,

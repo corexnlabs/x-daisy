@@ -1,4 +1,4 @@
-@props(['disabled' => false])
+@props(['disabled' => false, 'size' => null])
 
 <button
     type="button"
@@ -6,5 +6,5 @@
     @disabled($disabled)
     aria-haspopup="dialog"
     :aria-expanded="$dialog.open ? 'true' : 'false'"
-    {{ $attributes->class('btn') }}
+    {{ $attributes->class(['btn', \XDaisy\Support\Modifiers::sizeClass('btn', $size)]) }}
 >{{ $slot }}</button>

@@ -44,6 +44,20 @@ final class Attributes
         return $attributes->whereDoesntStartWith($needles);
     }
 
+    public static function withDefaultSize(ComponentAttributeBag $attributes, string $component, ?string $size): ComponentAttributeBag
+    {
+        if ($size === null || filled($attributes->get('size'))) {
+            return $attributes;
+        }
+
+        $classes = preg_split('/\s+/', trim((string) $attributes->get('class', '')));
+        $sizeClasses = array_map(fn (string $size) => $component.'-'.$size, Modifiers::SIZES);
+
+        return array_intersect($classes, $sizeClasses) !== []
+            ? $attributes
+            : $attributes->except('size')->merge(['size' => $size]);
+    }
+
     /**
      * Keep field directives on the wrapper. The native control receives the rest.
      *

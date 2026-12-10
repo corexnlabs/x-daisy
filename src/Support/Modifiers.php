@@ -35,6 +35,35 @@ final class Modifiers
     /** @var list<string> */
     public const SHAPES = ['square', 'circle'];
 
+    public static function compactSize(?string $size): ?string
+    {
+        return match ($size) {
+            'xs', 'sm' => 'xs',
+            'md' => 'sm',
+            'lg' => 'md',
+            'xl' => 'lg',
+            default => null,
+        };
+    }
+
+    public static function sizeClass(string $component, ?string $size): ?string
+    {
+        if (! self::present($size)) {
+            return null;
+        }
+
+        self::assertAllowed($size, self::SIZES, 'size');
+
+        return $component.'-'.$size;
+    }
+
+    public static function surfaceTriggerSize(?string $size): ?string
+    {
+        $class = self::sizeClass('btn', $size);
+
+        return $class === null ? null : '[:where(&)>:where([data-ui-surface-trigger])]:'.$class;
+    }
+
     /**
      * @return list<string>
      */
@@ -178,9 +207,8 @@ final class Modifiers
             $classes[] = $component.'-'.$variant;
         }
 
-        if (self::present($size)) {
-            self::assertAllowed($size, self::SIZES, 'size');
-            $classes[] = $component.'-'.$size;
+        if (($sizeClass = self::sizeClass($component, $size)) !== null) {
+            $classes[] = $sizeClass;
         }
 
         return $classes;

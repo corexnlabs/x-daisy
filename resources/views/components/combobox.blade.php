@@ -109,10 +109,19 @@
     $moreVisible = $selectionCap === null ? 'false' : '$select.selectedCount > '.$selectionCap;
     $moreCount = $selectionCap === null ? '0' : '$select.selectedCount - '.$selectionCap;
 
+    $size = $text($promoted['size']);
+    $searchSize = $text($attributes->get('search:size')) ?? $size ?? 'sm';
+    $menuSize = $text($attributes->get('menu:size')) ?? $size;
+    $badgeSize = $text($attributes->get('badge:size')) ?? Modifiers::compactSize($size) ?? 'sm';
+    $badgeSizeClass = Modifiers::sizeClass('badge', $badgeSize);
+    $panelButtonSize = Modifiers::sizeClass('btn', $size ?? 'sm');
+    $selectedBadgeClasses = 'badge '.$badgeSizeClass.' badge-neutral badge-soft';
+    $attributes = $attributes->except(['search:size', 'menu:size', 'badge:size']);
+
     $triggerClasses = array_merge(
-        Modifiers::input($text($promoted['color']), $text($promoted['variant']), $text($promoted['size'])),
+        Modifiers::input($text($promoted['color']), $text($promoted['variant']), $size),
         ['flex', 'w-full', 'min-w-0', 'cursor-pointer', 'items-center', 'gap-2', 'text-left'],
-        $isMultiple ? ['h-auto', 'min-h-10', 'py-2'] : [],
+        $isMultiple ? ['h-auto', ...($size === null ? ['min-h-10', 'py-2'] : ['min-h-(--size)', 'py-0.5'])] : [],
     );
 
     $labelAttributes = Attributes::prefixed($attributes, 'label');
@@ -146,7 +155,7 @@
         @if ($promoted['searchDebounce'] !== null) search-debounce="{{ $promoted['searchDebounce'] }}" @endif
         @if ($promoted['minSearchLength'] !== null) min-search-length="{{ $promoted['minSearchLength'] }}" @endif
     @endif
-    {{ $hostAttributes->class(['fieldset', 'w-full']) }}
+    {{ $hostAttributes->class(['fieldset', 'w-full', 'min-w-0', 'grid-cols-1']) }}
 >
     @include('x-ui::partials.field-legend')
 
@@ -219,12 +228,12 @@
                     </span>
                     <span x-show="$select.multiple && $select.hasSelection" class="flex min-w-0 flex-wrap items-center gap-1">
                         <template x-for="(option, index) in $select.selectedOptions" :key="option.value">
-                            <span class="inline-flex min-w-0 max-w-full" x-show="{{ $itemVisible }}" :class="option.selectionCustom ? '' : 'badge badge-sm badge-neutral badge-soft'">
+                            <span class="inline-flex min-w-0 max-w-full" x-show="{{ $itemVisible }}" :class="option.selectionCustom ? '' : @js($selectedBadgeClasses)">
                                 <span x-show="option.selectionCustom" x-html="option.selectionCustom ? option.selection : ''"></span>
                                 <span x-show="!option.selectionCustom" class="truncate" x-text="option.label"></span>
                             </span>
                         </template>
-                        <span class="badge badge-sm badge-ghost shrink-0" x-show="{{ $moreVisible }}" x-text="'+' + ({{ $moreCount }})"></span>
+                        <span @class(['badge badge-ghost shrink-0', $badgeSizeClass]) x-show="{{ $moreVisible }}" x-text="'+' + ({{ $moreCount }})"></span>
                     </span>
                 </span>
             @endif
@@ -257,7 +266,7 @@
                         {{ $placeholderText }}
                     @endif
                 </h2>
-                <button type="button" data-combobox-close class="btn btn-ghost btn-sm btn-square" aria-label="Close" @click="$overlay.close()">
+                <button type="button" data-combobox-close @class(['btn btn-ghost btn-square', $panelButtonSize]) aria-label="Close" @click="$overlay.close()">
                     <x-ui::icon name="x" />
                 </button>
             </header>
@@ -270,7 +279,7 @@
                         <input
                             type="search"
                             data-combobox-search
-                            class="input input-sm w-full"
+                            @class(['input w-full', Modifiers::sizeClass('input', $searchSize)])
                             placeholder="Search options"
                             autocomplete="off"
                             aria-label="Search options"
@@ -286,7 +295,7 @@
                 role="listbox"
                 :aria-multiselectable="$select.multiple ? 'true' : 'false'"
                 @if ($remote) x-bind:aria-busy="($select.remote.status === 'loading').toString()" @endif
-                class="menu max-h-72 w-full overflow-y-auto p-0"
+                @class(['menu max-h-72 w-full overflow-y-auto p-0', Modifiers::sizeClass('menu', $menuSize)])
             >
                 @if ($remote)
                     <template x-for="result in $select.remote.options" x-bind:key="result.value">
@@ -312,7 +321,7 @@
                 <div class="grid justify-items-center gap-2 px-3 py-6 text-center text-sm"
                     x-show="$select.remote.status === 'error'" x-cloak>
                     <div role="status">{{ $loadErrorSlot ?? 'Options could not be loaded.' }}</div>
-                    <x-ui::button size="xs" variant="outline"
+                    <x-ui::button :size="$size ?? 'xs'" variant="outline"
                         x-on:click="$select.remote.retry(); $el.closest('dialog')?.querySelector('[data-combobox-search]')?.focus()">Retry</x-ui::button>
                 </div>
             @endif
@@ -332,7 +341,7 @@
 
             @if ($isMultiple)
                 <footer class="mt-3 flex justify-end" x-show="$overlay.presentation === 'dialog'" x-cloak>
-                    <button type="button" data-combobox-done class="btn btn-primary btn-sm" @click="$overlay.close()">Done</button>
+                    <button type="button" data-combobox-done @class(['btn btn-primary', $panelButtonSize]) @click="$overlay.close()">Done</button>
                 </footer>
             @endif
         </div>
@@ -345,14 +354,14 @@
         class="flex w-full items-center justify-between gap-2"
         @unless ($hasDescription) x-show="$select.invalid" x-cloak @endunless
     >
-        <div>
+        <div class="min-w-0">
             <p id="{{ $errorId }}" class="text-error" x-show="$select.invalid" x-cloak x-text="$select.validationMessage || 'Invalid'"></p>
             @if ($descriptionSlot)
-                <div x-show="!$select.invalid" {{ $descriptionAttributes->class('label') }}>
+                <div x-show="!$select.invalid" {{ $descriptionAttributes->class('label whitespace-normal') }}>
                     {{ $descriptionSlot }}
                 </div>
             @elseif ($descriptionText !== null)
-                <p x-show="!$select.invalid" {{ $descriptionAttributes->class('label') }}>{{ $descriptionText }}</p>
+                <p x-show="!$select.invalid" {{ $descriptionAttributes->class('label whitespace-normal') }}>{{ $descriptionText }}</p>
             @endif
         </div>
         @if ($descriptionEndSlot)

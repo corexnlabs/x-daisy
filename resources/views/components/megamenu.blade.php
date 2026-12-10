@@ -2,12 +2,15 @@
 
 @php
     use XDaisy\Support\Attributes;
+    use XDaisy\Support\Modifiers;
     $id ??= $attributes->get('id');
+    $toggleAttributes = Attributes::part($attributes, 'toggle', $toggle ?? null);
+    $toggleAttributes = Attributes::withDefaultSize($toggleAttributes, 'btn', in_array($size, Modifiers::SIZES, true) ? $size : null);
 @endphp
 
 @if ($id !== null)
     <button type="button" popovertarget="{{ $id }}"
-        {{ Attributes::part($attributes, 'toggle', $toggle ?? null)->except(['type', 'popovertarget'])->class('btn sm:hidden') }}>{{ $toggle ?? $mobileLabel }}</button>
+        {{ $toggleAttributes->except(['type', 'popovertarget', 'size'])->class(['btn sm:hidden', Modifiers::sizeClass('btn', $toggleAttributes->get('size'))]) }}>{{ $toggle ?? $mobileLabel }}</button>
 @endif
 <nav {{ Attributes::exceptPrefixed($attributes, 'toggle', 'active')->except(['id', 'popover'])->class([
     'megamenu', ([
