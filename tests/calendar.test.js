@@ -102,6 +102,41 @@ describe('calendar', () => {
         expect(Alpine.evaluate(host, '$calendar.invalid')).toBe(true);
     });
 
+    it('announces commits through authored markup with two calendars mounted', async () => {
+        const root = mount(`<div>
+            <div x-as="calendar" today="2026-08-13">
+                <p role="status" x-text="$calendar.announcement"></p>
+            </div>
+            <div x-as="calendar" today="2026-08-13"></div>
+        </div>`);
+        const [first, second] = root.children;
+        const status = first.firstElementChild;
+        const addedElements = [];
+        const observer = new MutationObserver((records) => {
+            for (const { addedNodes } of records) {
+                addedElements.push(...[...addedNodes].filter((node) => node.nodeType === Node.ELEMENT_NODE));
+            }
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+
+        try {
+            await settle();
+            expect(status.textContent).toBe('');
+            Host.from(first).component('calendar').pickDay('2026-08-15');
+            await settle();
+            expect(status.textContent).toBe('Aug 15, 2026');
+            expect(addedElements).toEqual([]);
+
+            Alpine.destroyTree(second);
+            second.remove();
+            expect(first.firstElementChild).toBe(status);
+            expect(status.textContent).toBe('Aug 15, 2026');
+            expect(document.body.children).toHaveLength(1);
+        } finally {
+            observer.disconnect();
+        }
+    });
+
     it('cleans up when the host is destroyed and reconnects a replacement control', async () => {
         const form = mount(`<form><div x-as="calendar" value="2026-08-12">
             <input data-calendar-control hidden name="date">

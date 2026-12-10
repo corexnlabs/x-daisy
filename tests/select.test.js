@@ -173,7 +173,10 @@ describe('headless select and option', () => {
                 <div x-data="{ owner: 'ada' }" x-as="select" x-model="owner" error="Choose an owner">
                     <button type="button" x-as="option" value="ada" label="Ada Lovelace"></button>
                     <button type="button" x-as="option" value="grace" label="Grace Hopper"></button>
-                    <select data-control x-as="select-control" name="owner"></select>
+                    <select data-control x-as="select-control" name="owner">
+                        <option value="ada" data-authored>Ada Lovelace</option>
+                        <option value="grace">Grace Hopper</option>
+                    </select>
                 </div>
             </form>
         `);
@@ -185,6 +188,7 @@ describe('headless select and option', () => {
             ['grace', 'Grace Hopper'],
         ]);
         expect(control.value).toBe('ada');
+        expect(control.options[0].hasAttribute('data-authored')).toBe(true);
         expect(new FormData(root).get('owner')).toBe('ada');
         expect(control.validationMessage).toBe('Choose an owner');
         expect(read(root.querySelector('[x-as=select]'), '$select.invalid')).toBe(true);
@@ -198,11 +202,81 @@ describe('headless select and option', () => {
         expect(read(root.querySelector('[x-as=select]'), '$select.value')).toBe('grace');
     });
 
+    it('resynchronizes an authored multiple control after its options are replaced', async () => {
+        const form = mount(`
+            <form>
+                <div x-data="{ people: ['ada', 'grace'] }" x-as="select" x-model="people" multiple>
+                    <button type="button" x-as="option" value="ada">Ada</button>
+                    <button type="button" x-as="option" value="grace">Grace</button>
+                    <select x-as="select-control" name="people" multiple required>
+                        <option value="ada">Ada</option>
+                        <option value="grace">Grace</option>
+                    </select>
+                </div>
+            </form>
+        `);
+        await settle();
+        const host = form.firstElementChild;
+        const control = form.querySelector('select');
+        const ada = control.options[0];
+        const grace = control.options[1].cloneNode(true);
+        const selectedValues = () => [...control.options].filter((option) => option.selected).map((option) => option.value);
+        control.options[1].replaceWith(grace);
+        await settle();
+
+        expect(control.options[0]).toBe(ada);
+        expect(control.options[1]).toBe(grace);
+        expect(selectedValues()).toEqual(['ada', 'grace']);
+
+        read(host, '$select.clear()');
+        expect(control.checkValidity()).toBe(false);
+        expect(selectedValues()).toEqual([]);
+
+        form.reset();
+        await settle();
+        expect(control.checkValidity()).toBe(true);
+        expect(read(host, 'people')).toEqual(['ada', 'grace']);
+        expect(selectedValues()).toEqual(['ada', 'grace']);
+        expect(control.options[1]).toBe(grace);
+    });
+
+    it('publishes reactive native option data, including retained selections', async () => {
+        const form = mount(`
+            <form>
+                <div x-data x-as="select" value="grace">
+                    <button type="button" x-as="option" value="ada">Ada</button>
+                    <button type="button" x-as="option" value="grace" label="Grace Hopper">Grace</button>
+                    <select x-as="select-control" name="owner">
+                        <template x-for="option in $select.formOptions" :key="option.value">
+                            <option :value="option.value" :disabled="option.disabled" x-text="option.label"></option>
+                        </template>
+                    </select>
+                </div>
+            </form>
+        `);
+        await settle();
+        const host = form.firstElementChild;
+        const control = form.querySelector('select');
+        const [ada, grace] = control.options;
+        const buttons = host.querySelectorAll('button');
+
+        buttons[0].setAttribute('disabled', '');
+        Alpine.destroyTree(buttons[1]);
+        buttons[1].remove();
+        await settle();
+
+        expect(control.options[0]).toBe(ada);
+        expect(ada.disabled).toBe(true);
+        expect(control.options[1]).toBe(grace);
+        expect(grace.textContent).toBe('Grace Hopper');
+        expect(new FormData(form).get('owner')).toBe('grace');
+    });
+
     it('refreshes the visible message when the error attribute changes', async () => {
         const root = mount(`
             <div x-data="{ message: false }" x-as="select" :error="message">
                 <button type="button" x-as="option" value="ada" label="Ada"></button>
-                <select x-as="select-control" name="owner"></select>
+                <select x-as="select-control" name="owner"><option value="ada">Ada</option></select>
                 <p data-error x-show="$select.invalid" x-text="$select.validationMessage || 'Invalid'"></p>
             </div>
         `);

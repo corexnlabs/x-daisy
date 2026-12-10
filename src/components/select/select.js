@@ -68,6 +68,7 @@ export class Select extends Component {
             },
             get values() { return this.state.values; },
             get options() { return this.state.options; },
+            get formOptions() { return this.formOptions(); },
             get selectedOptions() { return this.state.selectedOptions; },
             get selectedOption() { return this.state.selectedOptions[0] ?? null; },
             get selectedIndex() {
@@ -289,6 +290,15 @@ export class Select extends Component {
 
     formControlElement() {
         return this.formControl;
+    }
+
+    formOptions() {
+        const options = this.state.options.map(({ value, label, disabled }) => ({ value, label, disabled }));
+        const attached = new Set(options.map(({ value }) => value));
+        for (const { value, label, disabled } of this.state.selectedOptions) {
+            if (!attached.has(value)) options.push({ value, label: label || value, disabled });
+        }
+        return options;
     }
 
     registerFormControl(component) {

@@ -1,29 +1,12 @@
 import { Component } from '../../component.js';
 
-const GENERATED = 'data-x-as-generated';
-
-/**
- * Authored native select that mirrors the owning select's value.
- *
- * The owner stays authoritative. This attachment writes the native options so
- * FormData, reset, and constraint validation keep working. It does not render
- * the visible list.
- */
+/** Synchronizes an authored native select and its options with the owning select. */
 export class SelectControl extends Component {
     static scoped = false;
 
     setup() {
         if (this.el.localName !== 'select') {
             throw new Error("Component 'select-control' requires a native <select> host.");
-        }
-
-        const authored = [...this.el.querySelectorAll('option')].filter((option) => (
-            option.getAttribute(GENERATED) !== 'select-control:option'
-        ));
-        if (authored.length > 0) {
-            throw new Error(
-                "Component 'select-control' owns its native options; author options on the parent select instead.",
-            );
         }
 
         this.selectOwner = this.owner('select');
@@ -38,6 +21,15 @@ export class SelectControl extends Component {
         this.listen(this.el, 'input', () => this.controlValueChanged());
         this.listen(this.el, 'change', () => this.controlValueChanged());
         this.listen(this.el, 'invalid', (event) => this.selectOwner?.formControlInvalid(event));
+        const observer = new MutationObserver(() => this.syncFromOwner());
+        observer.observe(this.el, {
+            subtree: true,
+            childList: true,
+            characterData: true,
+            attributes: true,
+            attributeFilter: ['value', 'selected', 'disabled'],
+        });
+        this.onCleanup(() => observer.disconnect());
         queueMicrotask(() => this.syncFromOwner());
     }
 
@@ -52,70 +44,34 @@ export class SelectControl extends Component {
         this.selectOwner.applyFormControlValues(this.selectedValues());
     }
 
-    optionDefinitions() {
-        if (!this.selectOwner) return [];
-        const definitions = this.selectOwner.store.activeOptions().map((option) => ({
-            value: option.optionValue(),
-            label: option.labelText(),
-            disabled: option.isDisabled(),
-        }));
-        const known = new Set(definitions.map(({ value }) => value));
-
-        for (const option of this.selectOwner.state.selectedOptions) {
-            if (known.has(option.value)) continue;
-            known.add(option.value);
-            definitions.push({
-                value: option.value,
-                label: option.label || option.value,
-                disabled: option.disabled,
-            });
-        }
-        return definitions;
-    }
-
-    syncOptions() {
-        const definitions = this.optionDefinitions();
-        const options = [...this.el.options];
-        const synchronized = options.length === definitions.length
-            && definitions.every((definition, index) => {
-                const option = options[index];
-                return option.value === definition.value
-                    && option.textContent === definition.label
-                    && option.disabled === Boolean(definition.disabled);
-            });
-        if (synchronized) return;
-
-        const fragment = document.createDocumentFragment();
-        for (const definition of definitions) {
-            const option = document.createElement('option');
-            option.value = definition.value;
-            option.textContent = definition.label;
-            option.disabled = Boolean(definition.disabled);
-            option.setAttribute(GENERATED, 'select-control:option');
-            fragment.append(option);
-        }
-        this.el.replaceChildren(fragment);
-    }
-
     syncFromOwner() {
         if (!this.selectOwner || !this.el.isConnected) return;
         this.syncingOwner = true;
         try {
-            this.runtime.mutate((element) => {
-                element.toggleAttribute('multiple', this.selectOwner.isMultiple());
-            });
-            this.syncOptions();
-            const selected = new Set(this.selectOwner.selectedValues());
-            for (const option of this.el.options) option.selected = selected.has(option.value);
-            if (!this.el.multiple && selected.size === 0) this.el.selectedIndex = -1;
+            const multiple = this.selectOwner.isMultiple();
+            if (this.el.multiple !== multiple) {
+                this.runtime.mutate((element) => { element.multiple = multiple; });
+            }
+            const values = this.selectOwner.selectedValues();
+            if (multiple) {
+                const selected = new Set(values);
+                for (const option of this.el.options) {
+                    const active = selected.has(option.value);
+                    if (option.selected !== active) option.selected = active;
+                }
+            } else {
+                const index = [...this.el.options].findIndex((option) => option.value === values[0]);
+                if (this.el.selectedIndex !== index) this.el.selectedIndex = index;
+            }
         } finally {
             this.syncingOwner = false;
         }
         this.selectOwner.formControlSynchronized();
     }
 
-    attributeChanged() {
-        this.selectOwner?.formControlSynchronized();
+    attributeChanged(name) {
+        if (name === 'multiple') this.syncFromOwner();
+        else this.selectOwner?.formControlSynchronized();
     }
 
     destroy() {

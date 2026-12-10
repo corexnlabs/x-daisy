@@ -4,13 +4,19 @@ import { parseCalendarDate } from './value.js';
 
 const columns = 4;
 
+// Announcements belong to the consumer's markup. Zag's announcer uses a shared document node.
+const inlineCalendarMachine = {
+    ...datePicker.machine,
+    effects: datePicker.machine.effects.filter((effect) => effect !== 'setupLiveRegion'),
+};
+
 /** Zag owns grid navigation. The caller owns selection and the actual elements. */
 export class CalendarDriver {
     constructor(calendar) {
         this.calendar = calendar;
         this.parts = new WeakMap();
         this.authoredLabels = new WeakSet();
-        this.service = new VanillaMachine(datePicker.machine, () => calendar.machineProps());
+        this.service = new VanillaMachine(inlineCalendarMachine, () => calendar.machineProps());
         this.unsubscribe = this.service.subscribe(() => calendar.invalidateGrid());
         this.service.start();
     }

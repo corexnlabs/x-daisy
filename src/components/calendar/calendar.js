@@ -10,7 +10,7 @@ export class Calendar extends Component {
     setup() {
         this.calendarId = this.el.id || `x-as-calendar-${++nextId}`;
         this.state = this.reactive({
-            value: '', rangeStart: '', hovered: '', revision: 0,
+            value: '', rangeStart: '', hovered: '', revision: 0, announcement: '',
             invalid: false, validationMessage: '', presentation: '', open: false, valid: true,
         });
         this.driver = null;
@@ -168,6 +168,7 @@ export class Calendar extends Component {
     applyExternal(value) {
         const parsed = this.parse(value);
         this.externalInvalid = !parsed.valid;
+        this.state.announcement = '';
         this.writeValue(parsed.value);
         this.driver?.focus(this.focusDate());
     }
@@ -185,6 +186,7 @@ export class Calendar extends Component {
         this.externalInvalid = false;
         this.writeValue(value);
         if (!changed) return false;
+        this.state.announcement = this.format();
         this.syncing = true;
         try {
             this.el._x_model?.set(value);
@@ -332,6 +334,7 @@ export class Calendar extends Component {
             get rangePending() { return Boolean(this.state.rangeStart); },
             get selection() { this.state.revision; return this.selection(); },
             get displayValue() { this.state.revision; return this.format(); },
+            get announcement() { return this.state.announcement; },
             get grid() { return this.grid(); },
             get layout() { this.state.revision; return this.layout(); },
             get disabled() { this.state.revision; return this.disabled(); },

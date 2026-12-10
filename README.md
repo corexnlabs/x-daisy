@@ -1,6 +1,6 @@
 # x-as
 
-Headless Alpine behaviors. `x-as` contributes state and helpers. The surrounding markup, including triggers and lists, stays in the page.
+Headless Alpine behaviors for consumer-authored markup. `x-as` supplies state, events, and bindings for existing elements. Consumers supply the DOM structure, including native form controls, options, live regions, and any templates that render repeated elements. `x-daisy` supplies that markup for its Blade components.
 
 ```js
 import Alpine from 'alpinejs'
@@ -27,4 +27,14 @@ Alpine.start()
 
 `x-as` accepts a name, an array of names, or an object of configs. A suffix after `:` sets the namespace (`x-as="select:picker"` exposes `picker`). `$host` mirrors host attributes when at least one behavior on the element is scoped.
 
-An authored `<select x-as="select-control">` inside the select host mirrors the current value into a native control for forms. The behavior does not generate the visible trigger or list.
+For form submission with a custom select host, supply a native `<select x-as="select-control">` and its options. Write literal options or render them from `$select.formOptions`, which includes active and retained selected values.
+
+```html
+<select x-as="select-control" name="people" multiple>
+    <template x-for="option in $select.formOptions" :key="option.value">
+        <option :value="option.value" :disabled="option.disabled" x-text="option.label"></option>
+    </template>
+</select>
+```
+
+For OTP, author the native input and bind any decorative cells to `$otp.length`. For Calendar and Date Picker, use an authored live region bound to `$calendar.announcement` or `$datePicker.announcement` to announce commits.

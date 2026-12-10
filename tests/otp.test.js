@@ -97,33 +97,32 @@ describe('headless otp', () => {
         expect(submitted).toEqual(['submit']);
     });
 
-    it('keeps authored decorative cells in step with the native field length', async () => {
+    it('updates native constraints when length changes without adding or removing authored cells', async () => {
         const root = mount(`
             <div x-as="otp" length="1">
-                <i data-otp-cell aria-hidden="true"></i>
+                <i data-otp-cell aria-hidden="true" x-bind:hidden="$otp.length < 1"></i>
+                <i data-otp-cell aria-hidden="true" x-bind:hidden="$otp.length < 2"></i>
                 <input type="text">
                 <template data-otp-cell-template><i data-otp-cell aria-hidden="true"></i></template>
             </div>
         `);
         await settle();
         const field = root.querySelector('input');
-        const component = Host.from(root).component('otp');
-        const cells = () => [...root.querySelectorAll('[data-otp-cell]')];
-        const firstCell = cells()[0];
-        component.setLength(8);
-        expect(cells()).toHaveLength(8);
-        expect(cells()[0]).toBe(firstCell);
-        expect(field.previousElementSibling).toBe(cells()[7]);
+        const cells = [...root.querySelectorAll('[data-otp-cell]')];
+        const children = [...root.children];
+        expect(cells[1].hidden).toBe(true);
+
+        Host.from(root).component('otp').setLength(8);
+        await settle();
+        expect(cells[1].hidden).toBe(false);
         expect(field.maxLength).toBe(8);
 
-        root.setAttribute('length', '4');
+        root.setAttribute('length', '1');
         await settle();
-        expect(cells()).toHaveLength(4);
-        expect(field.pattern).toBe('[0-9]{4}');
-        cells()[1].remove();
-        await settle();
-        expect(cells()).toHaveLength(4);
-        expect(root.querySelectorAll('input')).toHaveLength(1);
+        expect(cells[1].hidden).toBe(true);
+        expect(field.pattern).toBe('[0-9]{1}');
+        expect(root.children).toHaveLength(children.length);
+        children.forEach((element, index) => expect(root.children[index]).toBe(element));
     });
 
     it('rejects a length outside 1 to 8', async () => {
