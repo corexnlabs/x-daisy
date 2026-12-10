@@ -49,11 +49,15 @@ export class Otp extends Component {
         this.initialized = true;
         this.state.length = this.readLength();
         this.syncConstraints();
+        this.syncCells();
         const model = this.el._x_model;
         if (model) this.applyValue(model.get(), { dispatch: false });
         else if (this.field()) this.applyValue(this.field().value, { dispatch: false });
         else this.syncComplete({ dispatch: false });
         this.startModelEffect();
+        const observer = new MutationObserver(() => this.syncCells());
+        observer.observe(this.el, { childList: true });
+        this.onCleanup(() => observer.disconnect());
     }
 
     startModelEffect() {
@@ -79,6 +83,7 @@ export class Otp extends Component {
         }
         this.state.length = length;
         this.syncConstraints();
+        this.syncCells();
         this.syncComplete({ dispatch: true });
     }
 
@@ -105,6 +110,24 @@ export class Otp extends Component {
         field.pattern = `[0-9]{${length}}`;
         field.inputMode = 'numeric';
         field.autocomplete = 'one-time-code';
+    }
+
+    syncCells() {
+        const template = this.el.querySelector(':scope > template[data-otp-cell-template]');
+        const cell = template?.content.firstElementChild;
+        const field = this.field();
+        if (!cell?.hasAttribute('data-otp-cell') || field?.parentNode !== this.el) return;
+
+        const cells = [...this.el.querySelectorAll(':scope > [data-otp-cell]')];
+        const length = this.state.length;
+        if (cells.length === length) return;
+
+        this.host.mutate(() => {
+            for (const extra of cells.slice(length)) extra.remove();
+            for (let index = cells.length; index < length; index += 1) {
+                field.before(cell.cloneNode(true));
+            }
+        });
     }
 
     onFieldInput(event) {
@@ -151,7 +174,7 @@ export class Otp extends Component {
             detail: { value, length: this.state.length },
         });
         const accepted = this.el.dispatchEvent(event);
-        if (accepted && this.autoSubmit()) this.el.closest('form')?.requestSubmit?.();
+        if (accepted && this.autoSubmit()) (field?.form ?? this.el.closest('form'))?.requestSubmit?.();
         return accepted;
     }
 
@@ -165,6 +188,7 @@ export class Otp extends Component {
         if (length === this.state.length) return;
         this.state.length = length;
         this.syncConstraints();
+        this.syncCells();
         this.syncComplete({ dispatch: true });
     }
 }

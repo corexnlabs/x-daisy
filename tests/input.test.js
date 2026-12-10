@@ -161,4 +161,110 @@ describe('headless input', () => {
         expect(field.validationMessage).toBe('');
         expect(field.getAttribute('aria-invalid')).toBe('true');
     });
+
+    it('only shows a native constraint error after a check and preserves authored accessibility', async () => {
+        const root = mount(`
+            <div x-as="input" data-input-feedback>
+                <label for="fallback" data-input-label>Booking reference</label>
+                <div data-input-shell><input id="reference" aria-invalid="grammar" aria-describedby="hint" required></div>
+                <p id="guide" data-input-description>Use the booking reference</p>
+                <p id="error" data-input-error-message></p>
+            </div>
+        `);
+        const field = root.querySelector('input');
+        await settle();
+
+        expect(root.querySelector('label').htmlFor).toBe('reference');
+        expect(field.getAttribute('aria-describedby')).toBe('hint guide');
+        expect(read(root, '$input.errorVisible')).toBe(false);
+        expect(read(root, '$input.checkValidity()')).toBe(false);
+        expect(document.activeElement).not.toBe(field);
+        expect(read(root, '$input.errorVisible')).toBe(true);
+        expect(read(root, '$input.validationMessage')).toBe(field.validationMessage);
+        expect(field.getAttribute('aria-describedby')).toBe('hint guide error');
+        expect(field.getAttribute('aria-invalid')).toBe('true');
+
+        field.value = 'AB1234';
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(read(root, '$input.errorVisible')).toBe(false);
+        expect(field.getAttribute('aria-invalid')).toBe('grammar');
+        expect(field.getAttribute('aria-describedby')).toBe('hint guide');
+    });
+
+    it('synchronizes the native value and clears transient feedback on form reset', async () => {
+        const form = mount(`
+            <form>
+                <div x-as="input" data-input-feedback x-data="{ booking: 'AB1234' }" x-model="booking">
+                    <div data-input-shell><input data-input-control required value="AB1234"></div>
+                </div>
+            </form>
+        `);
+        const root = form.firstElementChild;
+        const field = root.querySelector('input');
+        await settle();
+        expect(read(root, '$input.clear({ focus: true })')).toBe(true);
+        expect(document.activeElement).toBe(field);
+        expect(read(root, '$input.reportValidity()')).toBe(false);
+        expect(read(root, '$input.errorVisible')).toBe(true);
+
+        form.reset();
+        await settle();
+        expect(read(root, 'booking')).toBe('AB1234');
+        expect(read(root, '$input.errorVisible')).toBe(false);
+
+        root.setAttribute('error', 'Reserved reference');
+        await settle();
+        form.reset();
+        await settle();
+        expect(read(root, '$input.errorVisible')).toBe(true);
+        expect(field.validationMessage).toBe('Reserved reference');
+    });
+
+    it('reconnects an authored replacement and leaves an accessory control untouched', async () => {
+        const root = mount(`
+            <div x-data="{ code: 'ABC' }" x-as="input" data-input-feedback x-model="code" error="Reserved reference">
+                <label for="generated-id" data-input-label>Reference</label>
+                <div data-input-shell>
+                    <div data-input-accessory><input value="Accessory"></div>
+                    <input data-main aria-invalid="true" data-input-initial-invalid
+                        aria-describedby="existing new-error" data-input-initial-error="new-error">
+                </div>
+                <p id="new-error" data-input-error-message></p>
+            </div>
+        `);
+        await settle();
+        const old = root.querySelector('[data-main]');
+        expect(old.id).toBe('generated-id');
+        expect(old.value).toBe('ABC');
+        expect(old.validationMessage).toBe('Reserved reference');
+        expect(old.getAttribute('aria-describedby')).toBe('existing new-error');
+
+        const replacement = document.createElement('input');
+        replacement.id = 'authored-id';
+        replacement.setCustomValidity('Own validation');
+        old.replaceWith(replacement);
+        await settle();
+
+        expect(root.querySelector('[data-input-accessory] input').value).toBe('Accessory');
+        expect(root.querySelector('label').htmlFor).toBe('authored-id');
+        expect(replacement.value).toBe('ABC');
+        expect(replacement.validationMessage).toBe('Own validation');
+        expect(old.hasAttribute('id')).toBe(false);
+        expect(old.hasAttribute('aria-invalid')).toBe(false);
+        expect(old.validationMessage).toBe('');
+        expect(old.getAttribute('aria-describedby')).toBe('existing');
+
+        root.removeAttribute('error');
+        await settle();
+        expect(replacement.validationMessage).toBe('Own validation');
+    });
+
+    it.each(['textarea', 'select'])('preserves the shared %s explicit error contract', async (tag) => {
+        const root = mount(`<div x-as="input"><${tag} required></${tag}></div>`);
+        const field = root.firstElementChild;
+        await settle();
+        expect(read(root, '$input.checkValidity()')).toBe(false);
+        expect(read(root, '$input.invalid')).toBe(false);
+        expect(field.hasAttribute('aria-invalid')).toBe(false);
+    });
 });
