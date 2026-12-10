@@ -681,6 +681,36 @@ class ComponentsTest extends TestCase
         $this->assertSame(1, substr_count($html, 'x-as="option"'));
     }
 
+    public function test_combobox_endpoint_authors_search_results_and_feedback(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-ui::combobox endpoint="/people?team=core" search-debounce="80" min-search-length="2" name="person">
+                <x-slot:loading>Searching for people</x-slot:loading>
+                <x-slot:load-error>Search failed</x-slot:load-error>
+            </x-ui::combobox>
+            BLADE);
+
+        $this->assertMatchesRegularExpression('/<fieldset\b[^>]*endpoint="\/people\?team=core"[^>]*search-debounce="80"[^>]*min-search-length="2"/', $html);
+        $this->assertStringContainsString('data-combobox-search', $html);
+        $this->assertStringContainsString('x-for="result in $select.remote.options" x-bind:key="result.value"', $html);
+        $this->assertStringContainsString('x-bind:data-x-option-value="result.value"', $html);
+        $this->assertStringContainsString('x-text="result.label"', $html);
+        $this->assertStringContainsString('x-on:click="$select.remote.retry();', $html);
+        $this->assertStringContainsString('Searching for people', $html);
+        $this->assertStringContainsString('Search failed', $html);
+    }
+
+    public function test_option_forwards_row_attributes_separately_from_button_attributes(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <x-ui::option value="ada" row:wire:key="person-ada" row:class="option-row" data-action="choose">Ada</x-ui::option>
+            BLADE);
+
+        $this->assertMatchesRegularExpression('/<li\b[^>]*wire:key="person-ada"[^>]*class="option-row"/', $html);
+        $this->assertMatchesRegularExpression('/<button\b[^>]*data-action="choose"/', $html);
+        $this->assertStringNotContainsString('row:wire:key', $html);
+    }
+
     public function test_option_renders_a_selection_template_and_keeps_the_row_text(): void
     {
         $html = Blade::render(<<<'BLADE'

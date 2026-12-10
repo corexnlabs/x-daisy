@@ -52,6 +52,10 @@
     $appendSlot = $filled($append ?? null) ? $append : null;
     $selectionSlot = $filled($selection ?? null) ? $selection : null;
     $rowSlot = $slot->isNotEmpty() ? $slot : ($labelSlot ?? null);
+    $rowAttributes = Attributes::prefixed($attributes, 'row')->except([
+        'x-as', 'value', 'label', 'description', 'keywords', 'disabled', 'selected', 'x-show', 'x-cloak',
+    ]);
+    $buttonAttributes = Attributes::exceptPrefixed($attributes, 'row');
 @endphp
 
 <li
@@ -64,6 +68,7 @@
     @if ($isSelected) selected @endif
     x-show="$select.filter === 'manual' || $option.matchesQuery"
     x-cloak
+    {{ $rowAttributes }}
 >
 <button
     type="button"
@@ -83,7 +88,7 @@
             $el.closest('[data-combobox]')?.querySelector('[data-combobox-trigger]')?.focus();
         }
     "
-    {{ $attributes->class('flex w-full items-center gap-2 text-left') }}
+    {{ $buttonAttributes->class('flex w-full items-center gap-2 text-left') }}
 >
     @if ($prependSlot)
         <span data-x-option-affix class="inline-flex shrink-0 items-center">{{ $prependSlot }}</span>

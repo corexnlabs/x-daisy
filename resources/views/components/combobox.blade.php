@@ -11,6 +11,9 @@
     'searchable' => false,
     'disabled' => false,
     'filter' => null,
+    'endpoint' => null,
+    'searchDebounce' => null,
+    'minSearchLength' => null,
     'maxSelectionShown' => null,
     'mode' => 'adaptive',
     'breakpoint' => null,
@@ -37,6 +40,9 @@
         'searchable' => $searchable ?? false,
         'disabled' => $disabled ?? false,
         'filter' => $filter ?? null,
+        'endpoint' => $endpoint ?? null,
+        'searchDebounce' => $searchDebounce ?? null,
+        'minSearchLength' => $minSearchLength ?? null,
         'maxSelectionShown' => $maxSelectionShown ?? null,
         'mode' => $mode ?? 'adaptive',
         'breakpoint' => $breakpoint ?? null,
@@ -78,6 +84,8 @@
     $isSearchable = $flag($promoted['searchable']);
     $isDisabled = $flag($promoted['disabled']);
     $filterText = $text($promoted['filter']);
+    $endpointUrl = trim($text($promoted['endpoint']) ?? '');
+    $remote = $endpointUrl !== '';
     $modeText = strtolower(trim($text($promoted['mode']) ?? 'adaptive'));
     $mode = in_array($modeText, ['adaptive', 'dropdown', 'dialog'], true) ? $modeText : 'adaptive';
     $breakpointText = $text($promoted['breakpoint']);
@@ -86,7 +94,12 @@
     $appendSlot = $filled($append ?? null) ? $append : null;
     $searchSlot = $filled($search ?? null) ? $search : null;
     $emptySlot = $filled($empty ?? null) ? $empty : null;
-    $showSearch = $isSearchable || $searchSlot !== null;
+    $loadingSlot = $filled($loading ?? null) ? $loading : null;
+    $loadErrorSlot = $filled($loadError ?? null) ? $loadError : null;
+    $showSearch = $remote || $isSearchable || $searchSlot !== null;
+    $showEmpty = $remote
+        ? "\$select.remote.status === 'ready' && !\$select.remote.options.length"
+        : "\$select.options.length === 0 || (\$select.filter !== 'manual' && !\$select.options.some(option => option.matchesQuery))";
 
     $rawCap = $promoted['maxSelectionShown'];
     $selectionCap = is_int($rawCap)
@@ -128,6 +141,11 @@
     @if ($isMultiple) multiple @endif
     @if ($isDisabled) disabled @endif
     @if ($filterText !== null) filter="{{ $filterText }}" @endif
+    @if ($remote)
+        endpoint="{{ $endpointUrl }}"
+        @if ($promoted['searchDebounce'] !== null) search-debounce="{{ $promoted['searchDebounce'] }}" @endif
+        @if ($promoted['minSearchLength'] !== null) min-search-length="{{ $promoted['minSearchLength'] }}" @endif
+    @endif
     {{ $hostAttributes->class(['fieldset', 'w-full']) }}
 >
     @include('x-ui::partials.field-legend')
@@ -143,6 +161,7 @@
         @overlaychange="if ($event.detail.open) { $select.show(); } else { $select.hide(); $select.clearSearch(); }"
         @keydown="
             const key = $event.key;
+            if ($event.target.matches('input[type=search]') && ['Home', 'End'].includes(key)) return;
             const movable = function () {
                 return Array.from($el.querySelectorAll('[role=option]')).filter(function (option) {
                     return option.offsetParent !== null && !option.disabled;
@@ -194,13 +213,14 @@
                 <span data-combobox-values>
                     <span x-show="!$select.hasSelection" data-combobox-placeholder class="block truncate text-base-content/50">{{ $placeholderText }}</span>
                     <span x-show="!$select.multiple && $select.hasSelection" class="block min-w-0">
-                        <span x-show="$select.selectedOption?.selectionCustom" class="block truncate" x-html="$select.selectedOption?.selection"></span>
+                        <span x-show="$select.selectedOption?.selectionCustom" class="block truncate"
+                            x-html="$select.selectedOption?.selectionCustom ? $select.selectedOption.selection : ''"></span>
                         <span x-show="!$select.selectedOption?.selectionCustom" class="block truncate" x-text="$select.selectedOption?.label"></span>
                     </span>
                     <span x-show="$select.multiple && $select.hasSelection" class="flex min-w-0 flex-wrap items-center gap-1">
                         <template x-for="(option, index) in $select.selectedOptions" :key="option.value">
                             <span class="inline-flex min-w-0 max-w-full" x-show="{{ $itemVisible }}" :class="option.selectionCustom ? '' : 'badge badge-sm badge-neutral badge-soft'">
-                                <span x-show="option.selectionCustom" x-html="option.selection"></span>
+                                <span x-show="option.selectionCustom" x-html="option.selectionCustom ? option.selection : ''"></span>
                                 <span x-show="!option.selectionCustom" class="truncate" x-text="option.label"></span>
                             </span>
                         </template>
@@ -265,14 +285,42 @@
                 id="{{ $listboxId }}"
                 role="listbox"
                 :aria-multiselectable="$select.multiple ? 'true' : 'false'"
+                @if ($remote) x-bind:aria-busy="($select.remote.status === 'loading').toString()" @endif
                 class="menu max-h-72 w-full overflow-y-auto p-0"
             >
-                {{ $slot }}
+                @if ($remote)
+                    <template x-for="result in $select.remote.options" x-bind:key="result.value">
+                        <x-ui::option row:x-bind:data-x-option-value="result.value" row:x-bind:label="result.label"
+                            row:x-bind:description="result.description" row:x-bind:disabled="result.disabled">
+                            <span x-text="result.label"></span>
+                            <x-slot:description><span x-text="result.description"></span></x-slot:description>
+                        </x-ui::option>
+                    </template>
+                @else
+                    {{ $slot }}
+                @endif
             </ul>
 
+            @if ($remote)
+                <div role="status" class="px-3 py-6 text-center text-sm text-base-content/50"
+                    x-show="$select.remote.status === 'minimum'" x-cloak
+                    x-text="'Type at least ' + $select.remote.minSearchLength + ($select.remote.minSearchLength === 1 ? ' character.' : ' characters.')"></div>
+                <div role="status" class="px-3 py-6 text-center text-sm text-base-content/70"
+                    x-show="$select.remote.status === 'loading'" x-cloak>
+                    {{ $loadingSlot ?? 'Loading options…' }}
+                </div>
+                <div class="grid justify-items-center gap-2 px-3 py-6 text-center text-sm"
+                    x-show="$select.remote.status === 'error'" x-cloak>
+                    <div role="status">{{ $loadErrorSlot ?? 'Options could not be loaded.' }}</div>
+                    <x-ui::button size="xs" variant="outline"
+                        x-on:click="$select.remote.retry(); $el.closest('dialog')?.querySelector('[data-combobox-search]')?.focus()">Retry</x-ui::button>
+                </div>
+            @endif
+
             <div
+                role="status"
                 class="px-3 py-6 text-center text-sm text-base-content/50"
-                x-show="$select.options.length === 0 || ($select.filter !== 'manual' && !$select.options.some(option => option.matchesQuery))"
+                x-show="{{ $showEmpty }}"
                 x-cloak
             >
                 @if ($emptySlot)
