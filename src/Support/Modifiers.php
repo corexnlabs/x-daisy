@@ -35,6 +35,20 @@ final class Modifiers
     /** @var list<string> */
     public const SHAPES = ['square', 'circle'];
 
+    public static function textColor(?string $color): string
+    {
+        return match ($color) {
+            'neutral' => 'text-neutral',
+            'secondary' => 'text-secondary',
+            'accent' => 'text-accent',
+            'info' => 'text-info',
+            'success' => 'text-success',
+            'warning' => 'text-warning',
+            'error' => 'text-error',
+            default => 'text-primary',
+        };
+    }
+
     public static function compactSize(?string $size): ?string
     {
         return match ($size) {
