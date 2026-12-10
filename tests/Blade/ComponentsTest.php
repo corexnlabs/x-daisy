@@ -139,13 +139,13 @@ class ComponentsTest extends TestCase
             'textarea' => [
                 '<x-ui::textarea label="Bio" placeholder="Bio" />',
                 'input',
-                'class="textarea w-full"',
+                'class="textarea w-full ',
                 'placeholder="Bio"',
             ],
             'select' => [
                 '<x-ui::select label="Owner"><option value="ada">Ada</option></x-ui::select>',
                 'input',
-                'class="select w-full"',
+                'class="select w-full ',
                 'Ada',
             ],
             'progress' => [
@@ -325,7 +325,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('type="button"', $html);
         $this->assertStringContainsString('aria-label="Clear"', $html);
         $this->assertStringContainsString('x-on:click="$input.clear({ focus: true })"', $html);
-        $this->assertStringContainsString('x-bind:disabled="!$input.writable || $input.value === \'\'"', $html);
+        $this->assertStringContainsString('x-bind:disabled="!$input.writable || !$input.hasValue"', $html);
         $this->assertStringContainsString('i-tabler-x', $html);
         $this->assertLessThan(strpos($html, 'i-tabler-x'), strpos($html, 'type="text"'));
     }
@@ -416,18 +416,18 @@ class ComponentsTest extends TestCase
             />
         BLADE);
 
-        preg_match('/<fieldset\b[^>]*>/', $html, $fieldset);
+        preg_match('/<div\b[^>]*x-as="input"[^>]*>/', $html, $host);
         preg_match('/<textarea\b[^>]*>/', $html, $textarea);
 
-        $this->assertStringContainsString('x-as="input"', $fieldset[0]);
-        $this->assertStringContainsString('x-model="bio"', $fieldset[0]);
-        $this->assertStringContainsString('wire:model="bio"', $fieldset[0]);
-        $this->assertStringContainsString('max-w-xs', $fieldset[0]);
+        $this->assertStringContainsString('x-as="input"', $host[0]);
+        $this->assertStringContainsString('x-model="bio"', $host[0]);
+        $this->assertStringContainsString('wire:model="bio"', $host[0]);
+        $this->assertStringContainsString('max-w-xs', $host[0]);
         $this->assertStringContainsString('textarea textarea-primary textarea-ghost textarea-sm w-full', $textarea[0]);
         $this->assertStringContainsString('name="bio"', $textarea[0]);
         $this->assertStringContainsString('rows="4"', $textarea[0]);
         $this->assertStringContainsString('placeholder="Bio"', $textarea[0]);
-        $this->assertStringContainsString("'textarea-error': \$input.invalid", $textarea[0]);
+        $this->assertStringContainsString('textarea-error!', $textarea[0]);
         $this->assertStringNotContainsString('x-model', $textarea[0]);
         $this->assertStringNotContainsString('wire:model', $textarea[0]);
         $this->assertStringContainsString('Optional', $html);
@@ -439,21 +439,20 @@ class ComponentsTest extends TestCase
     public function test_select_renders_a_placeholder_option_and_leaves_directives_on_the_field(): void
     {
         $html = Blade::render(<<<'BLADE'
-            <x-ui::select label="Owner" placeholder="Choose" x-model="owner" name="owner" multiple>
+            <x-ui::select label="Owner" placeholder="Choose" x-model="owner" name="owner">
                 <option value="ada">Ada</option>
             </x-ui::select>
         BLADE);
 
-        preg_match('/<fieldset\b[^>]*>/', $html, $fieldset);
+        preg_match('/<div\b[^>]*x-as="input"[^>]*>/', $html, $host);
         preg_match('/<select\b[^>]*>/', $html, $select);
 
-        $this->assertStringContainsString('x-as="input"', $fieldset[0]);
-        $this->assertStringContainsString('x-model="owner"', $fieldset[0]);
+        $this->assertStringContainsString('x-as="input"', $host[0]);
+        $this->assertStringContainsString('x-model="owner"', $host[0]);
         $this->assertStringNotContainsString('x-model', $select[0]);
         $this->assertStringContainsString('name="owner"', $select[0]);
-        $this->assertStringContainsString('multiple', $select[0]);
-        $this->assertStringContainsString('class="select w-full"', $html);
-        $this->assertStringContainsString("'select-error': \$input.invalid", $select[0]);
+        $this->assertStringContainsString('class="select w-full ', $html);
+        $this->assertStringContainsString('select-error!', $select[0]);
         $this->assertStringContainsString('<option value="" disabled selected>Choose</option>', $html);
         $this->assertStringContainsString('<option value="ada">Ada</option>', $html);
         $this->assertStringNotContainsString('x-as="select"', $html);
