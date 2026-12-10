@@ -34,6 +34,7 @@ class CalendarTest extends TestCase
         $this->assertSame('2026-08-12/2026-08-14', $control->getAttribute('value'));
         $this->assertNotNull($host->querySelector('button[type="button"][data-action="prev"]'));
         $this->assertNotNull($host->querySelector('button[data-preset-button][x-as="date-preset"][preset="today"]'));
+        $this->assertSame('$calendar.announcement', $host->querySelector('[data-calendar-announcement][role="status"]')->getAttribute('x-text'));
         // HTML templates keep their descendants in a separate document fragment.
         $this->assertStringContainsString('data-priority="slot"', $markup);
         $this->assertStringNotContainsString('data-priority="forwarded"', $markup);
@@ -58,6 +59,8 @@ class CalendarTest extends TestCase
         $this->assertNotNull($host->querySelector('[x-as="overlay"][mode="dialog"][breakpoint="720"]'));
         $this->assertCount(1, $host->querySelectorAll('dialog[anchored]'));
         $this->assertNotNull($host->querySelector('dialog#depart-panel.border-primary'));
+        $announcement = $host->querySelector('#depart > [data-calendar-announcement][role="status"][aria-atomic="true"]');
+        $this->assertSame('$datePicker.announcement', $announcement->getAttribute('x-text'));
         $shell = $host->querySelector('.input.input-accent.input-xl.input-ghost');
         $trigger = $shell->querySelector('button[data-trigger="custom"][aria-controls="depart-panel"]');
         $this->assertNotNull($trigger->querySelector('.font-semibold > [data-custom-value]'));

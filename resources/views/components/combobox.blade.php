@@ -322,5 +322,9 @@
         @if ($isMultiple) multiple @endif
         @if ($isDisabled) disabled @endif
         {{ $controlAttributes }}
-    ></select>
+    >
+        <template x-for="option in $select.formOptions" x-bind:key="option.value">
+            <option x-bind:value="option.value" x-bind:disabled="option.disabled" x-text="option.label"></option>
+        </template>
+    </select>
 </fieldset>

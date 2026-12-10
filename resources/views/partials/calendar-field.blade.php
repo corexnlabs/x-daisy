@@ -131,6 +131,7 @@
     @endif
     <p id="{{ $id }}-error" role="status" x-cloak x-show="{{ $scope }}.invalid" x-text="{{ $scope }}.validationMessage"
         {{ $part('error')->except('id')->class('text-sm text-error') }}></p>
+    <p data-calendar-announcement role="status" aria-atomic="true" class="sr-only" x-text="{{ $scope }}.announcement"></p>
 
     <input type="text" data-calendar-control hidden tabindex="-1" aria-hidden="true"
         value="{{ $attributes->get('value', '') }}" @required($flag('required')) @disabled($flag('disabled')) @readonly($flag('readonly'))

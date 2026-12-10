@@ -66,7 +66,7 @@ class ComponentsTest extends TestCase
             'otp' => [
                 '<x-ui::otp />',
                 'otp',
-                'class="otp"',
+                'class="otp ',
                 'type="text"',
             ],
             'countdown' => [
@@ -623,6 +623,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('multiple', $control[0]);
         $this->assertStringNotContainsString('x-model', $control[0]);
         $this->assertStringNotContainsString('wire:model', $control[0]);
+        $this->assertMatchesRegularExpression('/<select\b[^>]*>\s*<template x-for="option in \$select\.formOptions" x-bind:key="option\.value">\s*<option\b/', $html);
         $this->assertStringContainsString('data-combobox-search', $html);
         $this->assertStringContainsString('data-combobox-values', $html);
         $this->assertStringContainsString('x-as="overlay"', $html);

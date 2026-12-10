@@ -21,7 +21,9 @@ class CatalogFormsTest extends TestCase
 
         $label = $page->querySelector('label.otp.otp-sm.otp-joined.otp-error.custom');
         $this->assertSame('code', $label->getAttribute('wire:model.live'));
-        $this->assertCount(4, $label->querySelectorAll('span.rounded-md[aria-hidden="true"]'));
+        $this->assertCount(8, $label->querySelectorAll('span.rounded-md[data-otp-cell][aria-hidden="true"]'));
+        $this->assertCount(4, $label->querySelectorAll('span[data-otp-cell]:not([hidden])'));
+        $this->assertNotNull($label->querySelector('span[data-otp-last]:nth-child(4)'));
         $this->assertCount(1, $label->querySelectorAll('input'));
         $input = $label->querySelector('input');
         $this->assertSame('Verification code', $input->getAttribute('aria-label'));
@@ -31,7 +33,7 @@ class CatalogFormsTest extends TestCase
         $this->assertSame('[0-9]{4}', $input->getAttribute('pattern'));
         $this->assertSame('one-time-code', $input->getAttribute('autocomplete'));
         $this->assertTrue($input->hasAttribute('required'));
-        $this->assertCount(6, $page->querySelectorAll('label[length="6"] > span'));
+        $this->assertCount(6, $page->querySelectorAll('label[length="6"] > span:not([hidden])'));
     }
 
     public function test_form_components_preserve_native_controls_and_forward_attributes(): void
