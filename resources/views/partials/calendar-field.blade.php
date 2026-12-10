@@ -110,7 +110,7 @@
             <dialog x-as="overlay-panel" anchored natural-width id="{{ $id }}-panel"
                 aria-labelledby="{{ $id }}-title" x-bind:aria-modal="$overlay.presentation === 'dialog' ? 'true' : null"
                 x-bind:class="$overlay.presentation === 'dialog' ? 'modal modal-bottom sm:modal-middle' : 'z-50 max-h-[min(85dvh,40rem)] w-max max-w-[calc(100vw-1rem)] overflow-auto rounded-box border border-base-300 bg-base-100 shadow-xl'"
-                {{ $part('panel')->except(['id', 'x-as', 'aria-labelledby', 'anchored', 'natural-width'])->merge(['closedby' => $attributes->get('closedby', 'any')]) }}>
+                {{ $part('panel')->except(['id', 'x-as', 'aria-labelledby', 'anchored', 'natural-width'])->merge(['closedby' => $attributes->get('closedby', 'any'), 'wire:ignore.self' => '']) }}>
                 <div class="grid min-w-0 gap-3 p-3" x-bind:class="$overlay.presentation === 'dialog' ? 'modal-box max-w-4xl' : ''">
                     <header {{ $part('dialog-header')->class('flex items-center justify-between gap-3') }}>
                         <h2 id="{{ $id }}-title" {{ $part('dialog-title')->except('id')->class('font-semibold') }}>{{ $title }}</h2>

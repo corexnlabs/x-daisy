@@ -222,6 +222,7 @@
     <dialog
         x-as="overlay-panel"
         anchored
+        wire:ignore.self
         aria-labelledby="{{ $titleId }}"
         :class="$overlay.presentation === 'dialog' ? 'modal' : 'm-0 w-full max-w-none rounded-box border border-base-300 bg-base-100 p-2 shadow'"
     >
@@ -287,9 +288,8 @@
                 </footer>
             @endif
         </div>
-        <form method="dialog" class="modal-backdrop" x-show="$overlay.presentation === 'dialog'" x-cloak>
-            <button type="submit">close</button>
-        </form>
+        <button type="button" class="modal-backdrop cursor-pointer" x-show="$overlay.presentation === 'dialog'" x-cloak
+            x-on:click="String($overlay.dismiss ?? '').toLowerCase() !== 'manual' && $overlay.close()">close</button>
     </dialog>
     </div>
 

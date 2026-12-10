@@ -24,12 +24,11 @@
     >
         {{ $slot }}
     </ul>
-    <dialog x-as="overlay-panel" class="modal">
+    <dialog x-as="overlay-panel" class="modal" wire:ignore.self>
         <div class="modal-box">
             {{ $slot }}
         </div>
-        <form method="dialog" class="modal-backdrop">
-            <button type="submit">close</button>
-        </form>
+        <button type="button" class="modal-backdrop cursor-pointer"
+            x-on:click="String($overlay.dismiss ?? '').toLowerCase() !== 'manual' && $overlay.close()">close</button>
     </dialog>
 </div>

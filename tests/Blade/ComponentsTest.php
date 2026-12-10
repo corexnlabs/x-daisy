@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace XDaisy\Tests\Blade;
 
+use Dom\HTMLDocument;
 use Illuminate\Support\Facades\Blade;
 use PHPUnit\Framework\Attributes\DataProvider;
 use XDaisy\Tests\TestCase;
@@ -17,6 +18,26 @@ class ComponentsTest extends TestCase
         $html = Blade::render('<x-ui::input><input type="text" /></x-ui::input>');
 
         $this->assertStringNotContainsString('wire:snapshot', $html);
+    }
+
+    public function test_modal_backdrops_keep_the_surrounding_form_and_its_submit_button(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+            <form id="booking" wire:submit="save">
+                <x-ui::dialog>Details</x-ui::dialog>
+                <x-ui::overlay><li>Filters</li></x-ui::overlay>
+                <x-ui::combobox name="owner"><x-ui::option value="ada">Ada</x-ui::option></x-ui::combobox>
+                <x-ui::date-picker name="arrival" />
+                <button type="submit">Save</button>
+            </form>
+            BLADE);
+        $page = HTMLDocument::createFromString('<!doctype html>'.$html);
+
+        $this->assertCount(1, $page->querySelectorAll('form'));
+        $this->assertCount(4, $page->querySelectorAll('#booking dialog[wire\\:ignore\\.self]'));
+        $this->assertCount(3, $page->querySelectorAll('#booking dialog button[type="button"].modal-backdrop'));
+        $this->assertNotNull($page->querySelector('#booking select[name="owner"]'));
+        $this->assertNotNull($page->querySelector('#booking button[type="submit"]'));
     }
 
     #[DataProvider('components')]
