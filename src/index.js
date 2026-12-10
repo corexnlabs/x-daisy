@@ -1,5 +1,6 @@
 import xas, { autoInstall, install } from './plugin.js';
 import { Xas } from './xas.js';
+import { ColorPicker } from './components/color-picker/color-picker.js';
 import { Countdown } from './components/countdown/countdown.js';
 import { Diff } from './components/diff/diff.js';
 import { Dialog } from './components/dialog/dialog.js';
@@ -28,6 +29,7 @@ import { TabPanel } from './components/tabs/tab-panel.js';
 import { Tabs } from './components/tabs/tabs.js';
 import { Tooltip } from './components/tooltip/tooltip.js';
 
+Xas.components.register('color-picker', ColorPicker);
 Xas.components.register('countdown', Countdown);
 Xas.components.register('diff', Diff);
 Xas.components.register('input', Input);
@@ -67,7 +69,7 @@ export { normalizeAttachmentSpec, parseAttachmentSpec } from './plugin.js';
 export { Countdown } from './components/countdown/countdown.js';
 export { splitCountdown } from './components/countdown/countdown.js';
 export { Diff } from './components/diff/diff.js';
-export { Input, NumberInput, TagsInput, Repeater, Resizable };
+export { ColorPicker, Input, NumberInput, TagsInput, Repeater, Resizable };
 export { Otp } from './components/otp/otp.js';
 export { Progress } from './components/progress/progress.js';
 export { FileUpload } from './components/file-upload/file-upload.js';
