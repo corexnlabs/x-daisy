@@ -4,16 +4,21 @@
     use XDaisy\Support\Attributes;
     use XDaisy\Support\Modifiers;
 
+    $fieldBehavior ??= 'input';
+    $isNumber = $fieldBehavior === 'number-input';
+    $isTags = $fieldBehavior === 'tags-input';
     $isInput = $fieldType === 'input';
     $isTextarea = $fieldType === 'textarea';
     $isSelect = $fieldType === 'select';
-    $generated = $isInput ? $slot->isEmpty() : ! (($native ?? null) instanceof ComponentSlot);
+    $generated = $isInput ? ($isNumber || $isTags || $slot->isEmpty()) : ! (($native ?? null) instanceof ComponentSlot);
 
     $part = fn (string $prefix, mixed $content = null) => Attributes::part($attributes, $prefix, $content);
     $forwarded = Attributes::exceptPrefixed(
         $attributes, 'root', 'control', 'native', 'label', 'label-end', 'description', 'description-end',
         'icon', 'icon-start', 'icon-end', 'badge', 'badge-start', 'badge-end', 'prepend', 'append',
         'clear', 'clear-action', 'clear-icon', 'error-action', 'error-icon', 'error-message',
+        ...($isNumber ? ['increment', 'decrement'] : []),
+        ...($isTags ? ['chip', 'remove'] : []),
     );
 
     if ($isInput) {
@@ -102,10 +107,37 @@
         'data-input-initial-error' => $initialErrorReference ? $errorId : null,
     ];
     $nativeAttributes = $nativeAttributes->merge($nativeState);
+
+    if ($isNumber) {
+        $hasSteppers = $nativeAttributes->get('step') !== 'any';
+        $nativeAttributes = $nativeAttributes->except('type')->class([
+            'tabular-nums',
+            '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none' => $hasSteppers,
+        ])->merge(['type' => 'number']);
+    }
+
+    if ($isTags) {
+        $tagsName = $nativeAttributes->get('name');
+        if ($tagsName && ! str_ends_with($tagsName, '[]')) {
+            $tagsName .= '[]';
+        }
+        $tagsForm = $nativeAttributes->get('form');
+        $tagsDisabled = $nativeAttributes->has('disabled') && $nativeAttributes->get('disabled') !== false;
+        $tagsRequired = $nativeAttributes->has('required') && $nativeAttributes->get('required') !== false;
+        $tagsMax = $nativeAttributes->get('max');
+        $nativeAttributes = $nativeAttributes->except(['name', 'max', 'required', 'value', 'type'])
+            ->class('min-w-24 flex-1')
+            ->merge(['type' => 'text', 'aria-required' => $tagsRequired ? 'true' : null]);
+    }
 @endphp
 
-<div x-as="input" data-input-feedback @if ($initialError) error="{{ $errorValue }}" @endif
-    {{ $root->class('grid w-full min-w-0 gap-1') }}>
+<div x-as="{{ $isTags ? 'tags-input:$input' : $fieldBehavior }}" data-input-feedback @if ($initialError) error="{{ $errorValue }}" @endif
+    @if ($isTags)
+        data-tags-value="{{ json_encode(array_values((array) $value), JSON_INVALID_UTF8_SUBSTITUTE) }}"
+        @if ($tagsMax !== null) data-tags-max="{{ $tagsMax }}" @endif
+        @if ($tagsRequired) data-tags-required="{{ __('Enter at least one tag.') }}" @endif
+    @endif
+    {{ $root->class(['grid w-full min-w-0 gap-1', 'grid-cols-[minmax(0,1fr)]' => $isTags]) }}>
     @if ($hasLabel || $hasLabelEnd)
         <div class="flex flex-wrap items-baseline justify-between gap-x-2">
             @if ($hasLabel)
@@ -126,6 +158,7 @@
         {{ $part('control')->except(['data-input-shell', 'data-input-invalid', 'x-bind:data-input-invalid', 'data-input-listbox', 'x-bind:data-input-listbox'])->class([
             ...($isInput ? $controlClasses : []),
             'w-full min-w-0',
+            'h-auto min-h-(--size) max-w-full flex-wrap gap-y-1 py-1' => $isTags,
             '[&>input]:min-w-0 [&>input]:flex-1 data-[input-invalid=true]:input-error!' => $isInput,
             'group/input-control flex gap-2' => ! $isInput,
             $accessoryTextSize,
@@ -144,7 +177,16 @@
 
         @if ($isInput)
             @if ($generated)
+                @if ($isTags)
+                    @include('x-ui::partials.tags-input-items')
+                @endif
+                @if ($isNumber && $hasSteppers)
+                    @include('x-ui::partials.number-input-stepper', ['action' => 'decrement'])
+                @endif
                 <input {{ $nativeAttributes->merge(['type' => 'text']) }}>
+                @if ($isNumber && $hasSteppers)
+                    @include('x-ui::partials.number-input-stepper', ['action' => 'increment'])
+                @endif
             @else
                 {{ $slot }}
             @endif
@@ -154,6 +196,7 @@
                     $nativeClasses = [
                         ...$controlClasses,
                         'w-full min-w-0',
+            'h-auto min-h-(--size) max-w-full flex-wrap gap-y-1 py-1' => $isTags,
                         'validator' => $validator,
                         'group-data-[input-invalid=true]/input-control:textarea-error!' => $isTextarea,
                         'group-data-[input-invalid=true]/input-control:select-error!' => $isSelect,
@@ -207,6 +250,12 @@
             @include('x-ui::partials.text-field-actions')
         @endif
     </div>
+
+    @if ($isTags && $tagsMax !== null)
+        <div class="text-sm text-base-content/70" role="status" hidden x-bind:hidden="!$input.atMax">
+            {{ __('Tag limit reached.') }}
+        </div>
+    @endif
 
     @isset($validationHint)
         <x-ui::validator-hint :attributes="$validationHint->attributes">{{ $validationHint }}</x-ui::validator-hint>
