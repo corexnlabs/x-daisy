@@ -60,6 +60,27 @@ afterAll(() => {
 });
 
 describe('headless overlay', () => {
+    it('closes the native panel silently when the mounted tree is destroyed', async () => {
+        const changes = [];
+        const root = mount(`
+            <div x-as="overlay" mode="dialog">
+                <button type="button" x-as="overlay-trigger">Open</button>
+                <dialog x-as="overlay-panel"></dialog>
+            </div>
+        `);
+        const panel = root.querySelector('dialog');
+        root.addEventListener('overlaychange', (event) => changes.push(event.detail.open));
+        await settle();
+
+        root.querySelector('button').click();
+        expect(panel.open).toBe(true);
+        Alpine.destroyTree(root);
+        await settle();
+
+        expect(panel.open).toBe(false);
+        expect(changes).toEqual([true]);
+    });
+
     it('uses a dropdown on a wide viewport', async () => {
         const changes = [];
         const root = mount(`

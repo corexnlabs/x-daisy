@@ -20,8 +20,20 @@ export class Drawer extends Component {
             this.close();
         });
         this.listen(this.el.ownerDocument.defaultView, 'resize', () => this.sync());
-        const observer = new MutationObserver(() => this.connectParts());
-        observer.observe(this.el, { childList: true, subtree: true });
+        const observer = new MutationObserver((records) => {
+            if (records.some(({ type }) => type === 'childList')) this.connectParts();
+
+            // A server render can patch these attributes on the same elements.
+            if (records.some(({ target, attributeName }) =>
+                (target === this.panel && attributeName === 'inert')
+                || (target === this.closeButton && attributeName === 'hidden')
+            )) this.syncPanelState();
+        });
+        observer.observe(this.el, {
+            childList: true,
+            subtree: true,
+            attributeFilter: ['hidden', 'inert'],
+        });
         this.onCleanup(() => observer.disconnect());
     }
 
@@ -54,8 +66,7 @@ export class Drawer extends Component {
         const wasOpen = this.state.open;
         this.state.pinned = pinned;
         this.state.open = pinned || this.toggle.checked;
-        this.panel.inert = !this.state.open;
-        if (this.closeButton) this.closeButton.hidden = pinned;
+        this.syncPanelState();
 
         if (pinned || wasOpen === this.state.open) return;
         if (this.state.open && moveFocus) {
@@ -64,6 +75,11 @@ export class Drawer extends Component {
         } else if (!this.state.open && (moveFocus || this.panel.contains(this.el.ownerDocument.activeElement))) {
             this.toggle.focus({ preventScroll: true });
         }
+    }
+
+    syncPanelState() {
+        this.panel?.toggleAttribute('inert', !this.state.open);
+        this.closeButton?.toggleAttribute('hidden', this.state.pinned);
     }
 
     focusPanel(opener) {

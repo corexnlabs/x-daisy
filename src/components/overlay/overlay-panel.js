@@ -59,5 +59,6 @@ export class OverlayPanel extends Component {
     destroy() {
         this.overlay?.unregisterPanel(this);
         this.overlay = null;
+        if (this.el.open) this.el.close();
     }
 }

@@ -51,5 +51,6 @@ export class DialogPanel extends Component {
     destroy() {
         this.dialog?.unregisterPanel(this);
         this.dialog = null;
+        if (this.el.open) this.el.close();
     }
 }

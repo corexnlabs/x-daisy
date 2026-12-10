@@ -560,6 +560,9 @@ export class Overlay extends Component {
     }
 
     destroy() {
+        if (this.state.open && this.state.presentation === 'dropdown' && this.panelAnchored()) {
+            this.clearAnchor(this.panel?.el);
+        }
         this.panel = null;
         this.triggers = [];
         this.activeTrigger = null;

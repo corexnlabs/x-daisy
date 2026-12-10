@@ -40,6 +40,27 @@ afterEach(async () => {
 });
 
 describe('headless dialog', () => {
+    it('closes the native panel silently when the mounted tree is destroyed', async () => {
+        const changes = [];
+        const root = mount(`
+            <div x-as="dialog">
+                <button type="button" x-as="dialog-trigger">Open</button>
+                <dialog x-as="dialog-panel"></dialog>
+            </div>
+        `);
+        const panel = root.querySelector('dialog');
+        root.addEventListener('dialogchange', (event) => changes.push(event.detail.open));
+        await settle();
+
+        root.querySelector('button').click();
+        expect(panel.open).toBe(true);
+        Alpine.destroyTree(root);
+        await settle();
+
+        expect(panel.open).toBe(false);
+        expect(changes).toEqual([true]);
+    });
+
     it('opens from the trigger and syncs the model', async () => {
         const changes = [];
         const root = mount(`
