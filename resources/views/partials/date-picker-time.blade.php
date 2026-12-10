@@ -1,35 +1,44 @@
 <template x-if="$datePicker.type === 'datetime-local'">
-    <div {{ $part('date-time')->class('grid gap-3 border-t border-base-300 pt-3') }}>
+    <div {{ $part('date-time')->class('@container/editor grid min-w-0 gap-3 border-t border-base-300 pt-4') }}>
         {{-- The visible editors are drafts and have no owner form. --}}
         <template x-for="(endpoint, index) in $datePicker.draftParts" x-bind:key="index">
-            <fieldset class="grid min-w-0 gap-2 sm:grid-cols-2" x-bind:disabled="$datePicker.disabled || $datePicker.readonly">
+            <fieldset class="grid min-w-0 items-start gap-2 @min-[17rem]/editor:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
+                x-bind:disabled="$datePicker.disabled || $datePicker.readonly">
                 @if ($range)
-                    <legend class="mb-1 text-sm font-medium" x-text="index === 0 ? 'Starts' : 'Ends'"></legend>
+                    <legend class="sr-only" x-text="index === 0 ? @js(__('Starts')) : @js(__('Ends'))"></legend>
                 @endif
-                <label class="grid min-w-0 gap-1 text-sm">
-                    <span x-text="@js($range) ? (index === 0 ? 'Start date' : 'End date') : 'Date'"></span>
-                    <input type="date" form="" x-bind:data-calendar-draft="'date-' + index" x-bind:value="endpoint.date"
-                        x-on:input.stop="$datePicker.setDraftPart(index, 'date', $event.target.value)"
-                        x-bind:aria-invalid="$datePicker.draftIssue?.index === index && $datePicker.draftIssue.part === 'date' ? 'true' : null"
-                        x-bind:aria-describedby="$datePicker.draftIssue?.index === index && $datePicker.draftIssue.part === 'date' ? @js($id.'-draft-error') : null"
-                        {{ $part('date')->except(['name', 'type', 'form', 'required'])->class('input input-sm w-full min-w-0 aria-invalid:border-error') }} />
-                </label>
-                <label class="grid min-w-0 gap-1 text-sm">
-                    <span x-text="@js($range) ? (index === 0 ? 'Start time' : 'End time') : 'Time'"></span>
-                    <input type="time" step="60" form="" x-bind:data-calendar-draft="'time-' + index" x-bind:value="endpoint.time"
-                        x-on:input.stop="$datePicker.setDraftPart(index, 'time', $event.target.value)"
-                        x-bind:aria-invalid="$datePicker.draftIssue?.index === index && $datePicker.draftIssue.part === 'time' ? 'true' : null"
-                        x-bind:aria-describedby="$datePicker.draftIssue?.index === index && $datePicker.draftIssue.part === 'time' ? @js($id.'-draft-error') : null"
-                        {{ $part('time')->except(['name', 'type', 'form', 'required', 'step'])->class('input input-sm w-full min-w-0 aria-invalid:border-error') }} />
-                </label>
+                @foreach ([
+                    'date' => [__('Date'), __('Start date'), __('End date')],
+                    'time' => [__('Time'), __('Start time'), __('End time')],
+                ] as $field => [$singleLabel, $startLabel, $endLabel])
+                    @php
+                        $editor = $part($field);
+                        $errorPrefix = $id.'-draft-error-'.$field.'-';
+                        $reserved = ['name', 'type', 'form', 'required', 'aria-describedby'];
+                        if ($field === 'time') {
+                            $reserved[] = 'step';
+                        }
+                    @endphp
+                    <div class="grid min-w-0 gap-1" x-data="{ get issue() {
+                        const issue = $datePicker.draftIssue;
+                        return issue?.index === index && issue.part === @js($field) ? issue : null;
+                    } }">
+                        <label class="grid min-w-0 gap-1 text-sm">
+                            <span class="font-medium" x-text="@js($range) ? (index === 0 ? @js($startLabel) : @js($endLabel)) : @js($singleLabel)"></span>
+                            <input type="{{ $field }}"@if ($field === 'time') step="60"@endif form=""
+                                x-bind:data-calendar-draft="@js($field.'-') + index" x-bind:value="endpoint[@js($field)]"
+                                x-on:input.stop="$datePicker.setDraftPart(index, @js($field), $event.target.value)"
+                                x-bind:aria-invalid="issue ? 'true' : null"
+                                x-bind:aria-describedby="[issue ? @js($errorPrefix) + index : '', @js($editor->get('aria-describedby', ''))].filter(Boolean).join(' ') || null"
+                                {{ $editor->except($reserved)->class('input input-sm w-full min-w-0 px-2.5 tabular-nums aria-invalid:border-error') }} />
+                        </label>
+                        <p x-bind:id="@js($errorPrefix) + index" role="status" aria-atomic="true"
+                            class="border-s-2 border-error ps-2 text-xs font-medium text-base-content empty:sr-only"
+                            x-text="issue?.message ?? ''"
+                            x-effect="if (issue) $nextTick(() => $el.scrollIntoView({ block: 'nearest', inline: 'nearest' }))"></p>
+                    </div>
+                @endforeach
             </fieldset>
         </template>
-
-        <p id="{{ $id }}-draft-error" role="status" x-show="$datePicker.draftIssue"
-            x-text="$datePicker.draftIssue?.message" class="text-sm text-error"></p>
-        <div class="flex flex-wrap justify-end gap-2">
-            <x-ui::button size="sm" variant="outline" x-on:click="$datePicker.close()" :attributes="$part('cancel')">Cancel</x-ui::button>
-            <x-ui::button size="sm" color="primary" x-on:click="$datePicker.apply()" :attributes="$part('apply')">Apply</x-ui::button>
-        </div>
     </div>
 </template>

@@ -86,6 +86,53 @@ class CalendarTest extends TestCase
         $this->assertMatchesRegularExpression('/<button\b(?=[^>]*data-default-day="yes")(?=[^>]*class="[^"]*\bfont-bold\b)[^>]*>/', $markup);
     }
 
+    public function test_preset_group_uses_its_forwarded_caption_in_the_single_picker_panel(): void
+    {
+        $markup = Blade::render(<<<'BLADE'
+            <x-ui::date-picker id="report" selection="range" months="2" name="period"
+                header:id="calendar-navigation" presets:class="bg-base-100" presets:data-group="reports"
+                presets-label="Saved periods" presets-label:id="saved-periods" presets-label:class="font-bold">
+                <x-ui::date-preset preset="previous-week">Previous week</x-ui::date-preset>
+                <x-ui::date-preset value="2026-08-01/2026-08-31" variant="outline" size="lg" color="accent"
+                    class="font-medium" title="Use the August reporting period">August</x-ui::date-preset>
+            </x-ui::date-picker>
+            BLADE);
+        $page = HTMLDocument::createFromString('<!doctype html>'.$markup);
+        $host = $page->querySelector('#report');
+        $panel = $host->querySelector('dialog#report-panel');
+        $group = $panel->querySelector('#calendar-navigation ~ div > fieldset[data-group="reports"].bg-base-100');
+
+        $this->assertFalse($host->hasAttribute('presets-label'));
+        $this->assertCount(1, $host->querySelectorAll('dialog[anchored]'));
+        $this->assertCount(1, $host->querySelectorAll('[name="period"]'));
+        $this->assertNotNull($group);
+        $this->assertSame('saved-periods', $group->getAttribute('aria-labelledby'));
+        $this->assertSame('Saved periods', $group->querySelector('#saved-periods.font-bold')->textContent);
+        $this->assertCount(2, $group->querySelectorAll('button[x-as="date-preset"]'));
+        $this->assertNotNull($group->querySelector('button[type="button"].btn-soft.btn-sm[preset="previous-week"]'));
+        $this->assertNotNull($group->querySelector('button.btn-outline.btn-lg.btn-accent.font-medium[title="Use the August reporting period"]'));
+    }
+
+    public function test_preset_group_has_a_default_caption_and_is_omitted_without_presets(): void
+    {
+        $markup = Blade::render(<<<'BLADE'
+            <x-ui::calendar id="locked" readonly>
+                <x-ui::date-preset value="2026-08-12" class="btn-xs btn-ghost">August 12</x-ui::date-preset>
+            </x-ui::calendar>
+            <x-ui::calendar id="custom-day-only">
+                <x-slot:day>Day</x-slot:day>
+            </x-ui::calendar>
+            <x-ui::date-picker id="no-presets" />
+            BLADE);
+        $page = HTMLDocument::createFromString('<!doctype html>'.$markup);
+        $group = $page->querySelector('#locked fieldset[aria-labelledby="locked-presets-label"]');
+
+        $this->assertTrue($group->hasAttribute('disabled'));
+        $this->assertSame('Quick dates', $group->querySelector('#locked-presets-label')->textContent);
+        $this->assertNotNull($group->querySelector('button.btn-xs.btn-ghost:not(.btn-sm, .btn-soft)'));
+        $this->assertNull($page->querySelector('#custom-day-only fieldset, #no-presets fieldset'));
+    }
+
     public function test_local_datetime_draft_fields_stay_out_of_native_form_submission(): void
     {
         $markup = Blade::render(<<<'BLADE'

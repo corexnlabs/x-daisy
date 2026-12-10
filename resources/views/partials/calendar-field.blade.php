@@ -13,6 +13,11 @@
     $hasDescription = $descriptionSlot || $descriptionText;
     $valueSlot = ($value ?? null) instanceof ComponentSlot ? $value : null;
     $daySlot = ($day ?? null) instanceof ComponentSlot ? $day : null;
+    $hasPresets = $slot->hasActualContent();
+    $presetsLabel = $attributes->get('presets-label') ?: __('Quick dates');
+    $calendarWidth = $hasPresets
+        ? '[&[months="2"]]:[--calendar-width:48rem] [&[months="3"]]:[--calendar-width:67rem]'
+        : '[&[months="2"]]:[--calendar-width:37rem] [&[months="3"]]:[--calendar-width:56rem]';
     $range = $attributes->get('selection') === 'range';
     $withTime = $isPicker && $attributes->get('type') === 'datetime-local';
     $placeholder = $attributes->get('placeholder', $withTime
@@ -21,11 +26,11 @@
     $flag = fn ($key) => filter_var($attributes->get($key), FILTER_VALIDATE_BOOLEAN);
     $pickerOptions = ['mode', 'breakpoint', 'dismiss'];
     $presentationAttributes = $attributes->only($pickerOptions);
-    $rootOnly = ['id', 'label', 'description', 'placeholder', 'size', 'variant', 'color', 'icon', 'icon-end', 'clearable', 'day-views', 'closedby'];
+    $rootOnly = ['id', 'label', 'description', 'placeholder', 'size', 'variant', 'color', 'icon', 'icon-end', 'clearable', 'day-views', 'closedby', 'presets-label'];
     $prefixes = [
         'label', 'description', 'error', 'native', 'trigger-shell', 'trigger', 'value', 'placeholder',
         'prepend', 'append', 'trigger-icon', 'clear-action', 'clear-icon', 'overlay', 'panel', 'dialog-header',
-        'dialog-title', 'dialog-close', 'presets', 'content', 'header', 'previous', 'next', 'view-trigger',
+        'dialog-title', 'dialog-close', 'presets', 'presets-label', 'content', 'header', 'previous', 'next', 'view-trigger',
         'months', 'month', 'month-label', 'table', 'weekday', 'week-number', 'day', 'month-option', 'year-option', 'date-time', 'date', 'time', 'cancel', 'apply',
     ];
     $part = function (string $prefix, ?ComponentSlot $namedSlot = null) use ($attributes) {
@@ -53,7 +58,12 @@
 @endphp
 
 <div id="{{ $id }}" x-as="{{ $isPicker ? 'date-picker' : 'calendar' }}"
-    {{ $fieldAttributes->class(['min-w-0 max-w-full', 'grid gap-2' => $isPicker, 'inline-grid gap-2' => ! $isPicker]) }}>
+    {{ $fieldAttributes->class([
+        'min-w-0 max-w-full grid-cols-1 gap-2 [--calendar-width:18rem]',
+        $calendarWidth,
+        'grid' => $isPicker,
+        'inline-grid has-[>[data-calendar-grid][data-layout=fill]]:w-full' => ! $isPicker,
+    ]) }}>
     @if ($labelSlot || $labelText)
         @if ($isPicker)
             <label for="{{ $id }}-trigger" {{ $part('label', $labelSlot)->class('text-sm font-medium') }}>{{ $labelSlot ?? $labelText }}</label>
@@ -112,16 +122,31 @@
 
             <dialog x-as="overlay-panel" anchored natural-width id="{{ $id }}-panel"
                 aria-labelledby="{{ $id }}-title" x-bind:aria-modal="$overlay.presentation === 'dialog' ? 'true' : null"
-                x-bind:class="$overlay.presentation === 'dialog' ? 'modal modal-bottom sm:modal-middle' : 'z-50 max-h-[min(85dvh,40rem)] w-max max-w-[calc(100vw-1rem)] overflow-auto rounded-box border border-base-300 bg-base-100 shadow-xl'"
+                x-bind:class="$overlay.presentation === 'dialog'
+                    ? 'modal modal-bottom sm:modal-middle'
+                    : 'z-50 max-h-[min(85dvh,40rem)] w-[calc(var(--calendar-width)+2rem)] max-w-[calc(100vw-1rem)] overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-lg open:grid open:grid-rows-[minmax(0,1fr)]'"
                 {{ $part('panel')->except(['id', 'x-as', 'aria-labelledby', 'anchored', 'natural-width'])->merge(['closedby' => $attributes->get('closedby', 'any'), 'wire:ignore.self' => '']) }}>
-                <div class="grid min-w-0 gap-3 p-3" x-bind:class="$overlay.presentation === 'dialog' ? 'modal-box max-w-4xl' : ''">
-                    <header {{ $part('dialog-header')->class('flex items-center justify-between gap-3') }}>
+                <div class="grid min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden"
+                    x-bind:class="$overlay.presentation === 'dialog'
+                        ? 'modal-box max-h-[90dvh] w-full p-0 sm:w-[calc(var(--calendar-width)+2rem)] sm:max-w-[calc(100vw-2rem)]'
+                        : ''">
+                    <header {{ $part('dialog-header')->class('flex min-w-0 items-center justify-between gap-3 border-b border-base-300 px-4 py-2') }}>
                         <h2 id="{{ $id }}-title" {{ $part('dialog-title')->except('id')->class('font-semibold') }}>{{ $title }}</h2>
-                        <x-ui::button size="xs" shape="square" variant="ghost" icon="x" x-on:click="$datePicker.close()"
+                        <x-ui::button size="sm" shape="square" variant="ghost" icon="x" x-on:click="$datePicker.close()"
                             :attributes="$part('dialog-close')->merge(['aria-label' => 'Close date picker'])" />
                     </header>
-                    @include('x-ui::partials.calendar-grid')
-                    @include('x-ui::partials.date-picker-time')
+                    <div class="grid min-w-0 grid-cols-1 content-start items-start gap-4 overflow-y-auto overscroll-contain p-4"
+                        x-effect="if ($datePicker.open) $el.scrollTop = 0"
+                        x-on:focusin="if ($event.target.matches('[data-part=table-cell-trigger]')) $event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' })">
+                        @include('x-ui::partials.calendar-grid')
+                        @include('x-ui::partials.date-picker-time')
+                    </div>
+                    <template x-if="$datePicker.type === 'datetime-local'">
+                        <footer class="flex flex-wrap justify-end gap-2 border-t border-base-300 bg-base-100 px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
+                            <x-ui::button size="sm" variant="ghost" x-on:click="$datePicker.close()" :attributes="$part('cancel')">{{ __('Cancel') }}</x-ui::button>
+                            <x-ui::button size="sm" color="primary" x-on:click="$datePicker.apply()" :attributes="$part('apply')">{{ __('Apply') }}</x-ui::button>
+                        </footer>
+                    </template>
                 </div>
             </dialog>
         </div>
