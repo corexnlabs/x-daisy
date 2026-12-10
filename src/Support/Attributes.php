@@ -6,6 +6,7 @@ namespace XDaisy\Support;
 
 use Illuminate\Support\Str;
 use Illuminate\View\ComponentAttributeBag;
+use Illuminate\View\ComponentSlot;
 
 final class Attributes
 {
@@ -22,6 +23,15 @@ final class Attributes
         }
 
         return new ComponentAttributeBag($forwarded);
+    }
+
+    public static function part(ComponentAttributeBag $attributes, string $prefix, mixed $slot = null): ComponentAttributeBag
+    {
+        $forwarded = self::prefixed($attributes, $prefix);
+
+        return $slot instanceof ComponentSlot
+            ? $slot->attributes->merge($forwarded->getAttributes(), escape: false)
+            : $forwarded;
     }
 
     public static function exceptPrefixed(ComponentAttributeBag $attributes, string ...$prefixes): ComponentAttributeBag

@@ -58,6 +58,11 @@
         ['w-full'],
     );
 
+    if (filter_var($attributes->get('validator'), FILTER_VALIDATE_BOOLEAN)) {
+        $controlClasses[] = 'validator';
+    }
+    $attributes = $attributes->except('validator');
+
     $labelAttributes = Attributes::prefixed($attributes, 'label');
     $labelEndAttributes = Attributes::prefixed($attributes, 'label-end');
     $descriptionAttributes = Attributes::prefixed($attributes, 'description');
@@ -75,6 +80,10 @@
         @endif
         {{ $slot }}
     </select>
+
+    @isset($validationHint)
+        <x-ui::validator-hint :attributes="$validationHint->attributes">{{ $validationHint }}</x-ui::validator-hint>
+    @endisset
 
     @include('x-ui::partials.field-support')
 </fieldset>

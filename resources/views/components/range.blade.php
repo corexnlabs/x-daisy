@@ -65,6 +65,11 @@
         $controlClasses[] = 'w-full';
     }
 
+    if (filter_var($attributes->get('validator'), FILTER_VALIDATE_BOOLEAN)) {
+        $controlClasses[] = 'validator';
+    }
+    $attributes = $attributes->except('validator');
+
     $labelAttributes = Attributes::prefixed($attributes, 'label');
     $labelEndAttributes = Attributes::prefixed($attributes, 'label-end');
     $descriptionAttributes = Attributes::prefixed($attributes, 'description');
@@ -76,6 +81,10 @@
     @include('x-ui::partials.field-legend')
 
     <input type="range" {{ $attributes->class(implode(' ', $controlClasses)) }} />
+
+    @isset($validationHint)
+        <x-ui::validator-hint :attributes="$validationHint->attributes">{{ $validationHint }}</x-ui::validator-hint>
+    @endisset
 
     @if ($hasDescription || $errorText !== null)
         @include('x-ui::partials.field-support')

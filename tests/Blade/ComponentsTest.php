@@ -299,16 +299,16 @@ class ComponentsTest extends TestCase
             </x-ui::input>
         BLADE);
 
-        $this->assertStringContainsString('fieldset w-full', $html);
-        $this->assertStringContainsString('fieldset-legend me-0 w-full', $html);
+        $this->assertStringNotContainsString('<fieldset', $html);
+        $this->assertStringContainsString('data-input-label', $html);
         $this->assertStringContainsString('input input-primary input-sm w-full', $html);
-        $this->assertStringContainsString("'input-error': \$input.invalid", $html);
+        $this->assertStringContainsString('data-[input-invalid=true]:input-error!', $html);
         $this->assertLessThan(strpos($html, 'class="input '), strpos($html, 'Email'));
         $this->assertLessThan(strpos($html, 'Optional'), strpos($html, 'Email'));
         $this->assertLessThan(strpos($html, 'i-tabler-mail'), strpos($html, 'class="input '));
         $this->assertLessThan(strpos($html, 'type="email"'), strpos($html, 'i-tabler-mail'));
         $this->assertLessThan(strpos($html, 'class="badge"'), strpos($html, 'type="email"'));
-        $this->assertLessThan(strpos($html, 'Work email'), strpos($html, '</label>'));
+        $this->assertLessThan(strpos($html, 'Work email'), strpos($html, 'i-tabler-mail'));
         $this->assertLessThan(strpos($html, '0/120'), strpos($html, 'Work email'));
         $this->assertStringNotContainsString('$input.clear()', $html);
         $this->assertStringNotContainsString('label-end=', $html);
@@ -324,8 +324,8 @@ class ComponentsTest extends TestCase
 
         $this->assertStringContainsString('type="button"', $html);
         $this->assertStringContainsString('aria-label="Clear"', $html);
-        $this->assertStringContainsString('@click="$input.clear()"', $html);
-        $this->assertStringContainsString(':disabled="$input.value === \'\'"', $html);
+        $this->assertStringContainsString('x-on:click="$input.clear({ focus: true })"', $html);
+        $this->assertStringContainsString('x-bind:disabled="!$input.writable || $input.value === \'\'"', $html);
         $this->assertStringContainsString('i-tabler-x', $html);
         $this->assertLessThan(strpos($html, 'i-tabler-x'), strpos($html, 'type="text"'));
     }
@@ -343,7 +343,7 @@ class ComponentsTest extends TestCase
         $html = Blade::render(<<<'BLADE'
             <x-ui::input
                 label="Email"
-                label:class="font-medium"
+                label:class="underline"
                 label-end="Optional"
                 label-end:class="text-xs"
                 description="Work email"
@@ -362,10 +362,10 @@ class ComponentsTest extends TestCase
             </x-ui::input>
         BLADE);
 
-        $this->assertStringContainsString('class="font-medium"', $html);
-        $this->assertStringContainsString('class="text-xs"', $html);
+        $this->assertStringContainsString('class="text-sm font-medium underline"', $html);
+        $this->assertStringContainsString('text-xs">Optional', $html);
         $this->assertStringContainsString('class="label italic"', $html);
-        $this->assertStringContainsString('class="label tabular-nums"', $html);
+        $this->assertStringContainsString('class="label ms-auto tabular-nums"', $html);
         $this->assertStringContainsString('class="i-tabler-mail shrink-0 size-4"', $html);
         $this->assertStringContainsString('badge badge-error', $html);
         $this->assertStringContainsString('aria-label="Reset"', $html);
@@ -374,10 +374,10 @@ class ComponentsTest extends TestCase
         $this->assertStringNotContainsString('clear:class', $html);
         $this->assertStringNotContainsString('aria-label="Clear"', $html);
 
-        preg_match('/<fieldset\b[^>]*>/', $html, $fieldset);
+        preg_match('/<div\b[^>]*x-as="input"[^>]*>/', $html, $host);
 
-        $this->assertStringNotContainsString('size-4', $fieldset[0]);
-        $this->assertStringNotContainsString('font-medium', $fieldset[0]);
+        $this->assertStringNotContainsString('size-4', $host[0]);
+        $this->assertStringNotContainsString('underline', $host[0]);
     }
 
     public function test_input_slot_replaces_the_label_prop(): void

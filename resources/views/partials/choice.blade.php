@@ -34,6 +34,11 @@
     $resolvedColor = $errorText !== null ? 'error' : $text($promoted['color']);
     $controlClasses = Modifiers::{$control}($resolvedColor, $text($promoted['size']));
 
+    if (filter_var($attributes->get('validator'), FILTER_VALIDATE_BOOLEAN)) {
+        $controlClasses[] = 'validator';
+    }
+    $attributes = $attributes->except('validator');
+
     $labelAttributes = Attributes::prefixed($attributes, 'label');
     $descriptionAttributes = Attributes::prefixed($attributes, 'description');
     $attributes = Attributes::exceptPrefixed($attributes, 'label', 'description');
@@ -41,7 +46,7 @@
 
 <div class="grid gap-1">
     @if ($hasLabel)
-        <label class="label cursor-pointer justify-start gap-2">
+        <label @class(['label cursor-pointer justify-start gap-2', 'validator' => in_array('validator', $controlClasses, true)])>
             <input type="{{ $type }}" {{ $attributes->class(implode(' ', $controlClasses)) }} />
             @if ($labelSlot)
                 {{ $labelSlot }}
@@ -52,6 +57,10 @@
     @else
         <input type="{{ $type }}" {{ $attributes->class(implode(' ', $controlClasses)) }} />
     @endif
+
+    @isset($validationHint)
+        <x-ui::validator-hint :attributes="$validationHint->attributes">{{ $validationHint }}</x-ui::validator-hint>
+    @endisset
 
     @if ($errorText !== null)
         <p class="text-error">{{ $errorText }}</p>
