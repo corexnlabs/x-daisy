@@ -37,4 +37,14 @@ For form submission with a custom select host, supply a native `<select x-as="se
 </select>
 ```
 
+### Endpoint options
+
+Set `endpoint` on an authored select host to load JSON results on open. The endpoint receives a GET request with `q` and returns an array such as `[{"value":"ada","label":"Ada Lovelace","description":"Engineering","disabled":false}]`. Values may be strings or numbers and must be unique after string conversion. Description and disabled are optional.
+
+Bind a search field to `$select.query` and render keyed `x-as="option"` rows from `$select.remote.options`. Bind `data-x-option-value` on list items to preserve string IDs. Keep the native select bound to `$select.formOptions` so selected values remain available when a search omits them. `search-debounce` defaults to 250 milliseconds and `min-search-length` defaults to zero. `$select.remote.status` is `idle`, `minimum`, `loading`, `ready`, or `error`. Call `$select.remote.retry()` after an error.
+
+`x-daisy` supplies the option and feedback markup for `<x-ui::combobox endpoint="/people/options" name="person" />`. An initial model value uses its value as a label until the endpoint returns the matching record.
+
+### OTP and calendar
+
 For OTP, author the native input and bind any decorative cells to `$otp.length`. For Calendar and Date Picker, use an authored live region bound to `$calendar.announcement` or `$datePicker.announcement` to announce commits.

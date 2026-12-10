@@ -1,5 +1,6 @@
 import { Component } from '../../component.js';
 import { Host } from '../../host.js';
+import { RemoteOptions } from './remote-options.js';
 import { SelectionStore } from './selection-store.js';
 
 const FALSE_ERROR_VALUES = new Set(['false', '0', 'null', 'off', 'no']);
@@ -33,6 +34,7 @@ export class Select extends Component {
             validationMessage: error.message,
         });
         this.store = new SelectionStore(this);
+        this.remoteOptions = new RemoteOptions(this);
         this.initialized = false;
         this.syncingHost = false;
         this.descendantObserver = null;
@@ -85,6 +87,7 @@ export class Select extends Component {
             get query() { return this.query(); },
             set query(value) { this.search(value); },
             get filter() { return this.state.filter; },
+            get remote() { return this.remoteOptions.state; },
             get open() { return this.state.open; },
             set open(value) {
                 if (value) this.show();
@@ -205,6 +208,7 @@ export class Select extends Component {
     }
 
     resolveFilter() {
+        if (this.attrs.get('endpoint')?.trim()) return 'manual';
         return String(this.attrs?.get('filter') ?? 'local').toLowerCase() === 'manual'
             ? 'manual'
             : 'local';
@@ -216,7 +220,9 @@ export class Select extends Component {
 
     search(query = '') {
         const normalized = String(query ?? '');
+        const changed = normalized.trim() !== this.query().trim();
         this.state.query = normalized;
+        if (changed) this.remoteOptions.search();
         this.el.dispatchEvent(new CustomEvent('search', {
             bubbles: true,
             composed: true,
@@ -232,12 +238,14 @@ export class Select extends Component {
     show() {
         if (this.isDisabled() || this.state.open) return false;
         this.state.open = true;
+        this.remoteOptions.refresh();
         return true;
     }
 
     hide() {
         if (!this.state.open) return false;
         this.state.open = false;
+        this.remoteOptions.cancel();
         return true;
     }
 
@@ -472,7 +480,10 @@ export class Select extends Component {
         if (name === 'multiple') {
             this.state.multiple = this.attrs.boolean('multiple') || this.el.hasAttribute('multiple');
         }
-        if (name === 'filter') this.state.filter = this.resolveFilter();
+        if (name === 'filter' || name === 'endpoint') this.state.filter = this.resolveFilter();
+        if (name === 'endpoint' || name === 'min-search-length' || name === 'search-debounce') {
+            this.remoteOptions.refresh();
+        }
         if (!this.initialized) return;
 
         if (name === 'value' && !this.el._x_model) {
@@ -509,6 +520,7 @@ export class Select extends Component {
     }
 
     destroy() {
+        this.remoteOptions.cancel();
         this.descendantObserver?.disconnect();
         this.descendantObserver = null;
         this.formResetCleanup?.();

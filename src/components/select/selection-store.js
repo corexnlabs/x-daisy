@@ -21,10 +21,10 @@ function domOrder(left, right) {
 }
 
 function hasPendingBoundValue(option) {
-    const bound = option.el.hasAttribute(':value') || option.el.hasAttribute('x-bind:value');
-    if (!bound) return false;
-    if (!option.el.hasAttribute('value')) return true;
-    return option.optionValue() !== String(option.el.getAttribute('value') ?? '');
+    const binding = ['data-x-option-value', 'value'].find((name) => (
+        option.el.hasAttribute(`:${name}`) || option.el.hasAttribute(`x-bind:${name}`)
+    ));
+    return binding !== undefined && option.optionValue() !== option.el.getAttribute(binding);
 }
 
 /**
@@ -165,10 +165,15 @@ export class SelectionStore {
         const nextByOption = new Map();
 
         for (const option of candidates) {
+            if (hasPendingBoundValue(option)) {
+                option._setStoreActive(false);
+                continue;
+            }
+
             const value = option.optionValue();
             if (nextByValue.has(value)) {
                 option._setStoreActive(false);
-                if (!hasPendingBoundValue(option) && this.warnedDuplicateValues.get(option) !== value) {
+                if (this.warnedDuplicateValues.get(option) !== value) {
                     console.warn(
                         `Component 'select' requires unique option values; ignoring duplicate value '${value}'.`,
                     );

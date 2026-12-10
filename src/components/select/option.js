@@ -86,7 +86,8 @@ export class Option extends Component {
     }
 
     resolveValue() {
-        if (this.attrs.has('value')) return String(this.attrs.get('value') ?? '');
+        const value = this.attrs.get('data-x-option-value') ?? this.attrs.get('value');
+        if (value !== null) return value;
         const label = this.explicitLabel();
         if (label !== null) return label;
         return this.textContent();
@@ -250,6 +251,7 @@ export class Option extends Component {
     }
 
     attributeChanged(name) {
+        if (name === 'data-x-option-value') name = 'value';
         if (![
             'value',
             'label',
