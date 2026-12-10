@@ -5,7 +5,7 @@ const TRUE_ERROR_VALUES = new Set(['', 'true', '1']);
 const FIELD_SELECTOR = 'input, textarea, select';
 const FIELD_ATTRIBUTES = [
     'id', 'for', 'aria-invalid', 'aria-describedby', 'disabled', 'readonly', 'required',
-    'multiple', 'min', 'max', 'step', 'minlength', 'maxlength', 'pattern', 'type', 'value',
+    'multiple', 'selected', 'size', 'min', 'max', 'step', 'minlength', 'maxlength', 'pattern', 'type', 'value',
     'data-input-initial-error', 'data-input-initial-invalid',
 ];
 
@@ -17,6 +17,20 @@ function resolveError(attributes) {
     if (FALSE_ERROR_VALUES.has(normalized)) return { active: false, message: '' };
     if (TRUE_ERROR_VALUES.has(normalized)) return { active: true, message: '' };
     return { active: true, message: value };
+}
+
+function isMultiple(field) {
+    return field?.localName === 'select' && field.multiple;
+}
+
+function readValue(field) {
+    if (!isMultiple(field)) return field.value;
+    return [...field.options].filter((option) => option.selected).map((option) => option.value);
+}
+
+function sameValue(first, second) {
+    if (!Array.isArray(first) || !Array.isArray(second)) return first === second;
+    return first.length === second.length && first.every((value, index) => value === second[index]);
 }
 
 function tokens(attribute) {
@@ -46,13 +60,15 @@ export class Input extends Component {
             validationMessage: error.message,
             reportable: false,
             writable: false,
+            listbox: false,
         });
     }
 
     mount() {
         this.listen(this.el, 'input', (event) => this.onFieldInput(event));
         this.listen(this.el, 'change', (event) => {
-            if (event.target === this.control) this.syncValidation();
+            if (this.control?.localName === 'select') this.onFieldInput(event);
+            else if (event.target === this.control) this.syncValidation();
         });
         this.listen(this.el, 'invalid', (event) => {
             if (event.target !== this.control) return;
@@ -63,7 +79,8 @@ export class Input extends Component {
             const field = this.control;
             if (field?.form !== event.target || this.resetting) return;
             this.resetting = true;
-            queueMicrotask(() => {
+            // A trusted reset event may reach a microtask checkpoint before the browser restores the defaults.
+            setTimeout(() => {
                 this.resetting = false;
                 if (field !== this.control) return;
                 if (event.defaultPrevented) {
@@ -72,10 +89,10 @@ export class Input extends Component {
                     return;
                 }
                 this.checkedInvalid = false;
-                this.state.value = field.value;
+                this.state.value = readValue(field);
                 this.commitModel();
                 this.syncValidation();
-            });
+            }, 0);
         }, true);
 
         queueMicrotask(() => queueMicrotask(() => this.initialize()));
@@ -91,6 +108,8 @@ export class Input extends Component {
             get validationMessage() { return this.state.validationMessage; },
             get reportable() { return this.state.reportable; },
             get writable() { return this.state.writable; },
+            get hasValue() { return this.state.value.length > 0; },
+            get listbox() { return this.state.listbox; },
             clear: this.clear,
             showError: this.showError,
             checkValidity: this.checkValidity,
@@ -126,8 +145,8 @@ export class Input extends Component {
         const shell = this.el.querySelector(':scope > [data-input-shell]');
         if (!shell) return this.el.querySelector(FIELD_SELECTOR);
 
-        return shell.querySelector('[data-input-control]')
-            ?? [...shell.querySelectorAll('input:not([type="hidden"])')]
+        return shell.querySelector(':is(input, textarea, select)[data-input-control]')
+            ?? [...shell.querySelectorAll('input:not([type="hidden"]), textarea, select')]
                 .find((input) => !input.closest('[data-input-accessory]'))
             ?? null;
     }
@@ -142,9 +161,13 @@ export class Input extends Component {
         }
         if (field) {
             this.adoptRenderedFeedback();
-            if (changed) {
+            if (isMultiple(field) && field !== this.el) {
+                // Alpine's wrapper listener reads the first native value. This component commits the whole selection.
+                this.el._x_removeModelListeners?.default?.();
+            }
+            if (changed || field.localName === 'select') {
                 const model = this.el._x_model;
-                this.applyValue(model ? model.get() : field.value, { dispatch: false });
+                this.applyValue(model ? model.get() : readValue(field), { dispatch: false });
             }
         }
         this.syncError();
@@ -179,16 +202,35 @@ export class Input extends Component {
     onFieldInput(event) {
         const field = this.control;
         if (!field || this.syncingHost || event.target !== field) return;
-        this.state.value = field.value;
-        this.commitModel();
+        const value = readValue(field);
+        if (!sameValue(this.state.value, value)) {
+            this.state.value = value;
+            this.commitModel();
+        }
         this.syncValidation();
     }
 
+    writeValue(field, value) {
+        if (isMultiple(field)) {
+            const values = Array.isArray(value) ? value.map(String) : (value == null || value === '' ? [] : [String(value)]);
+            if (!sameValue(readValue(field), values)) {
+                const selected = new Set(values);
+                for (const option of field.options) {
+                    const chosen = selected.has(option.value);
+                    if (option.selected !== chosen) option.selected = chosen;
+                }
+            }
+            return readValue(field);
+        }
+
+        const text = value == null ? '' : String(value);
+        if (field && field.value !== text) field.value = text;
+        return text;
+    }
+
     applyValue(value, { dispatch = true } = {}) {
-        const next = value == null ? '' : String(value);
-        this.state.value = next;
-        const field = this.control ?? this.field();
-        if (field && field.value !== next) field.value = next;
+        const next = this.writeValue(this.control ?? this.field(), value);
+        if (!sameValue(this.state.value, next)) this.state.value = next;
         if (dispatch) this.commitModel();
         this.syncValidation();
     }
@@ -205,13 +247,12 @@ export class Input extends Component {
     clear(options) {
         const field = this.requireField();
         if (!field || field.matches(':disabled') || field.readOnly) return false;
-        this.state.value = '';
-        field.value = '';
+        this.state.value = this.writeValue(field, '');
         this.syncingHost = true;
         try {
             field.dispatchEvent(new Event('input', { bubbles: true }));
             field.dispatchEvent(new Event('change', { bubbles: true }));
-            this.el._x_model?.set('');
+            this.el._x_model?.set(this.state.value);
         } finally {
             this.syncingHost = false;
         }
@@ -262,6 +303,7 @@ export class Input extends Component {
         const reportable = Boolean(field?.willValidate && !field.validity.valid);
         if (!reportable) this.checkedInvalid = false;
         this.state.reportable = reportable;
+        this.state.listbox = field?.localName === 'select' && (field.multiple || field.size > 1);
         this.state.writable = Boolean(field && !field.matches(':disabled') && !field.readOnly);
         this.state.errorVisible = this.state.invalid || this.checkedInvalid;
         this.state.validationMessage = this.state.errorMessage

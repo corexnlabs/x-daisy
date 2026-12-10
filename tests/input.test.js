@@ -1,5 +1,5 @@
 import Alpine from 'alpinejs';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import xas from '../src/index.js';
 
 async function settle() {
@@ -266,5 +266,97 @@ describe('headless input', () => {
         expect(read(root, '$input.checkValidity()')).toBe(false);
         expect(read(root, '$input.invalid')).toBe(false);
         expect(field.hasAttribute('aria-invalid')).toBe(false);
+    });
+
+    it('synchronizes wrapped multiple select models, native form values, clear, and reset', async () => {
+        const form = mount(`
+            <form x-data="{ roles: ['ada', 'linus'] }">
+                <div x-as="input" data-input-feedback x-model="roles">
+                    <div data-input-shell>
+                        <select name="roles[]" data-input-control multiple required>
+                            <option value="ada" selected>Ada</option>
+                            <option value="grace">Grace</option>
+                            <option value="linus" selected>Linus</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        `);
+        const root = form.firstElementChild;
+        const field = root.querySelector('select');
+        const changes = [];
+        form.addEventListener('change', (event) => changes.push(event.target));
+        await settle();
+
+        expect(read(root, '$input.listbox')).toBe(true);
+        expect(read(root, '$input.value')).toEqual(['ada', 'linus']);
+        expect([...field.options].filter((option) => option.selected).map((option) => option.value)).toEqual(['ada', 'linus']);
+
+        field.options[0].selected = false;
+        field.options[1].selected = true;
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+        await settle();
+        expect(read(root, 'roles')).toEqual(['grace', 'linus']);
+        expect(changes).toEqual([field]);
+
+        Alpine.evaluate(root, "roles = ['linus', 'ada']");
+        await settle();
+        expect(read(root, '$input.value')).toEqual(['ada', 'linus']);
+        expect(changes).toEqual([field]);
+
+        expect(read(root, '$input.clear({ focus: true })')).toBe(true);
+        expect(read(root, 'roles')).toEqual([]);
+        expect(read(root, '$input.hasValue')).toBe(false);
+        expect([...field.options].filter((option) => option.selected).map((option) => option.value)).toEqual([]);
+        expect(changes).toEqual([field, field]);
+        expect(document.activeElement).toBe(field);
+        expect(read(root, '$input.checkValidity()')).toBe(false);
+        expect(field.getAttribute('aria-invalid')).toBe('true');
+
+        // Happy DOM resets only the first default option. Simulate the browser's complete reset.
+        const reset = new Event('reset', { bubbles: true, cancelable: true });
+        if (form.dispatchEvent(reset)) {
+            await Promise.resolve();
+            for (const option of field.options) option.selected = option.hasAttribute('selected');
+        }
+        await settle();
+        expect(read(root, 'roles')).toEqual(['ada', 'linus']);
+        expect(read(root, '$input.errorVisible')).toBe(false);
+        expect(field.hasAttribute('aria-invalid')).toBe(false);
+        expect(changes).toEqual([field, field]);
+    });
+
+    it('finds an authored textarea without a marker and ignores a native accessory', async () => {
+        const root = mount(`
+            <div x-as="input" data-input-feedback error="Add more detail">
+                <label for="fallback" data-input-label>Notes</label>
+                <div data-input-shell>
+                    <div data-input-accessory><select><option>Accessory</option></select></div>
+                    <textarea id="notes">Existing notes</textarea>
+                </div>
+            </div>
+        `);
+        const textarea = root.querySelector('textarea');
+        await settle();
+        expect(read(root, '$input.value')).toBe('Existing notes');
+        expect(root.querySelector('label').htmlFor).toBe('notes');
+        expect(textarea.validationMessage).toBe('Add more detail');
+        expect(read(root, '$input.showError()')).toBe(false);
+        expect(document.activeElement).toBe(textarea);
+        expect(root.querySelector('select').validationMessage).toBe('');
+    });
+
+    it('reapplies a multiple select model when options arrive on the same control', async () => {
+        const root = mount(`
+            <div x-as="input" x-data="{ choices: ['grace', 'linus'] }" x-model="choices">
+                <div data-input-shell><select multiple></select></div>
+            </div>
+        `);
+        await settle();
+        const field = root.querySelector('select');
+        field.innerHTML = '<option value="linus">Linus</option><option value="grace">Grace</option>';
+        await vi.waitFor(() => expect(read(root, '$input.value')).toEqual(['linus', 'grace']));
+        expect(read(root, 'choices')).toEqual(['grace', 'linus']);
     });
 });
