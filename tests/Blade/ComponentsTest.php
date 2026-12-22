@@ -448,7 +448,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('name="bio"', $textarea[0]);
         $this->assertStringContainsString('rows="4"', $textarea[0]);
         $this->assertStringContainsString('placeholder="Bio"', $textarea[0]);
-        $this->assertStringContainsString('daisy-textarea-error!', $textarea[0]);
+        $this->assertStringContainsString('data-[input-invalid=true]:daisy-input-error!', $html);
         $this->assertStringNotContainsString('x-model', $textarea[0]);
         $this->assertStringNotContainsString('wire:model', $textarea[0]);
         $this->assertStringContainsString('Optional', $html);
@@ -473,7 +473,7 @@ class ComponentsTest extends TestCase
         $this->assertStringNotContainsString('x-model', $select[0]);
         $this->assertStringContainsString('name="owner"', $select[0]);
         $this->assertStringContainsString('class="daisy-select w-full ', $html);
-        $this->assertStringContainsString('daisy-select-error!', $select[0]);
+        $this->assertStringContainsString('data-[input-invalid=true]:daisy-input-error!', $html);
         $this->assertStringContainsString('<option value="" disabled selected>Choose</option>', $html);
         $this->assertStringContainsString('<option value="ada">Ada</option>', $html);
         $this->assertStringNotContainsString('x-as="select"', $html);

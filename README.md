@@ -11,6 +11,7 @@ Use the DaisyUI setting below. The package views supply the component classes, i
 @import "../../vendor/x-as/x-daisy/resources/css/dialog.css";
 @import "../../vendor/x-as/x-daisy/resources/css/panel.css";
 @import "../../vendor/x-as/x-daisy/resources/css/tooltip.css";
+@import "../../vendor/x-as/x-daisy/resources/css/text-field.css";
 
 @plugin "daisyui" {
     prefix: "daisy-";
@@ -43,6 +44,20 @@ If you used the earlier prefix setup, remove its Laravel setting, the `X_DAISY_P
 The button renders `daisy-btn daisy-btn-primary daisy-btn-sm mt-4`. Application classes are forwarded as written. Prefer component props and slots. When an application needs authored DaisyUI HTML or an extra modifier, use complete names such as `daisy-btn-wide` in the view so Tailwind can scan them.
 
 Write package-owned names directly in Blade and PHP, including modifiers, variants and selectors such as `sm:daisy-drawer-open`. Follow DaisyUI's prefix for component variables such as `--daisy-size`. Keep theme tokens, Tailwind utility names and behavioral data attributes in their existing forms. Add complete candidates for classes assembled from props to `resources/views/daisy-classes.blade.php`.
+
+## Field add-ons
+
+Import `text-field.css` as shown above. Inputs, number inputs, tag inputs, selects and textareas share one border. Both `--input-padding-inline` and `--input-padding-block` default to 0.25em. The daisyUI height is a minimum, so a tall button can expand the field. Add-ons stay on the first row when content wraps.
+
+Use `control:class` to override padding or gaps with Tailwind utilities. Use `ps-*` and `pe-*` for individual sides. Buttons and badges use `--input-addon-radius` (60% of the theme’s field radius). Circular buttons retain their shape. A `rounded-*` utility on an add-on overrides its radius.
+
+```blade
+<x-ui::input icon="search" icon:class="size-5" control:class="px-2 py-1 gap-2" placeholder="Find a room">
+    <x-slot:append>
+        <x-ui::button type="submit" size="sm" color="primary">Search</x-ui::button>
+    </x-slot:append>
+</x-ui::input>
+```
 
 ## After the Bootstrap migration
 

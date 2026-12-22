@@ -105,6 +105,29 @@ class TextFieldComponentsTest extends TestCase
         $this->assertSame('Optional', trim($page->querySelector('.daisy-badge')->textContent));
     }
 
+    public function test_field_accessories_share_the_shell_and_only_the_tags_editor_wraps(): void
+    {
+        $page = $this->renderComponent(<<<'BLADE'
+            <x-ui::input icon="search" badge-end="New" clearable />
+            <x-ui::number-input icon="hash" badge-end="kg" clearable />
+            <x-ui::tags-input icon="tag" badge-end="New" clearable />
+            <x-ui::textarea icon="notes" badge-end="New" clearable />
+            <x-ui::select icon="users" badge-end="New" clearable error-display="inline">
+                <option>Ada</option>
+            </x-ui::select>
+            BLADE);
+
+        $shells = $page->querySelectorAll('[data-input-shell].daisy-input');
+        $this->assertCount(5, $shells);
+        foreach ($shells as $shell) {
+            $this->assertNotNull($shell->querySelector('[data-input-shell] > [data-input-icon]'));
+            $this->assertNotNull($shell->querySelector('[data-input-shell] > .daisy-badge + button[aria-label="Clear"]'));
+            $this->assertCount(1, $shell->querySelectorAll('[data-input-control]'));
+        }
+        $this->assertNotNull($page->querySelector('[data-input-shell] > [data-input-tags] > template + input'));
+        $this->assertNotNull($page->querySelector('[data-input-shell] > select ~ [data-input-error-indicator][hidden]'));
+    }
+
     private function renderComponent(string $blade, array $data = []): HTMLDocument
     {
         return HTMLDocument::createFromString(Blade::render($blade, $data), LIBXML_NOERROR);

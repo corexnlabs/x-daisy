@@ -58,7 +58,7 @@ class DaisyPrefixTest extends TestCase
             '[:where(&)>:where([data-ui-surface-trigger])]:daisy-btn-sm',
             'var(--daisy-stride)', 'var(--ui-otp-length)', 'var(--radius-field)', 'daisy-otp-joined',
             '--daisy-size:', '--daisy-thickness:', '--daisy-value:', '--daisy-digits:',
-            'group-data-[input-invalid=true]/input-control:daisy-textarea-error!',
+            'data-[input-invalid=true]:daisy-input-error!',
             'daisy-modal-box', 'daisy-input-error', 'x-as="select-control"',
         ] as $token) {
             $this->assertStringContainsString($token, $html);

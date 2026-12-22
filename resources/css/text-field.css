@@ -1,0 +1,108 @@
+/* Same layer as Tailwind utilities, above daisyUI's nested layers.
+   :where() lets a single utility override any field default. */
+@layer utilities {
+    :where([data-input-shell]) {
+        --input-padding-inline: 0.25em;
+        --input-padding-block: 0.25em;
+        --input-addon-radius: calc(var(--radius-field) * 0.6);
+
+        align-self: start;
+        height: auto;
+        min-height: var(--daisy-size);
+        padding-inline: var(--input-padding-inline);
+        padding-block: var(--input-padding-block);
+    }
+
+    :where([data-input-shell] > :is(.daisy-btn, .daisy-badge, [data-input-error-indicator]):not(.daisy-btn-circle)),
+    :where([data-input-accessory] > :is(.daisy-btn, .daisy-badge):not(.daisy-btn-circle)),
+    :where([data-input-tags] > .daisy-badge) {
+        border-radius: var(--input-addon-radius);
+    }
+
+    /* Center spare height and align actions with the first line of tags. */
+    :where([data-input-shell]:has(> [data-input-tags])) {
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: first baseline;
+    }
+
+    :where([data-input-shell]:has(> .daisy-textarea), [data-input-listbox]) {
+        align-items: flex-start;
+    }
+
+    :where([data-input-accessory], [data-input-tags]) {
+        column-gap: inherit;
+    }
+
+    :where([data-input-tags]) {
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        min-width: 0;
+        align-items: center;
+        row-gap: var(--size-field);
+    }
+
+    :where([data-input-shell] > input, [data-input-tags] > input) {
+        height: auto;
+        width: auto;
+    }
+
+    /* Keep a single border and focus ring on the shell. */
+    :where([data-input-shell] > :is(.daisy-select, .daisy-textarea)) {
+        flex: 1;
+        height: auto;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        outline: none;
+        background-color: transparent;
+        font: inherit;
+    }
+
+    /* daisyUI draws the chevron with two 4px background gradients. */
+    :where([data-input-shell]:not([data-input-listbox]) > .daisy-select) {
+        align-self: stretch;
+        padding-inline-end: 1em;
+        background-position: right 4px center, right center;
+    }
+
+    :where([data-input-shell] > .daisy-select:dir(rtl)) {
+        background-position: left center, left 4px center;
+    }
+
+    :where([data-input-shell] > .daisy-textarea) {
+        white-space: pre-wrap;
+    }
+
+    :where([data-input-listbox] > .daisy-select, [data-input-listbox] > .daisy-select > select) {
+        appearance: auto;
+        background-image: none;
+        overflow: auto;
+        height: auto;
+    }
+
+    :where([data-input-shell] > div:is(.daisy-textarea, .daisy-select) > :is(select, textarea)) {
+        display: block;
+        margin: 0;
+        width: 100%;
+        padding: 0;
+        background: transparent;
+        border: 0;
+    }
+
+    /* daisyUI only checks direct input children for the disabled state. */
+    :where([data-input-shell]:has(> :is(select, textarea):disabled,
+        > :is([data-input-tags], .daisy-select, .daisy-textarea) > :is(input, select, textarea):disabled)) {
+        background-color: var(--color-base-200);
+        border-color: var(--color-base-200);
+        box-shadow: none;
+        cursor: not-allowed;
+    }
+
+    :where([data-input-shell] :is(select, textarea, input):disabled) {
+        color: color-mix(in oklab, var(--color-base-content) 40%, transparent);
+        cursor: not-allowed;
+    }
+}

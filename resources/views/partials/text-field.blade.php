@@ -71,16 +71,7 @@
     $clearable = filter_var($clearable, FILTER_VALIDATE_BOOLEAN);
     $validator = filter_var($validator, FILTER_VALIDATE_BOOLEAN);
     $hasActions = $clearable || $inlineError;
-    $twoActions = $clearable && $inlineError;
-    $controlClasses = Modifiers::{$fieldType}($color, $variant, $size);
-    $accessoryTextSize = $isInput ? null : match ($size) {
-        'xs' => '[:where(&)]:text-[.6875rem]',
-        'sm' => '[:where(&)]:text-xs',
-        'md' => '[:where(&)]:text-sm',
-        'lg' => '[:where(&)]:text-lg',
-        'xl' => '[:where(&)]:text-[1.375rem]',
-        default => null,
-    };
+    $controlClasses = Modifiers::input($color, $variant, $size);
     $badgeSize = Modifiers::compactSize($size);
     $actionIconScale = $badgeSize !== null ? '[:where(&)]:[font-size:clamp(.75rem,1em,1.25rem)]' : null;
     $clearAttributes = Attributes::prefixed($attributes, 'clear', 'clear-action');
@@ -126,7 +117,7 @@
         $tagsRequired = $nativeAttributes->has('required') && $nativeAttributes->get('required') !== false;
         $tagsMax = $nativeAttributes->get('max');
         $nativeAttributes = $nativeAttributes->except(['name', 'max', 'required', 'value', 'type'])
-            ->class('min-w-24 flex-1')
+            ->class('min-w-0 flex-[1_1_6rem]')
             ->merge(['type' => 'text', 'aria-required' => $tagsRequired ? 'true' : null]);
     }
 @endphp
@@ -156,14 +147,9 @@
         @if ($listbox) data-input-listbox="true" @endif
         @if ($isSelect) x-bind:data-input-listbox="$input.listbox ? 'true' : null" @endif
         {{ $part('control')->except(['data-input-shell', 'data-input-invalid', 'x-bind:data-input-invalid', 'data-input-listbox', 'x-bind:data-input-listbox'])->class([
-            ...($isInput ? $controlClasses : []),
-            'w-full min-w-0',
-            'h-auto min-h-(--daisy-size) max-w-full flex-wrap gap-y-1 py-1' => $isTags,
-            '[&>input]:min-w-0 [&>input]:flex-1 data-[input-invalid=true]:daisy-input-error!' => $isInput,
-            'group/input-control flex gap-2' => ! $isInput,
-            $accessoryTextSize,
-            'items-start' => $isTextarea,
-            'items-center data-[input-listbox=true]:items-start' => $isSelect,
+            ...$controlClasses,
+            'w-full min-w-0 data-[input-invalid=true]:daisy-input-error!',
+            '[&>input]:min-w-0 [&>input]:flex-1' => $isInput,
             'daisy-validator' => $validator,
         ]) }}>
         @include('x-ui::partials.text-field-accessory', [
@@ -175,66 +161,43 @@
             'badgeAttributes' => Attributes::prefixed($attributes, 'badge-start', 'badge'),
         ])
 
-        @if ($isInput)
+        @if ($isTags)
+            <div data-input-tags>
+                @include('x-ui::partials.tags-input-items')
+                <input {{ $nativeAttributes }}>
+            </div>
+        @elseif ($isInput)
+            @if ($isNumber && $hasSteppers)
+                @include('x-ui::partials.number-input-stepper', ['action' => 'decrement'])
+            @endif
             @if ($generated)
-                @if ($isTags)
-                    @include('x-ui::partials.tags-input-items')
-                @endif
-                @if ($isNumber && $hasSteppers)
-                    @include('x-ui::partials.number-input-stepper', ['action' => 'decrement'])
-                @endif
                 <input {{ $nativeAttributes->merge(['type' => 'text']) }}>
-                @if ($isNumber && $hasSteppers)
-                    @include('x-ui::partials.number-input-stepper', ['action' => 'increment'])
-                @endif
             @else
                 {{ $slot }}
             @endif
+            @if ($isNumber && $hasSteppers)
+                @include('x-ui::partials.number-input-stepper', ['action' => 'increment'])
+            @endif
         @else
-            <div class="relative min-w-0 flex-1 group-data-[input-listbox=true]/input-control:flex group-data-[input-listbox=true]/input-control:items-start group-data-[input-listbox=true]/input-control:gap-1">
-                @php
-                    $nativeClasses = [
-                        ...$controlClasses,
-                        'w-full min-w-0',
-            'h-auto min-h-(--daisy-size) max-w-full flex-wrap gap-y-1 py-1' => $isTags,
-                        'daisy-validator' => $validator,
-                        'group-data-[input-invalid=true]/input-control:daisy-textarea-error!' => $isTextarea,
-                        'group-data-[input-invalid=true]/input-control:daisy-select-error!' => $isSelect,
-                        'group-data-[input-listbox=true]/input-control:h-auto group-data-[input-listbox=true]/input-control:bg-none group-data-[input-listbox=true]/input-control:appearance-auto!' => $isSelect,
-                        'pe-14' => $isTextarea && $hasActions && ! $twoActions,
-                        'pe-20' => $isTextarea && $twoActions,
-                        'pe-16' => $isSelect && $hasActions && ! $twoActions,
-                        'pe-24' => $isSelect && $twoActions,
-                        'group-data-[input-listbox=true]/input-control:pe-3' => $isSelect && $hasActions,
-                    ];
-                @endphp
-                @if (! $generated)
-                    <div @class([
-                        ...$nativeClasses,
-                        '[&>textarea]:block [&>textarea]:w-full' => $isTextarea,
-                        'flex-1 [&>select]:m-0 [&>select]:w-full [&>select]:min-w-0 [&>select]:p-0 group-data-[input-listbox=true]/input-control:[&>select]:h-auto group-data-[input-listbox=true]/input-control:[&>select]:appearance-auto!' => $isSelect,
-                    ])>{{ $native }}</div>
-                @elseif ($isTextarea)
-                    <textarea {{ $nativeAttributes->class($nativeClasses) }}>{{ "\n".$textareaValue }}</textarea>
-                @else
-                    <select {{ $nativeAttributes->class($nativeClasses) }}>
-                        @if ($hasContent($placeholder) && ! $multiple)
-                            <option value="" disabled selected>{{ $placeholder }}</option>
-                        @endif
-                        {{ $slot }}
-                    </select>
-                @endif
-
-                @if ($hasActions)
-                    <div @class([
-                        'absolute flex items-center gap-1',
-                        'end-5 top-2' => $isTextarea,
-                        'end-8 top-1/2 -translate-y-1/2 group-data-[input-listbox=true]/input-control:static group-data-[input-listbox=true]/input-control:translate-y-0' => $isSelect,
-                    ])>
-                        @include('x-ui::partials.text-field-actions')
-                    </div>
-                @endif
-            </div>
+            @php
+                $nativeClasses = [
+                    ...Modifiers::{$fieldType}($color, $variant, $size),
+                    'w-full min-w-0',
+                    'daisy-validator' => $validator,
+                ];
+            @endphp
+            @if (! $generated)
+                <div @class($nativeClasses)>{{ $native }}</div>
+            @elseif ($isTextarea)
+                <textarea {{ $nativeAttributes->class($nativeClasses) }}>{{ "\n".$textareaValue }}</textarea>
+            @else
+                <select {{ $nativeAttributes->class($nativeClasses) }}>
+                    @if ($hasContent($placeholder) && ! $multiple)
+                        <option value="" disabled selected>{{ $placeholder }}</option>
+                    @endif
+                    {{ $slot }}
+                </select>
+            @endif
         @endif
 
         @include('x-ui::partials.text-field-accessory', [
@@ -246,7 +209,7 @@
             'badgeAttributes' => $part('badge-end'),
         ])
 
-        @if ($isInput && $hasActions)
+        @if ($hasActions)
             @include('x-ui::partials.text-field-actions')
         @endif
     </div>

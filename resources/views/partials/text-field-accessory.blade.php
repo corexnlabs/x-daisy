@@ -5,7 +5,7 @@
         <span data-input-accessory
             {{ $accessoryIcon->attributes->merge($iconAttributes->getAttributes(), escape: false)->class('inline-flex shrink-0 items-center') }}>{{ $accessoryIcon }}</span>
     @elseif ($accessoryIcon)
-        <x-ui::icon :name="$accessoryIcon" :attributes="$iconAttributes" />
+        <x-ui::icon data-input-icon :name="$accessoryIcon" :attributes="$iconAttributes" />
     @endif
     @if ($accessoryBadge instanceof \Illuminate\View\ComponentSlot)
         <span data-input-accessory
