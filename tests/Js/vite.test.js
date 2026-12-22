@@ -23,6 +23,10 @@ test('build and development discover icons without a Laravel application', (t) =
     watcher.emit('change', template);
     assert.equal(readFileSync(output, 'utf8'), 'i-tabler-minus\n');
 
+    writeFileSync(template, '<x-ui::number-input name="units" increment-icon="arrow-up" decrement-icon="arrow-down" />');
+    watcher.emit('change', template);
+    assert.equal(readFileSync(output, 'utf8'), 'i-tabler-arrow-down\ni-tabler-arrow-up\n');
+
     rmSync(template);
     watcher.emit('unlink', template);
     assert.equal(readFileSync(output, 'utf8'), '\n');

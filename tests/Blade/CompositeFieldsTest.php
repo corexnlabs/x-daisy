@@ -29,6 +29,33 @@ class CompositeFieldsTest extends TestCase
         $this->assertCount(0, $page->querySelectorAll('[x-as="number-input"]:has([name="fraction"]) button'));
     }
 
+    public function test_joined_steppers_follow_actions_and_side_steppers_surround_the_input(): void
+    {
+        $page = $this->render(<<<'BLADE'
+            <x-ui::number-input badge-end="kg" clearable />
+            <x-ui::number-input steppers="sides" decrement-icon="chevron-down" increment-icon="chevron-up" />
+            BLADE);
+
+        $group = $page->querySelector('.daisy-badge + button[aria-label="Clear"] + .daisy-join:last-child');
+        $this->assertNotNull($group);
+        $this->assertNotNull($group->querySelector('.daisy-join-item:first-child[aria-label="Decrease"] .i-tabler-minus'));
+        $this->assertNotNull($group->querySelector('.daisy-join-item:last-child[aria-label="Increase"] .i-tabler-plus'));
+        $this->assertNotNull($page->querySelector('button:has(.i-tabler-chevron-down) + input + button:has(.i-tabler-chevron-up)'));
+    }
+
+    public function test_stepper_slots_override_only_the_matching_icon(): void
+    {
+        $page = $this->render(<<<'BLADE'
+            <x-ui::number-input steppers="joined" decrement-icon="arrow-down" increment-icon="arrow-up">
+                <x-slot:increment>More</x-slot:increment>
+            </x-ui::number-input>
+            BLADE);
+
+        $this->assertNotNull($page->querySelector('.daisy-join .i-tabler-arrow-down'));
+        $this->assertNull($page->querySelector('.i-tabler-arrow-up'));
+        $this->assertSame('More', trim($page->querySelector('button[aria-label="Increase"]')->textContent));
+    }
+
     public function test_tags_editor_and_repeated_values_have_separate_markup(): void
     {
         $page = $this->render(<<<'BLADE'

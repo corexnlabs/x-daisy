@@ -1,4 +1,7 @@
 @props([
+    'steppers' => 'joined',
+    'incrementIcon' => null,
+    'decrementIcon' => null,
     'color' => null,
     'variant' => null,
     'size' => null,

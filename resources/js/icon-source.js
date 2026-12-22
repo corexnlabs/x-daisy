@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-const tagPattern = /<x-ui::(icon|button|badge|input|textarea|select|date-picker)\b([\s\S]*?)>/g;
-const attributePattern = /\b(name|icon|icon-start|icon-end|clear-icon|error-icon)=(?:"([^"]*)"|'([^']*)')/g;
+const tagPattern = /<x-ui::(icon|button|badge|input|number-input|textarea|select|date-picker)\b([\s\S]*?)>/g;
+const attributePattern = /\b(name|icon|icon-start|icon-end|clear-icon|error-icon|increment-icon|decrement-icon)=(?:"([^"]*)"|'([^']*)')/g;
 
 /**
  * @param {string} source

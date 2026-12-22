@@ -167,7 +167,7 @@
                 <input {{ $nativeAttributes }}>
             </div>
         @elseif ($isInput)
-            @if ($isNumber && $hasSteppers)
+            @if ($isNumber && $hasSteppers && $steppers === 'sides')
                 @include('x-ui::partials.number-input-stepper', ['action' => 'decrement'])
             @endif
             @if ($generated)
@@ -175,7 +175,7 @@
             @else
                 {{ $slot }}
             @endif
-            @if ($isNumber && $hasSteppers)
+            @if ($isNumber && $hasSteppers && $steppers === 'sides')
                 @include('x-ui::partials.number-input-stepper', ['action' => 'increment'])
             @endif
         @else
@@ -211,6 +211,12 @@
 
         @if ($hasActions)
             @include('x-ui::partials.text-field-actions')
+        @endif
+        @if ($isNumber && $hasSteppers && $steppers !== 'sides')
+            <div class="daisy-join shrink-0 [--daisy-join-r:var(--input-addon-radius)]">
+                @include('x-ui::partials.number-input-stepper', ['action' => 'decrement'])
+                @include('x-ui::partials.number-input-stepper', ['action' => 'increment'])
+            </div>
         @endif
     </div>
 

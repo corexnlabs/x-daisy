@@ -47,7 +47,9 @@ Write package-owned names directly in Blade and PHP, including modifiers, varian
 
 ## Field add-ons
 
-Import `text-field.css` as shown above. Inputs, number inputs, tag inputs, selects and textareas share one border. Both `--input-padding-inline` and `--input-padding-block` default to 0.25em. The daisyUI height is a minimum, so a tall button can expand the field. Add-ons stay on the first row when content wraps.
+Import `text-field.css` as shown above. Inputs, number inputs, tag inputs, selects and textareas share one border. Both `--input-padding-inline` and `--input-padding-block` default to 0.25em. Text and standalone icons get an extra `--input-content-inset` of 0.5em at each exposed edge. Buttons, badges and tag chips keep the compact spacing. Set `--input-content-inset` to `0px` for uniform padding.
+
+The daisyUI height is a minimum, so a tall button can expand the field. Add-ons stay on the first row when content wraps.
 
 Use `control:class` to override padding or gaps with Tailwind utilities. Use `ps-*` and `pe-*` for individual sides. Buttons and badges use `--input-addon-radius` (60% of the theme’s field radius). Circular buttons retain their shape. A `rounded-*` utility on an add-on overrides its radius.
 
@@ -58,6 +60,18 @@ Use `control:class` to override padding or gaps with Tailwind utilities. Use `ps
     </x-slot:append>
 </x-ui::input>
 ```
+
+### Number input steppers
+
+The default `steppers="joined"` places both buttons after the field’s accessories and actions. The group and button order mirror in RTL. Use `steppers="sides"` to keep the previous layout or `step="any"` to allow arbitrary decimals without buttons.
+
+```blade
+<x-ui::number-input badge-end="kg" step="0.25" />
+<x-ui::number-input steppers="sides" />
+<x-ui::number-input decrement-icon="chevron-down" increment-icon="chevron-up" />
+```
+
+In either layout, each button uses its named slot (`decrement` or `increment`) first, then its icon prop, then the default `minus` or `plus` icon.
 
 ## After the Bootstrap migration
 

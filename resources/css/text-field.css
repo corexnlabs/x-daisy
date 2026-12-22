@@ -4,13 +4,30 @@
     :where([data-input-shell]) {
         --input-padding-inline: 0.25em;
         --input-padding-block: 0.25em;
+        --input-content-inset: 0.5em;
         --input-addon-radius: calc(var(--radius-field) * 0.6);
 
         align-self: start;
         height: auto;
         min-height: var(--daisy-size);
-        padding-inline: var(--input-padding-inline);
+        padding-inline: calc(var(--input-padding-inline) + var(--input-content-inset));
         padding-block: var(--input-padding-block);
+    }
+
+    /* Only tighten the edge occupied by a button, badge or action. */
+    :where([data-input-shell]:has(
+        > :is(.daisy-btn, .daisy-badge):first-child,
+        > [data-input-accessory]:first-child > :is(.daisy-btn, .daisy-badge, .daisy-join):first-child,
+        > [data-input-tags]:first-child > .daisy-badge
+    )) {
+        padding-inline-start: var(--input-padding-inline);
+    }
+
+    :where([data-input-shell]:has(
+        > :is(.daisy-btn, .daisy-badge, .daisy-join, [data-input-error-indicator]):nth-last-child(1 of :not([hidden])),
+        > [data-input-accessory]:nth-last-child(1 of :not([hidden])) > :is(.daisy-btn, .daisy-badge, .daisy-join):last-child
+    )) {
+        padding-inline-end: var(--input-padding-inline);
     }
 
     :where([data-input-shell] > :is(.daisy-btn, .daisy-badge, [data-input-error-indicator]):not(.daisy-btn-circle)),
