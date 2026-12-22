@@ -9,6 +9,7 @@ Use the DaisyUI setting below. The package views supply the component classes, i
 ```css
 @import "tailwindcss";
 @import "../../vendor/x-as/x-daisy/resources/css/dialog.css";
+@import "../../vendor/x-as/x-daisy/resources/css/panel.css";
 @import "../../vendor/x-as/x-daisy/resources/css/tooltip.css";
 
 @plugin "daisyui" {

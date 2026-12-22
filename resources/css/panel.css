@@ -1,0 +1,53 @@
+@layer components {
+    /* Keep the card body scale local and the surrounding chrome compact. */
+    [data-ui-panel] {
+        --panel-pad: 1.5rem;
+        --panel-font: .875rem;
+        --panel-title: 1rem;
+    }
+    [data-ui-panel="xs"] { --panel-pad: .5rem; --panel-font: .6875rem; --panel-title: .8125rem; }
+    [data-ui-panel="sm"] { --panel-pad: 1rem; --panel-font: .75rem; --panel-title: .875rem; }
+    [data-ui-panel="lg"] { --panel-pad: 2rem; --panel-font: 1rem; --panel-title: 1.125rem; }
+    [data-ui-panel="xl"] { --panel-pad: 2.5rem; --panel-font: 1.125rem; --panel-title: 1.25rem; }
+
+    [data-ui-panel] > [data-panel-body] {
+        padding: var(--panel-pad);
+        font-size: var(--panel-font);
+    }
+    [data-ui-panel] > :is(header, footer) {
+        padding-block: clamp(.25rem, calc(var(--panel-pad) / 4), .5rem);
+        padding-inline: clamp(.5rem, calc(var(--panel-pad) / 2), 1rem);
+        font-size: clamp(.75rem, calc(var(--panel-font) - .0625rem), .875rem);
+    }
+    [data-ui-panel] > footer {
+        color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+        background: color-mix(in oklab, var(--color-base-200) 36%, transparent);
+        border-end-start-radius: inherit;
+        border-end-end-radius: inherit;
+    }
+    [data-ui-panel][data-divided] > :is(header, [data-panel-body]):not([hidden]) ~ :is([data-panel-body], footer):not([hidden]) {
+        border-block-start: var(--border) solid var(--color-base-200);
+    }
+}
+
+[data-ui-panel][data-collapsed] {
+    height: fit-content;
+    min-height: 0;
+}
+[data-ui-panel][data-fullscreen] {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 1000;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+[data-ui-panel][data-fullscreen]::backdrop {
+    background: rgb(0 0 0 / 32%);
+}

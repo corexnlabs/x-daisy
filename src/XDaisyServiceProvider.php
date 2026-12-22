@@ -6,6 +6,7 @@ namespace XDaisy;
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use XDaisy\View\Components\Panel;
 
 class XDaisyServiceProvider extends ServiceProvider
 {
@@ -18,6 +19,7 @@ class XDaisyServiceProvider extends ServiceProvider
         ], 'x-ui-views');
 
         Blade::anonymousComponentPath($this->componentPath(), 'ui');
+        Blade::component(Panel::class, 'ui::panel');
     }
 
     protected function viewPath(): string
