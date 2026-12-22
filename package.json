@@ -1,5 +1,8 @@
 {
     "name": "x-daisy",
     "private": true,
-    "type": "module"
+    "type": "module",
+    "scripts": {
+        "test": "node --test tests/Js/*.test.js"
+    }
 }

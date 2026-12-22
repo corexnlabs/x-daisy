@@ -1,1 +1,1 @@
-<p {{ $attributes->class('validator-hint') }}>{{ $slot }}</p>
+<p {{ $attributes->class('daisy-validator-hint') }}>{{ $slot }}</p>

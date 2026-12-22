@@ -113,15 +113,15 @@
     $searchSize = $text($attributes->get('search:size')) ?? $size ?? 'sm';
     $menuSize = $text($attributes->get('menu:size')) ?? $size;
     $badgeSize = $text($attributes->get('badge:size')) ?? Modifiers::compactSize($size) ?? 'sm';
-    $badgeSizeClass = Modifiers::sizeClass('badge', $badgeSize);
-    $panelButtonSize = Modifiers::sizeClass('btn', $size ?? 'sm');
-    $selectedBadgeClasses = 'badge '.$badgeSizeClass.' badge-neutral badge-soft';
+    $badgeSizeClass = Modifiers::sizeClass('daisy-badge', $badgeSize);
+    $panelButtonSize = Modifiers::sizeClass('daisy-btn', $size ?? 'sm');
+    $selectedBadgeClasses = 'daisy-badge '.$badgeSizeClass.' daisy-badge-neutral daisy-badge-soft';
     $attributes = $attributes->except(['search:size', 'menu:size', 'badge:size']);
 
     $triggerClasses = array_merge(
         Modifiers::input($text($promoted['color']), $text($promoted['variant']), $size),
         ['flex', 'w-full', 'min-w-0', 'cursor-pointer', 'items-center', 'gap-2', 'text-left'],
-        $isMultiple ? ['h-auto', ...($size === null ? ['min-h-10', 'py-2'] : ['min-h-(--size)', 'py-0.5'])] : [],
+        $isMultiple ? ['h-auto', ...($size === null ? ['min-h-10', 'py-2'] : ['min-h-(--daisy-size)', 'py-0.5'])] : [],
     );
 
     $labelAttributes = Attributes::prefixed($attributes, 'label');
@@ -155,7 +155,7 @@
         @if ($promoted['searchDebounce'] !== null) search-debounce="{{ $promoted['searchDebounce'] }}" @endif
         @if ($promoted['minSearchLength'] !== null) min-search-length="{{ $promoted['minSearchLength'] }}" @endif
     @endif
-    {{ $hostAttributes->class(['fieldset', 'w-full', 'min-w-0', 'grid-cols-1']) }}
+    {{ $hostAttributes->class(['daisy-fieldset', 'w-full', 'min-w-0', 'grid-cols-1']) }}
 >
     @include('x-ui::partials.field-legend')
 
@@ -209,7 +209,7 @@
         :aria-describedby="$select.invalid ? '{{ $errorId }}' : null"
         :disabled="$select.disabled"
         {{ new Illuminate\View\ComponentAttributeBag(['class' => implode(' ', $triggerClasses)]) }}
-        :class="{ 'input-error': $select.invalid }"
+        :class="{ 'daisy-input-error': $select.invalid }"
     >
         @if ($prependSlot)
             <span class="inline-flex shrink-0 items-center opacity-70">{{ $prependSlot }}</span>
@@ -233,7 +233,7 @@
                                 <span x-show="!option.selectionCustom" class="truncate" x-text="option.label"></span>
                             </span>
                         </template>
-                        <span @class(['badge badge-ghost shrink-0', $badgeSizeClass]) x-show="{{ $moreVisible }}" x-text="'+' + ({{ $moreCount }})"></span>
+                        <span @class(['daisy-badge daisy-badge-ghost shrink-0', $badgeSizeClass]) x-show="{{ $moreVisible }}" x-text="'+' + ({{ $moreCount }})"></span>
                     </span>
                 </span>
             @endif
@@ -253,9 +253,9 @@
         anchored
         wire:ignore.self
         aria-labelledby="{{ $titleId }}"
-        :class="$overlay.presentation === 'dialog' ? 'modal' : 'm-0 w-full max-w-none rounded-box border border-base-300 bg-base-100 p-2 shadow'"
+        :class="$overlay.presentation === 'dialog' ? 'daisy-modal' : 'm-0 w-full max-w-none daisy-rounded-box border border-base-300 bg-base-100 p-2 shadow'"
     >
-        <div :class="$overlay.presentation === 'dialog' ? 'modal-box' : ''">
+        <div :class="$overlay.presentation === 'dialog' ? 'daisy-modal-box' : ''">
             <header class="mb-3 flex items-center justify-between gap-3" x-show="$overlay.presentation === 'dialog'" x-cloak>
                 <h2 id="{{ $titleId }}" class="min-w-0 truncate text-lg font-semibold">
                     @if ($labelSlot)
@@ -266,7 +266,7 @@
                         {{ $placeholderText }}
                     @endif
                 </h2>
-                <button type="button" data-combobox-close @class(['btn btn-ghost btn-square', $panelButtonSize]) aria-label="Close" @click="$overlay.close()">
+                <button type="button" data-combobox-close @class(['daisy-btn daisy-btn-ghost daisy-btn-square', $panelButtonSize]) aria-label="Close" @click="$overlay.close()">
                     <x-ui::icon name="x" />
                 </button>
             </header>
@@ -279,7 +279,7 @@
                         <input
                             type="search"
                             data-combobox-search
-                            @class(['input w-full', Modifiers::sizeClass('input', $searchSize)])
+                            @class(['daisy-input w-full', Modifiers::sizeClass('daisy-input', $searchSize)])
                             placeholder="Search options"
                             autocomplete="off"
                             aria-label="Search options"
@@ -295,7 +295,7 @@
                 role="listbox"
                 :aria-multiselectable="$select.multiple ? 'true' : 'false'"
                 @if ($remote) x-bind:aria-busy="($select.remote.status === 'loading').toString()" @endif
-                @class(['menu max-h-72 w-full overflow-y-auto p-0', Modifiers::sizeClass('menu', $menuSize)])
+                @class(['daisy-menu max-h-72 w-full overflow-y-auto p-0', Modifiers::sizeClass('daisy-menu', $menuSize)])
             >
                 @if ($remote)
                     <template x-for="result in $select.remote.options" x-bind:key="result.value">
@@ -341,11 +341,11 @@
 
             @if ($isMultiple)
                 <footer class="mt-3 flex justify-end" x-show="$overlay.presentation === 'dialog'" x-cloak>
-                    <button type="button" data-combobox-done @class(['btn btn-primary', $panelButtonSize]) @click="$overlay.close()">Done</button>
+                    <button type="button" data-combobox-done @class(['daisy-btn daisy-btn-primary', $panelButtonSize]) @click="$overlay.close()">Done</button>
                 </footer>
             @endif
         </div>
-        <button type="button" class="modal-backdrop cursor-pointer" x-show="$overlay.presentation === 'dialog'" x-cloak
+        <button type="button" class="daisy-modal-backdrop cursor-pointer" x-show="$overlay.presentation === 'dialog'" x-cloak
             x-on:click="String($overlay.dismiss ?? '').toLowerCase() !== 'manual' && $overlay.close()">close</button>
     </dialog>
     </div>
@@ -357,17 +357,17 @@
         <div class="min-w-0">
             <p id="{{ $errorId }}" class="text-error" x-show="$select.invalid" x-cloak x-text="$select.validationMessage || 'Invalid'"></p>
             @if ($descriptionSlot)
-                <div x-show="!$select.invalid" {{ $descriptionAttributes->class('label whitespace-normal') }}>
+                <div x-show="!$select.invalid" {{ $descriptionAttributes->class('daisy-label whitespace-normal') }}>
                     {{ $descriptionSlot }}
                 </div>
             @elseif ($descriptionText !== null)
-                <p x-show="!$select.invalid" {{ $descriptionAttributes->class('label whitespace-normal') }}>{{ $descriptionText }}</p>
+                <p x-show="!$select.invalid" {{ $descriptionAttributes->class('daisy-label whitespace-normal') }}>{{ $descriptionText }}</p>
             @endif
         </div>
         @if ($descriptionEndSlot)
-            <div {{ $descriptionEndAttributes->class('label') }}>{{ $descriptionEndSlot }}</div>
+            <div {{ $descriptionEndAttributes->class('daisy-label') }}>{{ $descriptionEndSlot }}</div>
         @elseif ($descriptionEndText !== null)
-            <p {{ $descriptionEndAttributes->class('label') }}>{{ $descriptionEndText }}</p>
+            <p {{ $descriptionEndAttributes->class('daisy-label') }}>{{ $descriptionEndText }}</p>
         @endif
     </div>
 

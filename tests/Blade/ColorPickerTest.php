@@ -27,10 +27,10 @@ class ColorPickerTest extends TestCase
         $this->assertCount(1, $host->querySelectorAll('dialog'));
         $this->assertCount(1, $host->querySelectorAll('[name]'));
         $this->assertNotNull($host->querySelector('input[type="hidden"][name="accent_color"][form="theme"][value="#aabbcc"]'));
-        $this->assertNotNull($host->querySelector('button.font-bold.input-sm.input-secondary[aria-controls="accent-panel"]'));
+        $this->assertNotNull($host->querySelector('button.font-bold.daisy-input-sm.daisy-input-secondary[aria-controls="accent-panel"]'));
         $this->assertNotNull($host->querySelector('input#accent-hex[aria-describedby="external"]'));
         $this->assertNotNull($host->querySelector('label[for="accent-hex"]'));
-        $this->assertNotNull($host->querySelector('input.range-sm.custom-hue[data-color-picker-channel="hue"]'));
+        $this->assertNotNull($host->querySelector('input.daisy-range-sm.custom-hue[data-color-picker-channel="hue"]'));
         $this->assertCount(1, $host->querySelectorAll('button[aria-pressed][aria-label="Paper"]'));
         $this->assertSame('Use color', trim($host->querySelector('button[data-part="confirm"].uppercase.italic')->textContent));
     }

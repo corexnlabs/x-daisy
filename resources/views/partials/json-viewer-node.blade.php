@@ -7,7 +7,7 @@
 @if ($container && $node['children'] !== [])
     <details @if ($depth < $depthLimit) open @endif
         class="[&[open]>summary>[data-json-closed]]:hidden">
-        <summary class="w-fit cursor-pointer rounded-field px-1 hover:bg-base-300/50 focus-visible:outline-2 focus-visible:outline-primary">
+        <summary class="w-fit cursor-pointer daisy-rounded-field px-1 hover:bg-base-300/50 focus-visible:outline-2 focus-visible:outline-primary">
             @if ($key !== null)<span class="font-medium">{{ $key }}</span><span>: </span>@endif
             <span>{{ $node['text'] }}</span><span data-json-closed>…{{ $close }}{{ $comma }}
                 <span class="ms-1 text-xs text-base-content/70">{{ trans_choice(':count entry|:count entries', count($node['children'])) }}</span>

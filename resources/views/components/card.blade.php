@@ -8,29 +8,29 @@
 @endphp
 
 <div {{ $attributes->class([
-    'card',
-    'card-xs' => $size === 'xs',
-    'card-sm' => $size === 'sm',
-    'card-md' => $size === 'md',
-    'card-lg' => $size === 'lg',
-    'card-xl' => $size === 'xl',
-    'card-border' => $variant === 'border',
-    'card-dash' => $variant === 'dash',
-    'card-side' => filter_var($side, FILTER_VALIDATE_BOOLEAN),
+    'daisy-card',
+    'daisy-card-xs' => $size === 'xs',
+    'daisy-card-sm' => $size === 'sm',
+    'daisy-card-md' => $size === 'md',
+    'daisy-card-lg' => $size === 'lg',
+    'daisy-card-xl' => $size === 'xl',
+    'daisy-card-border' => $variant === 'border',
+    'daisy-card-dash' => $variant === 'dash',
+    'daisy-card-side' => filter_var($side, FILTER_VALIDATE_BOOLEAN),
 ]) }}>
     @isset($figure)
         <figure {{ $figure->attributes }}>{{ $figure }}</figure>
     @endisset
 
-    <div {{ $bodyAttributes->class('card-body') }}>
+    <div {{ $bodyAttributes->class('daisy-card-body') }}>
         @isset($title)
-            <h2 {{ $title->attributes->class('card-title') }}>{{ $title }}</h2>
+            <h2 {{ $title->attributes->class('daisy-card-title') }}>{{ $title }}</h2>
         @endisset
 
         {{ $slot }}
 
         @isset($actions)
-            <div {{ $actions->attributes->class('card-actions') }}>{{ $actions }}</div>
+            <div {{ $actions->attributes->class('daisy-card-actions') }}>{{ $actions }}</div>
         @endisset
     </div>
 </div>

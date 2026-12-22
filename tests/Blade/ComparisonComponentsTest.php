@@ -18,7 +18,7 @@ class ComparisonComponentsTest extends TestCase
                     ['feature' => 'Exports', 'values' => [true, false]],
                     ['feature' => 'Quota', 'values' => [0, 'Unlimited', '<unsafe>', 'Extra']],
                 ]"
-                scroll:class="rounded-box" scroll:data-scroll="comparison" cell:class="custom-cell"
+                scroll:class="daisy-rounded-box" scroll:data-scroll="comparison" cell:class="custom-cell"
                 caption:id="fallback" caption:class="font-bold" row:data-part="entry">
                 <x-slot:caption id="plans" class="underline">Plan comparison</x-slot:caption>
             </x-ui::comparison-table>
@@ -26,7 +26,7 @@ class ComparisonComponentsTest extends TestCase
 
         $region = $page->querySelector('[role="region"][data-scroll="comparison"][tabindex="0"][aria-labelledby="plans"]');
         $this->assertNotNull($region);
-        $table = $region->querySelector('table.table.table-sm.table-zebra');
+        $table = $region->querySelector('table.daisy-table.daisy-table-sm.daisy-table-zebra');
         $this->assertNotNull($table);
         $this->assertNotNull($table->querySelector('caption#plans.font-bold.underline'));
         $this->assertCount(4, $table->querySelectorAll('thead th[scope="col"]'));

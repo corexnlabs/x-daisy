@@ -73,7 +73,7 @@ final class Modifiers
 
     public static function surfaceTriggerSize(?string $size): ?string
     {
-        $class = self::sizeClass('btn', $size);
+        $class = self::sizeClass('daisy-btn', $size);
 
         return $class === null ? null : '[:where(&)>:where([data-ui-surface-trigger])]:'.$class;
     }
@@ -83,7 +83,7 @@ final class Modifiers
      */
     public static function badge(?string $color, ?string $variant, ?string $size): array
     {
-        return self::classes('badge', $color, $variant, self::BADGE_VARIANTS, $size);
+        return self::classes('daisy-badge', $color, $variant, self::BADGE_VARIANTS, $size);
     }
 
     /**
@@ -99,27 +99,27 @@ final class Modifiers
         bool $active,
         bool $disabled,
     ): array {
-        $classes = self::classes('btn', $color, $variant, self::BUTTON_VARIANTS, $size);
+        $classes = self::classes('daisy-btn', $color, $variant, self::BUTTON_VARIANTS, $size);
 
         if ($shape !== null && $shape !== '') {
             self::assertAllowed($shape, self::SHAPES, 'shape');
-            $classes[] = 'btn-'.$shape;
+            $classes[] = 'daisy-btn-'.$shape;
         }
 
         if ($wide) {
-            $classes[] = 'btn-wide';
+            $classes[] = 'daisy-btn-wide';
         }
 
         if ($block) {
-            $classes[] = 'btn-block';
+            $classes[] = 'daisy-btn-block';
         }
 
         if ($active) {
-            $classes[] = 'btn-active';
+            $classes[] = 'daisy-btn-active';
         }
 
         if ($disabled) {
-            $classes[] = 'btn-disabled';
+            $classes[] = 'daisy-btn-disabled';
         }
 
         return $classes;
@@ -130,7 +130,7 @@ final class Modifiers
      */
     public static function input(?string $color, ?string $variant, ?string $size): array
     {
-        return self::classes('input', $color, $variant, self::INPUT_VARIANTS, $size);
+        return self::classes('daisy-input', $color, $variant, self::INPUT_VARIANTS, $size);
     }
 
     /**
@@ -138,7 +138,7 @@ final class Modifiers
      */
     public static function textarea(?string $color, ?string $variant, ?string $size): array
     {
-        return self::classes('textarea', $color, $variant, self::TEXTAREA_VARIANTS, $size);
+        return self::classes('daisy-textarea', $color, $variant, self::TEXTAREA_VARIANTS, $size);
     }
 
     /**
@@ -146,7 +146,7 @@ final class Modifiers
      */
     public static function select(?string $color, ?string $variant, ?string $size): array
     {
-        return self::classes('select', $color, $variant, self::SELECT_VARIANTS, $size);
+        return self::classes('daisy-select', $color, $variant, self::SELECT_VARIANTS, $size);
     }
 
     /**
@@ -154,7 +154,7 @@ final class Modifiers
      */
     public static function file(?string $color, ?string $variant, ?string $size): array
     {
-        return self::classes('file-input', $color, $variant, self::FILE_VARIANTS, $size);
+        return self::classes('daisy-file-input', $color, $variant, self::FILE_VARIANTS, $size);
     }
 
     /**
@@ -162,7 +162,7 @@ final class Modifiers
      */
     public static function checkbox(?string $color, ?string $size): array
     {
-        return self::classes('checkbox', $color, null, [], $size);
+        return self::classes('daisy-checkbox', $color, null, [], $size);
     }
 
     /**
@@ -170,7 +170,7 @@ final class Modifiers
      */
     public static function radio(?string $color, ?string $size): array
     {
-        return self::classes('radio', $color, null, [], $size);
+        return self::classes('daisy-radio', $color, null, [], $size);
     }
 
     /**
@@ -178,7 +178,7 @@ final class Modifiers
      */
     public static function toggle(?string $color, ?string $size): array
     {
-        return self::classes('toggle', $color, null, [], $size);
+        return self::classes('daisy-toggle', $color, null, [], $size);
     }
 
     /**
@@ -186,10 +186,10 @@ final class Modifiers
      */
     public static function range(?string $color, ?string $size, bool $vertical): array
     {
-        $classes = self::classes('range', $color, null, [], $size);
+        $classes = self::classes('daisy-range', $color, null, [], $size);
 
         if ($vertical) {
-            $classes[] = 'range-vertical';
+            $classes[] = 'daisy-range-vertical';
         }
 
         return $classes;
@@ -200,7 +200,7 @@ final class Modifiers
      */
     public static function progress(?string $color): array
     {
-        return self::classes('progress', $color, null, [], null);
+        return self::classes('daisy-progress', $color, null, [], null);
     }
 
     /**

@@ -27,7 +27,7 @@ class ComponentsTest extends LivewireTestCase
         $this->assertStringContainsString('Overview', $html);
         $this->assertStringContainsString('Panel copy', $html);
         $this->assertStringContainsString('x-as="dropdown"', $html);
-        $this->assertStringContainsString('dropdown-end', $html);
+        $this->assertStringContainsString('daisy-dropdown-end', $html);
         $this->assertStringContainsString('Settings', $html);
         $this->assertStringContainsString('x-as="dialog"', $html);
         $this->assertStringContainsString('Update the name', $html);

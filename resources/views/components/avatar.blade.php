@@ -24,10 +24,10 @@
 @endphp
 
 <div {{ $attributes->class([
-    'avatar',
-    'avatar-placeholder' => ! $hasImage,
-    'avatar-online' => $status === 'online',
-    'avatar-offline' => $status === 'offline',
+    'daisy-avatar',
+    'daisy-avatar-placeholder' => ! $hasImage,
+    'daisy-avatar-online' => $status === 'online',
+    'daisy-avatar-offline' => $status === 'offline',
 ]) }}>
     <div {{ $contentAttributes->class(['rounded-full', $sizeClasses, 'bg-neutral text-neutral-content' => ! $hasImage]) }}>
         @if ($hasImage)

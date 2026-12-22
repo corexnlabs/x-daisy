@@ -1,5 +1,5 @@
 @if ($hasLabel)
-    <legend class="fieldset-legend me-0 w-full">
+    <legend class="daisy-fieldset-legend me-0 w-full">
         @if ($labelSlot)
             {{ $labelSlot }}
         @elseif ($labelText !== null)

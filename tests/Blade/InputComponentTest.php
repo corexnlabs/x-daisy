@@ -26,7 +26,7 @@ class InputComponentTest extends TestCase
         $this->assertSame('email', $host->getAttribute('wire:model.live'));
         $this->assertFalse($host->hasAttribute('name'));
         $this->assertCount(1, $host->querySelectorAll('input'));
-        $input = $host->querySelector('div.input[data-appearance="compact"] > input#booking.font-mono[required]');
+        $input = $host->querySelector('div.daisy-input[data-appearance="compact"] > input#booking.font-mono[required]');
         $this->assertSame('email', $input->getAttribute('type'));
         $this->assertSame('appearanceClass', $input->parentNode->getAttribute('x-bind:class'));
         $this->assertSame('email', $input->getAttribute('name'));
@@ -51,11 +51,11 @@ class InputComponentTest extends TestCase
 
         $this->assertCount(1, $page->querySelectorAll('input'));
         $this->assertNotNull($page->querySelector('label[for="workspace"]'));
-        $this->assertNotNull($page->querySelector('.input > input#workspace[name="slug"][aria-describedby="hint"]'));
-        $this->assertNotNull($page->querySelector('.input > .opacity-70.text-primary[data-input-accessory]'));
-        $this->assertNotNull($page->querySelector('.input > .font-bold.text-info[data-part="action"] > button'));
+        $this->assertNotNull($page->querySelector('.daisy-input > input#workspace[name="slug"][aria-describedby="hint"]'));
+        $this->assertNotNull($page->querySelector('.daisy-input > .opacity-70.text-primary[data-input-accessory]'));
+        $this->assertNotNull($page->querySelector('.daisy-input > .font-bold.text-info[data-part="action"] > button'));
         $this->assertNull($page->querySelector('label button'));
-        $this->assertNull($page->querySelector('.i-tabler-mail, .badge'));
+        $this->assertNull($page->querySelector('.i-tabler-mail, .daisy-badge'));
     }
 
     public function test_error_presentation_controls_action_and_message_slots(): void
@@ -74,12 +74,12 @@ class InputComponentTest extends TestCase
 
         $this->assertSame('Enter a date', trim($page->querySelector('#below div[data-input-error-message]')->textContent));
         $this->assertNull($page->querySelector('#below button'));
-        $this->assertNotNull($page->querySelector('#inline .input button[type="button"].ring-1[aria-label="Report the name error"]'));
-        $this->assertNotNull($page->querySelector('#inline .input .i-tabler-alert-circle.text-warning'));
+        $this->assertNotNull($page->querySelector('#inline .daisy-input button[type="button"].ring-1[aria-label="Report the name error"]'));
+        $this->assertNotNull($page->querySelector('#inline .daisy-input .i-tabler-alert-circle.text-warning'));
         $this->assertNotNull($page->querySelector('#inline div[data-input-error-message].sr-only'));
         $this->assertNotNull($page->querySelector('#inline input[aria-invalid="true"][aria-describedby="inline-error"]'));
-        $this->assertNotNull($page->querySelector('#both .input button'));
-        $this->assertNotNull($page->querySelector('#both .input span.size-4[aria-hidden="true"]'));
+        $this->assertNotNull($page->querySelector('#both .daisy-input button'));
+        $this->assertNotNull($page->querySelector('#both .daisy-input span.size-4[aria-hidden="true"]'));
         $message = $page->querySelector('#both #message[data-input-error-message].font-bold.underline');
         $this->assertSame('Choose another address.', trim($message->textContent));
         $this->assertFalse($message->classList->contains('sr-only'));

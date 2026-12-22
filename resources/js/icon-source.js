@@ -75,44 +75,6 @@ export function iconClassesInRoots(roots) {
 }
 
 /**
- * @param {{ roots: string[], output: string }} options
- */
-export function xDaisyIcons({ roots, output }) {
-    let last = null;
-
-    const publish = () => {
-        const classes = iconClassesInRoots(roots);
-        const html = `<div class="${classes.join(' ')}"></div>\n`;
-
-        if (html === last) {
-            return;
-        }
-
-        mkdirSync(dirname(output), { recursive: true });
-        writeFileSync(output, html);
-        last = html;
-    };
-
-    publish();
-
-    return {
-        name: 'x-daisy-icons',
-        buildStart: publish,
-        configureServer(server) {
-            const refresh = (file) => {
-                if (file.endsWith('.blade.php')) {
-                    publish();
-                }
-            };
-
-            server.watcher.on('add', refresh);
-            server.watcher.on('change', refresh);
-            server.watcher.on('unlink', refresh);
-        },
-    };
-}
-
-/**
  * @param {string} directory
  * @param {string[]} files
  * @returns {string[]}

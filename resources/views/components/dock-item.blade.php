@@ -3,8 +3,8 @@
 @php
     use XDaisy\Support\Attributes;
     $active = filter_var($active, FILTER_VALIDATE_BOOLEAN);
-    $item = Attributes::exceptPrefixed($attributes, 'label')->class(['dock-active' => $active]);
-    $labelAttributes = Attributes::part($attributes, 'label', $label ?? null)->class('dock-label');
+    $item = Attributes::exceptPrefixed($attributes, 'label')->class(['daisy-dock-active' => $active]);
+    $labelAttributes = Attributes::part($attributes, 'label', $label ?? null)->class('daisy-dock-label');
 @endphp
 
 @if ($href !== null)

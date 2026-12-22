@@ -41,13 +41,13 @@
     }
 
     $classes = $isRadial
-        ? array_values(array_filter(['radial-progress', $colorName !== null ? 'text-'.$colorName : null]))
+        ? array_values(array_filter(['daisy-radial-progress', $colorName !== null ? 'text-'.$colorName : null]))
         : Modifiers::progress($colorName);
 
-    $stylePrefix = '--size: '.$sizeText.';';
+    $stylePrefix = '--daisy-size: '.$sizeText.';';
 
     if ($thicknessText !== null) {
-        $stylePrefix .= ' --thickness: '.$thicknessText.';';
+        $stylePrefix .= ' --daisy-thickness: '.$thicknessText.';';
     }
 @endphp
 
@@ -56,7 +56,7 @@
         x-as="progress"
         role="progressbar"
         {{ $attributes->class(implode(' ', $classes)) }}
-        :style="@js($stylePrefix) + '--value:' + ($progress.percentage ?? 0)"
+        :style="@js($stylePrefix) + '--daisy-value:' + ($progress.percentage ?? 0)"
         :aria-valuenow="$progress.percentage"
     >
         @if ($slot->isEmpty())

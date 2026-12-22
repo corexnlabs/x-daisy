@@ -33,8 +33,8 @@ class CatalogComponentsTest extends TestCase
             BLADE);
 
         $this->assertNotNull($page->querySelector('nav[aria-label="Workspace"] > ol > li > span[aria-current="page"]'));
-        $this->assertNotNull($page->querySelector('#actions.navbar-end.font-bold.gap-2 > button'));
-        $drawer = $page->querySelector('div.drawer.drawer-end[x-as="drawer"]');
+        $this->assertNotNull($page->querySelector('#actions.daisy-navbar-end.font-bold.gap-2 > button'));
+        $drawer = $page->querySelector('div.daisy-drawer.daisy-drawer-end[x-as="drawer"]');
         $this->assertNotNull($drawer->querySelector('input#filters[type="checkbox"][aria-controls="sidebar"]'));
         $this->assertNotNull($drawer->querySelector('label[for="filters"][data-test="trigger"]'));
         $this->assertNotNull($drawer->querySelector('aside#sidebar.border-l > button[data-drawer-close]'));
@@ -49,11 +49,11 @@ class CatalogComponentsTest extends TestCase
                 $paginator = new Illuminate\Pagination\LengthAwarePaginator([], 30, 10, 2, ['path' => '/bookings']);
                 $paginator->appends(['q' => 'rooms']);
             @endphp
-            <x-ui::pagination :paginator="$paginator" size="sm" previous:class="btn-outline" />
+            <x-ui::pagination :paginator="$paginator" size="sm" previous:class="daisy-btn-outline" />
             BLADE);
 
-        $this->assertSame('/bookings?q=rooms&page=1', $page->querySelector('a[rel="prev"].btn-sm.btn-outline')->getAttribute('href'));
-        $current = $page->querySelector('span[aria-current="page"].btn-active');
+        $this->assertSame('/bookings?q=rooms&page=1', $page->querySelector('a[rel="prev"].daisy-btn-sm.daisy-btn-outline')->getAttribute('href'));
+        $current = $page->querySelector('span[aria-current="page"].daisy-btn-active');
         $this->assertSame('2', $current->textContent);
         $this->assertFalse($current->hasAttribute('tabindex'));
         $this->assertSame('/bookings?q=rooms&page=3', $page->querySelector('a[rel="next"]')->getAttribute('href'));
@@ -75,13 +75,13 @@ class CatalogComponentsTest extends TestCase
             <x-ui::mask src="/image.png" alt="Profile photo" shape="circle" />
             BLADE);
 
-        $this->assertNotNull($page->querySelector('div[aria-label="Scrollable schedule"][tabindex="0"] > table.table-zebra.table-pin-cols'));
+        $this->assertNotNull($page->querySelector('div[aria-label="Scrollable schedule"][tabindex="0"] > table.daisy-table-zebra.daisy-table-pin-cols'));
         $this->assertSame('Schedule', $page->querySelector('table > caption')->textContent);
-        $this->assertNotNull($page->querySelector('figure.diff .diff-item-1.border-primary.font-bold'));
-        $this->assertNotNull($page->querySelector('figure.diff > input[type="range"][name="preview"][value="35"][aria-label="Compare rooms"]'));
-        $this->assertCount(8, $page->querySelectorAll('.hover-3d > [data-zone="tilt"][aria-hidden="true"]'));
-        $this->assertNotNull($page->querySelector('span.status-success[role="img"][aria-label="Online"]'));
-        $this->assertNotNull($page->querySelector('img.mask-circle[alt="Profile photo"]'));
+        $this->assertNotNull($page->querySelector('figure.daisy-diff .daisy-diff-item-1.border-primary.font-bold'));
+        $this->assertNotNull($page->querySelector('figure.daisy-diff > input[type="range"][name="preview"][value="35"][aria-label="Compare rooms"]'));
+        $this->assertCount(8, $page->querySelectorAll('.daisy-hover-3d > [data-zone="tilt"][aria-hidden="true"]'));
+        $this->assertNotNull($page->querySelector('span.daisy-status-success[role="img"][aria-label="Online"]'));
+        $this->assertNotNull($page->querySelector('img.daisy-mask-circle[alt="Profile photo"]'));
     }
 
     private function renderComponent(string $blade): HTMLDocument

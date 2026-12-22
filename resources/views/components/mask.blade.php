@@ -2,24 +2,24 @@
 
 @php
     $classes = [
-        'mask',
+        'daisy-mask',
         ([
-            'squircle' => 'mask-squircle',
-            'decagon' => 'mask-decagon',
-            'diamond' => 'mask-diamond',
-            'heart' => 'mask-heart',
-            'hexagon' => 'mask-hexagon',
-            'hexagon-2' => 'mask-hexagon-2',
-            'circle' => 'mask-circle',
-            'pentagon' => 'mask-pentagon',
-            'star' => 'mask-star',
-            'star-2' => 'mask-star-2',
-            'triangle' => 'mask-triangle',
-            'triangle-2' => 'mask-triangle-2',
-            'triangle-3' => 'mask-triangle-3',
-            'triangle-4' => 'mask-triangle-4',
+            'squircle' => 'daisy-mask-squircle',
+            'decagon' => 'daisy-mask-decagon',
+            'diamond' => 'daisy-mask-diamond',
+            'heart' => 'daisy-mask-heart',
+            'hexagon' => 'daisy-mask-hexagon',
+            'hexagon-2' => 'daisy-mask-hexagon-2',
+            'circle' => 'daisy-mask-circle',
+            'pentagon' => 'daisy-mask-pentagon',
+            'star' => 'daisy-mask-star',
+            'star-2' => 'daisy-mask-star-2',
+            'triangle' => 'daisy-mask-triangle',
+            'triangle-2' => 'daisy-mask-triangle-2',
+            'triangle-3' => 'daisy-mask-triangle-3',
+            'triangle-4' => 'daisy-mask-triangle-4',
         ][$shape] ?? null),
-        'mask-half-1' => (string) $half === '1', 'mask-half-2' => (string) $half === '2',
+        'daisy-mask-half-1' => (string) $half === '1', 'daisy-mask-half-2' => (string) $half === '2',
     ];
 @endphp
 

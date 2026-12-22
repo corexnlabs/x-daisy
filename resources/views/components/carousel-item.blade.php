@@ -1,1 +1,1 @@
-<div {{ $attributes->class('carousel-item') }}>{{ $slot }}</div>
+<div {{ $attributes->class('daisy-carousel-item') }}>{{ $slot }}</div>

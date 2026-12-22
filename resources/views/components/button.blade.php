@@ -65,8 +65,8 @@
     $startIconAttributes = Attributes::prefixed($attributes, 'icon-start', 'icon');
     $endIconAttributes = Attributes::prefixed($attributes, 'icon-end');
     $badgeSize = Modifiers::compactSize($text($size));
-    $startBadgeAttributes = Attributes::withDefaultSize(Attributes::prefixed($attributes, 'badge-start', 'badge'), 'badge', $badgeSize);
-    $endBadgeAttributes = Attributes::withDefaultSize(Attributes::prefixed($attributes, 'badge-end'), 'badge', $badgeSize);
+    $startBadgeAttributes = Attributes::withDefaultSize(Attributes::prefixed($attributes, 'badge-start', 'badge'), 'daisy-badge', $badgeSize);
+    $endBadgeAttributes = Attributes::withDefaultSize(Attributes::prefixed($attributes, 'badge-end'), 'daisy-badge', $badgeSize);
     $attributes = Attributes::exceptPrefixed(
         $attributes,
         'icon',

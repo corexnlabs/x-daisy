@@ -8,14 +8,14 @@
 @endphp
 
 <div {{ $attributes->class([
-    'alert',
-    'alert-info' => $color === 'info',
-    'alert-success' => $color === 'success',
-    'alert-warning' => $color === 'warning',
-    'alert-error' => $color === 'error',
-    'alert-soft' => $variant === 'soft',
-    'alert-outline' => $variant === 'outline',
-    'alert-dash' => $variant === 'dash',
+    'daisy-alert',
+    'daisy-alert-info' => $color === 'info',
+    'daisy-alert-success' => $color === 'success',
+    'daisy-alert-warning' => $color === 'warning',
+    'daisy-alert-error' => $color === 'error',
+    'daisy-alert-soft' => $variant === 'soft',
+    'daisy-alert-outline' => $variant === 'outline',
+    'daisy-alert-dash' => $variant === 'dash',
 ]) }}>
     @isset($prepend)
         <div {{ $prepend->attributes }}>{{ $prepend }}</div>

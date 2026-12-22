@@ -158,13 +158,13 @@
         {{ $part('control')->except(['data-input-shell', 'data-input-invalid', 'x-bind:data-input-invalid', 'data-input-listbox', 'x-bind:data-input-listbox'])->class([
             ...($isInput ? $controlClasses : []),
             'w-full min-w-0',
-            'h-auto min-h-(--size) max-w-full flex-wrap gap-y-1 py-1' => $isTags,
-            '[&>input]:min-w-0 [&>input]:flex-1 data-[input-invalid=true]:input-error!' => $isInput,
+            'h-auto min-h-(--daisy-size) max-w-full flex-wrap gap-y-1 py-1' => $isTags,
+            '[&>input]:min-w-0 [&>input]:flex-1 data-[input-invalid=true]:daisy-input-error!' => $isInput,
             'group/input-control flex gap-2' => ! $isInput,
             $accessoryTextSize,
             'items-start' => $isTextarea,
             'items-center data-[input-listbox=true]:items-start' => $isSelect,
-            'validator' => $validator,
+            'daisy-validator' => $validator,
         ]) }}>
         @include('x-ui::partials.text-field-accessory', [
             'region' => 'prepend',
@@ -196,10 +196,10 @@
                     $nativeClasses = [
                         ...$controlClasses,
                         'w-full min-w-0',
-            'h-auto min-h-(--size) max-w-full flex-wrap gap-y-1 py-1' => $isTags,
-                        'validator' => $validator,
-                        'group-data-[input-invalid=true]/input-control:textarea-error!' => $isTextarea,
-                        'group-data-[input-invalid=true]/input-control:select-error!' => $isSelect,
+            'h-auto min-h-(--daisy-size) max-w-full flex-wrap gap-y-1 py-1' => $isTags,
+                        'daisy-validator' => $validator,
+                        'group-data-[input-invalid=true]/input-control:daisy-textarea-error!' => $isTextarea,
+                        'group-data-[input-invalid=true]/input-control:daisy-select-error!' => $isSelect,
                         'group-data-[input-listbox=true]/input-control:h-auto group-data-[input-listbox=true]/input-control:bg-none group-data-[input-listbox=true]/input-control:appearance-auto!' => $isSelect,
                         'pe-14' => $isTextarea && $hasActions && ! $twoActions,
                         'pe-20' => $isTextarea && $twoActions,
@@ -278,11 +278,11 @@
         <div class="flex flex-wrap items-start justify-between gap-x-2">
             @if ($hasDescription)
                 <div id="{{ $descriptionId }}" data-input-description
-                    {{ $part('description', $description)->except(['id', 'data-input-description'])->class('label') }}>{{ $description }}</div>
+                    {{ $part('description', $description)->except(['id', 'data-input-description'])->class('daisy-label') }}>{{ $description }}</div>
             @endif
             @if ($hasDescriptionEnd)
                 <div id="{{ $descriptionEndId }}" data-input-description
-                    {{ $part('description-end', $descriptionEnd)->except(['id', 'data-input-description'])->class('label ms-auto') }}>{{ $descriptionEnd }}</div>
+                    {{ $part('description-end', $descriptionEnd)->except(['id', 'data-input-description'])->class('daisy-label ms-auto') }}>{{ $descriptionEnd }}</div>
             @endif
         </div>
     @endif

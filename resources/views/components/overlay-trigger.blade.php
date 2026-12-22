@@ -7,5 +7,5 @@
     @disabled($disabled)
     :aria-haspopup="$overlay.presentation === 'dialog' ? 'dialog' : 'menu'"
     :aria-expanded="$overlay.open ? 'true' : 'false'"
-    {{ $attributes->except('data-ui-surface-trigger')->class(['btn', \XDaisy\Support\Modifiers::sizeClass('btn', $size)]) }}
+    {{ $attributes->except('data-ui-surface-trigger')->class(['daisy-btn', \XDaisy\Support\Modifiers::sizeClass('daisy-btn', $size)]) }}
 >{{ $slot }}</button>

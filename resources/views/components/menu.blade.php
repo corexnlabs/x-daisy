@@ -3,26 +3,26 @@
 @php
     // DaisyUI sizes descendant rows. Give a nested menu's own size priority
     // over an enclosing menu, while keeping native details submenus in scope.
-    $hasSizeClass = preg_match('/(?:^|\s)(?:\S+:)?menu-(?:xs|sm|md|lg|xl)(?:\s|$)/', (string) $attributes->get('class', ''));
+    $hasSizeClass = preg_match('/(?:^|\s)(?:\S+:)?daisy-menu-(?:xs|sm|md|lg|xl)(?:\s|$)/', (string) $attributes->get('class', ''));
     $nestedSizeClass = $hasSizeClass ? null : match ($size) {
-        'xs' => '[@scope_(.menu_.menu)_to_(:scope_.menu)]:[:scope&]:menu-xs',
-        'sm' => '[@scope_(.menu_.menu)_to_(:scope_.menu)]:[:scope&]:menu-sm',
-        'md' => '[@scope_(.menu_.menu)_to_(:scope_.menu)]:[:scope&]:menu-md',
-        'lg' => '[@scope_(.menu_.menu)_to_(:scope_.menu)]:[:scope&]:menu-lg',
-        'xl' => '[@scope_(.menu_.menu)_to_(:scope_.menu)]:[:scope&]:menu-xl',
+        'xs' => '[@scope_(.daisy-menu_.daisy-menu)_to_(:scope_.daisy-menu)]:[:scope&]:daisy-menu-xs',
+        'sm' => '[@scope_(.daisy-menu_.daisy-menu)_to_(:scope_.daisy-menu)]:[:scope&]:daisy-menu-sm',
+        'md' => '[@scope_(.daisy-menu_.daisy-menu)_to_(:scope_.daisy-menu)]:[:scope&]:daisy-menu-md',
+        'lg' => '[@scope_(.daisy-menu_.daisy-menu)_to_(:scope_.daisy-menu)]:[:scope&]:daisy-menu-lg',
+        'xl' => '[@scope_(.daisy-menu_.daisy-menu)_to_(:scope_.daisy-menu)]:[:scope&]:daisy-menu-xl',
         default => null,
     };
 @endphp
 
 <ul {{ $attributes->class([
-    'menu',
-    'menu-xs' => $size === 'xs',
-    'menu-sm' => $size === 'sm',
-    'menu-md' => $size === 'md',
-    'menu-lg' => $size === 'lg',
-    'menu-xl' => $size === 'xl',
+    'daisy-menu',
+    'daisy-menu-xs' => $size === 'xs',
+    'daisy-menu-sm' => $size === 'sm',
+    'daisy-menu-md' => $size === 'md',
+    'daisy-menu-lg' => $size === 'lg',
+    'daisy-menu-xl' => $size === 'xl',
     $nestedSizeClass,
-    'menu-horizontal' => $direction === 'horizontal',
+    'daisy-menu-horizontal' => $direction === 'horizontal',
 ]) }}>
     {{ $slot }}
 </ul>

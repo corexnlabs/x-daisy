@@ -6,5 +6,5 @@
     @disabled($disabled)
     aria-haspopup="dialog"
     :aria-expanded="$dialog.open ? 'true' : 'false'"
-    {{ $attributes->class(['btn', \XDaisy\Support\Modifiers::sizeClass('btn', $size)]) }}
+    {{ $attributes->class(['daisy-btn', \XDaisy\Support\Modifiers::sizeClass('daisy-btn', $size)]) }}
 >{{ $slot }}</button>

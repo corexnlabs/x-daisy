@@ -15,7 +15,7 @@ class CompositeFieldsTest extends TestCase
         $page = $this->render(<<<'BLADE'
             <x-ui::number-input name="units" native:name="quantity" label="Quantity" size="lg" min="0" max="3" step="0.25"
                 wire:model.live="quantity" error-display="inline" increment:class="font-bold" increment:data-part="fallback">
-                <x-slot:increment data-part="plus" class="btn-primary">More</x-slot:increment>
+                <x-slot:increment data-part="plus" class="daisy-btn-primary">More</x-slot:increment>
             </x-ui::number-input>
             <x-ui::number-input name="fraction" step="any" />
             BLADE);
@@ -24,7 +24,7 @@ class CompositeFieldsTest extends TestCase
         $this->assertSame('number-input', $field->getAttribute('x-as'));
         $this->assertCount(1, $field->querySelectorAll('input'));
         $this->assertNotNull($field->querySelector('input[type="number"][name="quantity"][min="0"][max="3"][step="0.25"]'));
-        $this->assertNotNull($field->querySelector('button.btn-primary.font-bold[data-part="plus"]'));
+        $this->assertNotNull($field->querySelector('button.daisy-btn-primary.font-bold[data-part="plus"]'));
         $this->assertCount(0, $page->querySelectorAll('[data-part="fallback"]'));
         $this->assertCount(0, $page->querySelectorAll('[x-as="number-input"]:has([name="fraction"]) button'));
     }
@@ -56,14 +56,14 @@ class CompositeFieldsTest extends TestCase
                 <x-slot:row class="text-primary" data-part="custom-row">
                     <input type="text" x-model="row.data.title">
                 </x-slot:row>
-                <x-slot:add class="btn-primary">Add entry</x-slot:add>
+                <x-slot:add class="daisy-btn-primary">Add entry</x-slot:add>
             </x-ui::repeater>
             BLADE);
 
         $host = $page->querySelector('fieldset[x-as="repeater"][x-model="entries"]');
         $this->assertSame('id', $host->getAttribute('data-repeater-row-key'));
         $this->assertNotNull($host->querySelector('[data-list="custom"]'));
-        $this->assertNotNull($host->querySelector('button.btn-primary[data-repeater-add]'));
+        $this->assertNotNull($host->querySelector('button.daisy-btn-primary[data-repeater-add]'));
         $template = $host->querySelector('template');
         $this->assertSame('row.key', $template->getAttribute('x-bind:key'));
         $row = HTMLDocument::createFromString($template->innerHTML, LIBXML_NOERROR);

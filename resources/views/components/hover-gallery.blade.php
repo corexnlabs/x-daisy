@@ -1,1 +1,1 @@
-<figure {{ $attributes->class('hover-gallery') }}>{{ $slot }}</figure>
+<figure {{ $attributes->class('daisy-hover-gallery') }}>{{ $slot }}</figure>

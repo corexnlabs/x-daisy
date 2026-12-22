@@ -23,19 +23,19 @@
 
     @isset($start)
         <div {{ $start->attributes->merge($startAttributes->getAttributes(), escape: false)->class([
-            'timeline-start',
-            'timeline-box' => in_array($box, ['start', 'both'], true),
+            'daisy-timeline-start',
+            'daisy-timeline-box' => in_array($box, ['start', 'both'], true),
         ]) }}>{{ $start }}</div>
     @endisset
 
     @isset($middle)
-        <div {{ $middle->attributes->merge($middleAttributes->getAttributes(), escape: false)->class('timeline-middle') }}>{{ $middle }}</div>
+        <div {{ $middle->attributes->merge($middleAttributes->getAttributes(), escape: false)->class('daisy-timeline-middle') }}>{{ $middle }}</div>
     @endisset
 
     @isset($end)
         <div {{ $end->attributes->merge($endAttributes->getAttributes(), escape: false)->class([
-            'timeline-end',
-            'timeline-box' => in_array($box, ['end', 'both'], true),
+            'daisy-timeline-end',
+            'daisy-timeline-box' => in_array($box, ['end', 'both'], true),
         ]) }}>{{ $end }}</div>
     @endisset
 

@@ -32,8 +32,8 @@
 
     $blank = array_replace(array_fill_keys(array_keys($columns), ''), $defaultRow);
     $defaults = array_map(fn ($entry) => (object) $entry, array_values($value));
-    $addAttributes = Attributes::withDefaultSize($part('add', $add ?? null), 'btn', $size ?? 'sm');
-    $removeAttributes = Attributes::withDefaultSize($part('remove', $remove ?? null), 'btn', $size ?? 'sm');
+    $addAttributes = Attributes::withDefaultSize($part('add', $add ?? null), 'daisy-btn', $size ?? 'sm');
+    $removeAttributes = Attributes::withDefaultSize($part('remove', $remove ?? null), 'daisy-btn', $size ?? 'sm');
     if (! $removeAttributes->has('aria-label')) {
         $removeAttributes = $removeAttributes->merge([
             'x-bind:aria-label' => \Illuminate\Support\Js::from(__('Remove row :number')).".replace(':number', index + 1)",

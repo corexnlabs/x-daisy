@@ -7,8 +7,8 @@
     name="{{ $name }}"
     @disabled($disabled)
     @click="$tab.select()"
-    :class="{ 'tab-active': $tab.selected }"
+    :class="{ 'daisy-tab-active': $tab.selected }"
     :aria-selected="$tab.selected ? 'true' : 'false'"
     :tabindex="$tab.selected ? 0 : -1"
-    {{ $attributes->class('tab') }}
+    {{ $attributes->class('daisy-tab') }}
 >{{ $slot }}</button>

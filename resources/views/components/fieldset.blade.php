@@ -7,12 +7,12 @@
     $descriptionAttributes = Attributes::part($attributes, 'description', $description ?? null);
 @endphp
 
-<fieldset {{ Attributes::exceptPrefixed($attributes, 'legend', 'description')->class('fieldset') }}>
+<fieldset {{ Attributes::exceptPrefixed($attributes, 'legend', 'description')->class('daisy-fieldset') }}>
     @if (isset($legend) || $title !== null)
-        <legend {{ $legendAttributes->class('fieldset-legend') }}>{{ $legend ?? $title }}</legend>
+        <legend {{ $legendAttributes->class('daisy-fieldset-legend') }}>{{ $legend ?? $title }}</legend>
     @endif
     {{ $slot }}
     @isset($description)
-        <div {{ $descriptionAttributes->class('fieldset-label') }}>{{ $description }}</div>
+        <div {{ $descriptionAttributes->class('daisy-fieldset-label') }}>{{ $description }}</div>
     @endisset
 </fieldset>

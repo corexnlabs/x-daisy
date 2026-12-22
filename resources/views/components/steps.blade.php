@@ -1,9 +1,9 @@
 @props(['direction' => 'horizontal'])
 
 <ol {{ $attributes->class([
-    'steps',
-    'steps-horizontal' => $direction === 'horizontal',
-    'steps-vertical' => $direction === 'vertical',
+    'daisy-steps',
+    'daisy-steps-horizontal' => $direction === 'horizontal',
+    'daisy-steps-vertical' => $direction === 'vertical',
 ]) }}>
     {{ $slot }}
 </ol>

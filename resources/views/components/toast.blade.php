@@ -1,5 +1,5 @@
 @props(['horizontal' => 'end', 'vertical' => 'bottom'])
 
-<div {{ $attributes->class(['toast z-30', (['start' => 'toast-start', 'center' => 'toast-center', 'end' => 'toast-end'][$horizontal] ?? null), (['top' => 'toast-top', 'middle' => 'toast-middle', 'bottom' => 'toast-bottom'][$vertical] ?? null)]) }}>
+<div {{ $attributes->class(['daisy-toast z-30', (['start' => 'daisy-toast-start', 'center' => 'daisy-toast-center', 'end' => 'daisy-toast-end'][$horizontal] ?? null), (['top' => 'daisy-toast-top', 'middle' => 'daisy-toast-middle', 'bottom' => 'daisy-toast-bottom'][$vertical] ?? null)]) }}>
     {{ $slot }}
 </div>

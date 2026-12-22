@@ -20,16 +20,16 @@ class DisplayComponentsTest extends TestCase
                 <p>Manage your workspace.</p>
                 <x-slot:actions class="justify-end"><button type="button">Save</button></x-slot:actions>
             </x-ui::card>
-            BLADE)->querySelector('#settings.card.card-xl.card-dash.card-side.bg-base-100');
+            BLADE)->querySelector('#settings.daisy-card.daisy-card-xl.daisy-card-dash.daisy-card-side.bg-base-100');
 
         $this->assertSame('Workspace', $card->querySelector('figure.p-4 > img')->getAttribute('alt'));
-        $body = $card->querySelector('.card-body.gap-3');
+        $body = $card->querySelector('.daisy-card-body.gap-3');
         $this->assertSame('settings-title', $body->getAttribute('aria-labelledby'));
         $this->assertFalse($card->hasAttribute('body:class'));
         $this->assertFalse($card->hasAttribute('body:aria-labelledby'));
-        $this->assertSame('Settings', $body->querySelector('h2#settings-title.card-title')->textContent);
-        $this->assertSame('Manage your workspace.', $card->querySelector('.card-body > p')->textContent);
-        $this->assertSame('Save', $card->querySelector('.card-body > .card-actions.justify-end > button')->textContent);
+        $this->assertSame('Settings', $body->querySelector('h2#settings-title.daisy-card-title')->textContent);
+        $this->assertSame('Manage your workspace.', $card->querySelector('.daisy-card-body > p')->textContent);
+        $this->assertSame('Save', $card->querySelector('.daisy-card-body > .daisy-card-actions.justify-end > button')->textContent);
     }
 
     public function test_alert_routes_message_attributes_and_preserves_role_and_accessory_slots(): void
@@ -42,7 +42,7 @@ class DisplayComponentsTest extends TestCase
                 <p>Upload up to five files.</p>
                 <x-slot:append><button type="button">View limits</button></x-slot:append>
             </x-ui::alert>
-            BLADE)->querySelector('#attachment-limit.alert.alert-warning.alert-soft.my-4');
+            BLADE)->querySelector('#attachment-limit.daisy-alert.daisy-alert-warning.daisy-alert-soft.my-4');
 
         $this->assertSame('status', $alert->getAttribute('role'));
         $this->assertSame('!', $alert->querySelector('[aria-hidden="true"]')->textContent);
@@ -61,8 +61,8 @@ class DisplayComponentsTest extends TestCase
             <x-ui::alert color="error" variant="dash" role="alert">Upload failed.</x-ui::alert>
             BLADE);
 
-        $this->assertFalse($alerts->querySelector('.alert-success.alert-outline')->hasAttribute('role'));
-        $this->assertSame('alert', $alerts->querySelector('.alert-error.alert-dash')->getAttribute('role'));
+        $this->assertFalse($alerts->querySelector('.daisy-alert-success.daisy-alert-outline')->hasAttribute('role'));
+        $this->assertSame('alert', $alerts->querySelector('.daisy-alert-error.daisy-alert-dash')->getAttribute('role'));
     }
 
     public function test_avatar_routes_attributes_to_the_frame_and_image_and_preserves_image_props(): void
@@ -71,7 +71,7 @@ class DisplayComponentsTest extends TestCase
             <x-ui::avatar src="/portrait.png" alt="Ada Lovelace" initials="AL" status="online" id="ada" class="me-2"
                 content:class="ring-2" content:data-frame="portrait" image:loading="lazy" image:decoding="async"
                 image:srcset="/portrait-large.png 2x" image:src="/other.png" image:alt="Other portrait" />
-            BLADE)->querySelector('#ada.avatar.avatar-online.me-2');
+            BLADE)->querySelector('#ada.daisy-avatar.daisy-avatar-online.me-2');
 
         $frame = $avatar->querySelector('.size-10.rounded-full.ring-2[data-frame="portrait"]');
         $image = $frame->querySelector('img');
@@ -83,7 +83,7 @@ class DisplayComponentsTest extends TestCase
         $this->assertSame('/portrait.png', $image->getAttribute('src'));
         $this->assertSame('Ada Lovelace', $image->getAttribute('alt'));
         $this->assertSame('Online', $avatar->querySelector('.sr-only')->textContent);
-        $this->assertFalse($avatar->classList->contains('avatar-placeholder'));
+        $this->assertFalse($avatar->classList->contains('daisy-avatar-placeholder'));
         $this->assertStringNotContainsString('AL', $avatar->textContent);
     }
 
@@ -95,14 +95,14 @@ class DisplayComponentsTest extends TestCase
             <x-ui::avatar initials="AL" size="xl" />
             BLADE);
 
-        $offline = $avatars->querySelector('.avatar-placeholder.avatar-offline');
+        $offline = $avatars->querySelector('.daisy-avatar-placeholder.daisy-avatar-offline');
         $this->assertSame('GH', $offline->querySelector('.size-6.ring-2 > [aria-hidden="true"]')->textContent);
         $this->assertNull($offline->querySelector('img'));
         $this->assertNull($avatars->getElementById('unused-picture'));
         $this->assertStringNotContainsString('image:', $avatars->saveHtml());
         $this->assertSame('Grace Hopper', $offline->querySelector('.sr-only')->textContent);
         $this->assertSame('Offline', $offline->querySelector('.sr-only:last-child')->textContent);
-        $this->assertSame('AL', $avatars->querySelector('.avatar-placeholder .size-14 > span')->textContent);
+        $this->assertSame('AL', $avatars->querySelector('.daisy-avatar-placeholder .size-14 > span')->textContent);
     }
 
     private function renderComponent(string $blade): HTMLDocument

@@ -17,7 +17,7 @@
     @if ($slot->isNotEmpty())
         {{ $slot }}
     @elseif (filter_var($withHandle, FILTER_VALIDATE_BOOLEAN))
-        <span aria-hidden="true" class="pointer-events-none grid place-items-center rounded-field bg-base-300 p-0.5">
+        <span aria-hidden="true" class="pointer-events-none grid place-items-center daisy-rounded-field bg-base-300 p-0.5">
             <x-ui::icon name="grip-vertical" class="size-4" x-bind:class="$resizable.orientation === 'horizontal' ? 'rotate-90' : null" />
         </span>
     @else

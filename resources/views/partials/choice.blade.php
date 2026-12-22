@@ -35,7 +35,7 @@
     $controlClasses = Modifiers::{$control}($resolvedColor, $text($promoted['size']));
 
     if (filter_var($attributes->get('validator'), FILTER_VALIDATE_BOOLEAN)) {
-        $controlClasses[] = 'validator';
+        $controlClasses[] = 'daisy-validator';
     }
     $attributes = $attributes->except('validator');
 
@@ -46,7 +46,7 @@
 
 <div class="grid gap-1">
     @if ($hasLabel)
-        <label @class(['label cursor-pointer justify-start gap-2', 'validator' => in_array('validator', $controlClasses, true)])>
+        <label @class(['daisy-label cursor-pointer justify-start gap-2', 'daisy-validator' => in_array('daisy-validator', $controlClasses, true)])>
             <input type="{{ $type }}" {{ $attributes->class(implode(' ', $controlClasses)) }} />
             @if ($labelSlot)
                 {{ $labelSlot }}
@@ -65,8 +65,8 @@
     @if ($errorText !== null)
         <p class="text-error">{{ $errorText }}</p>
     @elseif ($descriptionSlot)
-        <div {{ $descriptionAttributes->class('label') }}>{{ $descriptionSlot }}</div>
+        <div {{ $descriptionAttributes->class('daisy-label') }}>{{ $descriptionSlot }}</div>
     @elseif ($descriptionText !== null)
-        <p {{ $descriptionAttributes->class('label') }}>{{ $descriptionText }}</p>
+        <p {{ $descriptionAttributes->class('daisy-label') }}>{{ $descriptionText }}</p>
     @endif
 </div>

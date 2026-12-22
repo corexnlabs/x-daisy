@@ -19,7 +19,7 @@ class CatalogFormsTest extends TestCase
             <x-ui::otp />
             BLADE);
 
-        $label = $page->querySelector('label.otp.otp-sm.otp-joined.otp-error.custom');
+        $label = $page->querySelector('label.daisy-otp.daisy-otp-sm.daisy-otp-joined.daisy-otp-error.custom');
         $this->assertSame('code', $label->getAttribute('wire:model.live'));
         $this->assertCount(8, $label->querySelectorAll('span.rounded-md[data-otp-cell][aria-hidden="true"]'));
         $this->assertCount(4, $label->querySelectorAll('span[data-otp-cell]:not([hidden])'));
@@ -54,12 +54,12 @@ class CatalogFormsTest extends TestCase
             BLADE);
 
         $this->assertNotNull($page->querySelector('fieldset[disabled] > legend#legend.font-bold.text-primary'));
-        $this->assertNotNull($page->querySelector('input.theme-controller[type="radio"][value="dark"][checked]'));
-        $this->assertCount(11, $page->querySelectorAll('.rating-half > input[name="score"]'));
-        $this->assertNotNull($page->querySelector('input.bg-warning.mask-half-1[value="2.5"][checked]'));
-        $this->assertNotNull($page->querySelector('form#filter.filter input.filter-reset[aria-label="All"]'));
-        $this->assertNotNull($page->querySelector('div.validator > input[aria-describedby="hint"]'));
-        $this->assertNotNull($page->querySelector('div.validator + p.validator-hint#hint'));
+        $this->assertNotNull($page->querySelector('input.daisy-theme-controller[type="radio"][value="dark"][checked]'));
+        $this->assertCount(11, $page->querySelectorAll('.daisy-rating-half > input[name="score"]'));
+        $this->assertNotNull($page->querySelector('input.bg-warning.daisy-mask-half-1[value="2.5"][checked]'));
+        $this->assertNotNull($page->querySelector('form#filter.daisy-filter input.daisy-filter-reset[aria-label="All"]'));
+        $this->assertNotNull($page->querySelector('div.daisy-validator > input[aria-describedby="hint"]'));
+        $this->assertNotNull($page->querySelector('div.daisy-validator + p.daisy-validator-hint#hint'));
     }
 
     private function renderComponent(string $blade): HTMLDocument

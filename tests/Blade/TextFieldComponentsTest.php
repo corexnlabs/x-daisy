@@ -27,7 +27,7 @@ class TextFieldComponentsTest extends TestCase
         $host = $page->querySelector('div#note-host[x-as="input"]');
         $this->assertNull($page->querySelector('fieldset'));
         $this->assertNotNull($host->querySelector('label[for="notes"]'));
-        $field = $host->querySelector('textarea#notes.textarea.validator[required]');
+        $field = $host->querySelector('textarea#notes.daisy-textarea.daisy-validator[required]');
         $this->assertSame($text, $field->textContent);
         $this->assertSame('notes', $field->getAttribute('name'));
         $this->assertFalse($field->hasAttribute('value'));
@@ -38,7 +38,7 @@ class TextFieldComponentsTest extends TestCase
         $this->assertNotNull($shell->querySelector('button[aria-label="Report the notes error"]'));
         $this->assertNotNull($shell->querySelector('button[aria-label="Clear booking notes"]'));
         $this->assertNotNull($host->querySelector('[data-input-error-message].sr-only'));
-        $this->assertNotNull($host->querySelector('div.validator + p.validator-hint#hint'));
+        $this->assertNotNull($host->querySelector('div.daisy-validator + p.daisy-validator-hint#hint'));
     }
 
     public function test_native_value_attribute_takes_precedence_for_textarea_defaults(): void
@@ -71,7 +71,7 @@ class TextFieldComponentsTest extends TestCase
         $this->assertSame('people', $host->getAttribute('x-model'));
         $this->assertSame('people', $host->getAttribute('wire:model.live'));
         $this->assertNotNull($host->querySelector('label[for="people"]'));
-        $field = $host->querySelector('select#people.select.select-accent.select-ghost.select-sm[required][multiple]');
+        $field = $host->querySelector('select#people.daisy-select.daisy-select-accent.daisy-select-ghost.daisy-select-sm[required][multiple]');
         $this->assertSame('people[]', $field->getAttribute('name'));
         $this->assertSame('4', $field->getAttribute('size'));
         $this->assertFalse($field->hasAttribute('wire:model.live'));
@@ -98,11 +98,11 @@ class TextFieldComponentsTest extends TestCase
         $this->assertCount(1, $page->querySelectorAll('textarea'));
         $this->assertCount(1, $page->querySelectorAll('select'));
         $this->assertNotNull($page->querySelector('label[for="agenda"]'));
-        $this->assertNotNull($page->querySelector('.textarea textarea#agenda'));
+        $this->assertNotNull($page->querySelector('.daisy-textarea textarea#agenda'));
         $this->assertNotNull($page->querySelector('label[for="rooms"]'));
-        $this->assertNotNull($page->querySelector('.select select#rooms option[value="oak"]'));
+        $this->assertNotNull($page->querySelector('.daisy-select select#rooms option[value="oak"]'));
         $this->assertNotNull($page->querySelector('.i-tabler-clipboard'));
-        $this->assertSame('Optional', trim($page->querySelector('.badge')->textContent));
+        $this->assertSame('Optional', trim($page->querySelector('.daisy-badge')->textContent));
     }
 
     private function renderComponent(string $blade, array $data = []): HTMLDocument

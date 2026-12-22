@@ -21,35 +21,35 @@
 @endphp
 
 <label x-as="otp" length="{{ $length }}" {{ $host->class([
-    'otp',
+    'daisy-otp',
     // DaisyUI sizes by span count. Use the actual length with a fixed set of cells.
-    'w-[calc(var(--stride)*var(--ui-otp-length)-var(--otp-gap))]',
+    'w-[calc(var(--daisy-stride)*var(--ui-otp-length)-var(--daisy-otp-gap))]',
     "[&[length='1']]:[--ui-otp-length:1] [&[length='2']]:[--ui-otp-length:2]",
     "[&[length='3']]:[--ui-otp-length:3] [&[length='4']]:[--ui-otp-length:4]",
     "[&[length='5']]:[--ui-otp-length:5] [&[length='6']]:[--ui-otp-length:6]",
     "[&[length='7']]:[--ui-otp-length:7] [&[length='8']]:[--ui-otp-length:8]",
     '[&>[data-otp-cell][hidden]]:hidden',
-    '[&.otp-joined>span[data-otp-cell][data-otp-last]]:rounded-e-[var(--radius-field)]',
-    '[&.otp-joined>span[data-otp-cell][data-otp-last]]:[border-inline-end-width:var(--border)]',
-    '[&.otp-joined>span[data-otp-cell][data-otp-last]:first-child]:rounded-s-[var(--radius-field)]',
+    '[&.daisy-otp-joined>span[data-otp-cell][data-otp-last]]:rounded-e-[var(--radius-field)]',
+    '[&.daisy-otp-joined>span[data-otp-cell][data-otp-last]]:[border-inline-end-width:var(--border)]',
+    '[&.daisy-otp-joined>span[data-otp-cell][data-otp-last]:first-child]:rounded-s-[var(--radius-field)]',
     ([
-        'xs' => 'otp-xs',
-        'sm' => 'otp-sm',
-        'md' => 'otp-md',
-        'lg' => 'otp-lg',
-        'xl' => 'otp-xl',
+        'xs' => 'daisy-otp-xs',
+        'sm' => 'daisy-otp-sm',
+        'md' => 'daisy-otp-md',
+        'lg' => 'daisy-otp-lg',
+        'xl' => 'daisy-otp-xl',
     ][$size] ?? null),
-    $invalid ? 'otp-error' : ([
-        'neutral' => 'otp-neutral',
-        'primary' => 'otp-primary',
-        'secondary' => 'otp-secondary',
-        'accent' => 'otp-accent',
-        'info' => 'otp-info',
-        'success' => 'otp-success',
-        'warning' => 'otp-warning',
-        'error' => 'otp-error',
+    $invalid ? 'daisy-otp-error' : ([
+        'neutral' => 'daisy-otp-neutral',
+        'primary' => 'daisy-otp-primary',
+        'secondary' => 'daisy-otp-secondary',
+        'accent' => 'daisy-otp-accent',
+        'info' => 'daisy-otp-info',
+        'success' => 'daisy-otp-success',
+        'warning' => 'daisy-otp-warning',
+        'error' => 'daisy-otp-error',
     ][$color] ?? null),
-    'otp-joined' => filter_var($joined, FILTER_VALIDATE_BOOLEAN),
+    'daisy-otp-joined' => filter_var($joined, FILTER_VALIDATE_BOOLEAN),
 ]) }}>
     @for ($digit = 1; $digit <= 8; $digit++)
         <span data-otp-cell aria-hidden="true" @if ($digit > $length) hidden @endif

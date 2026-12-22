@@ -2,13 +2,13 @@
 
 <template x-for="tag in $input.value" x-bind:key="tag">
     <span {{ $part('chip')->except('size')->class([
-        'badge badge-neutral badge-soft max-w-full min-w-0 h-auto py-0.5',
-        Modifiers::sizeClass('badge', $part('chip')->get('size') ?: ($badgeSize ?? 'sm')),
+        'daisy-badge daisy-badge-neutral daisy-badge-soft max-w-full min-w-0 h-auto py-0.5',
+        Modifiers::sizeClass('daisy-badge', $part('chip')->get('size') ?: ($badgeSize ?? 'sm')),
     ]) }}>
         <span class="min-w-0 whitespace-normal [overflow-wrap:anywhere]" x-text="tag"></span>
         <button type="button" disabled x-bind:disabled="!$input.writable" x-on:click="$input.remove(tag, true)"
             x-bind:aria-label="@js(__('Remove :tag')).replace(':tag', tag)"
-            {{ $part('remove', $remove ?? null)->except(['type', 'disabled', 'x-bind:aria-label'])->class('btn btn-ghost btn-circle btn-xs size-5 min-h-0 shrink-0 p-0 disabled:opacity-50') }}>
+            {{ $part('remove', $remove ?? null)->except(['type', 'disabled', 'x-bind:aria-label'])->class('daisy-btn daisy-btn-ghost daisy-btn-circle daisy-btn-xs size-5 min-h-0 shrink-0 p-0 disabled:opacity-50') }}>
             @isset($remove)
                 {{ $remove }}
             @else

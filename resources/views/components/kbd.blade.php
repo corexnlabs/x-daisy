@@ -1,9 +1,9 @@
 @props(['size' => null])
 
-<kbd {{ $attributes->class(['kbd', ([
-    'xs' => 'kbd-xs',
-    'sm' => 'kbd-sm',
-    'md' => 'kbd-md',
-    'lg' => 'kbd-lg',
-    'xl' => 'kbd-xl',
+<kbd {{ $attributes->class(['daisy-kbd', ([
+    'xs' => 'daisy-kbd-xs',
+    'sm' => 'daisy-kbd-sm',
+    'md' => 'daisy-kbd-md',
+    'lg' => 'daisy-kbd-lg',
+    'xl' => 'daisy-kbd-xl',
 ][$size] ?? null)]) }}>{{ $slot }}</kbd>

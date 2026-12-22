@@ -5,15 +5,15 @@
     use XDaisy\Support\Attributes;
 
     $parts = [
-        'figure' => ['stat-figure', $figure ?? null],
-        'heading' => ['stat-title', $heading],
-        'value' => ['stat-value', $value instanceof ComponentSlot || $slot->isEmpty() ? $value : $slot],
-        'description' => ['stat-desc', $description],
-        'actions' => ['stat-actions', $actions ?? null],
+        'figure' => ['daisy-stat-figure', $figure ?? null],
+        'heading' => ['daisy-stat-title', $heading],
+        'value' => ['daisy-stat-value', $value instanceof ComponentSlot || $slot->isEmpty() ? $value : $slot],
+        'description' => ['daisy-stat-desc', $description],
+        'actions' => ['daisy-stat-actions', $actions ?? null],
     ];
 @endphp
 
-<div {{ Attributes::exceptPrefixed($attributes, ...array_keys($parts))->class('stat') }}>
+<div {{ Attributes::exceptPrefixed($attributes, ...array_keys($parts))->class('daisy-stat') }}>
     @foreach ($parts as $part => [$partClass, $content])
         @if ($content !== null && $content !== false && $content !== '')
             @php

@@ -30,7 +30,7 @@
                                 x-on:input.stop="$datePicker.setDraftPart(index, @js($field), $event.target.value)"
                                 x-bind:aria-invalid="issue ? 'true' : null"
                                 x-bind:aria-describedby="[issue ? @js($errorPrefix) + index : '', @js($editor->get('aria-describedby', ''))].filter(Boolean).join(' ') || null"
-                                {{ $editor->except($reserved)->class('input input-sm w-full min-w-0 px-2.5 tabular-nums aria-invalid:border-error') }} />
+                                {{ $editor->except($reserved)->class('daisy-input daisy-input-sm w-full min-w-0 px-2.5 tabular-nums aria-invalid:border-error') }} />
                         </label>
                         <p x-bind:id="@js($errorPrefix) + index" role="status" aria-atomic="true"
                             class="border-s-2 border-error ps-2 text-xs font-medium text-base-content empty:sr-only"

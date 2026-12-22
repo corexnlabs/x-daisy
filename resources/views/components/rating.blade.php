@@ -11,21 +11,21 @@
 @endphp
 
 <div {{ Attributes::exceptPrefixed($attributes, 'option', 'clear')->class([
-    'rating', ([
-        'xs' => 'rating-xs',
-        'sm' => 'rating-sm',
-        'md' => 'rating-md',
-        'lg' => 'rating-lg',
-        'xl' => 'rating-xl',
-    ][$size] ?? null), 'rating-half' => $step === 0.5,
+    'daisy-rating', ([
+        'xs' => 'daisy-rating-xs',
+        'sm' => 'daisy-rating-sm',
+        'md' => 'daisy-rating-md',
+        'lg' => 'daisy-rating-lg',
+        'xl' => 'daisy-rating-xl',
+    ][$size] ?? null), 'daisy-rating-half' => $step === 0.5,
 ])->merge(['role' => 'radiogroup', 'aria-label' => $label]) }}>
     @if (filter_var($clearable, FILTER_VALIDATE_BOOLEAN))
         <input type="radio" name="{{ $name }}" @disabled($disabled) value="" @checked($value === null || $value === '')
-            {{ $clearAttributes->class('rating-hidden')->merge(['aria-label' => 'Clear rating']) }}>
+            {{ $clearAttributes->class('daisy-rating-hidden')->merge(['aria-label' => 'Clear rating']) }}>
     @endif
     @for ($rating = $step; $rating <= $max; $rating += $step)
         <input type="radio" name="{{ $name }}" @disabled($disabled) value="{{ $rating }}" @checked(is_numeric($value) && (float) $value === (float) $rating)
             aria-label="{{ $rating }} {{ $rating == 1 ? 'star' : 'stars' }}"
-            {{ $optionAttributes->class(['mask mask-star-2', 'mask-half-1' => $step === 0.5 && fmod($rating, 1) !== 0.0, 'mask-half-2' => $step === 0.5 && fmod($rating, 1) === 0.0]) }}>
+            {{ $optionAttributes->class(['daisy-mask daisy-mask-star-2', 'daisy-mask-half-1' => $step === 0.5 && fmod($rating, 1) !== 0.0, 'daisy-mask-half-2' => $step === 0.5 && fmod($rating, 1) === 0.0]) }}>
     @endfor
 </div>

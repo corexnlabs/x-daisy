@@ -24,7 +24,7 @@
     {{ $attributes->except(['x-as', 'data-direction', 'disabled', 'x-bind:style', 'x-bind:data-dragging'])
         ->style(['--resizable-first: '.$value.'fr', '--resizable-second: '.(100 - $value).'fr'])
         ->class([
-            'grid h-full w-full min-h-0 min-w-0 overflow-hidden rounded-box border border-base-300 data-[dragging=true]:select-none',
+            'grid h-full w-full min-h-0 min-w-0 overflow-hidden daisy-rounded-box border border-base-300 data-[dragging=true]:select-none',
             'data-[direction=horizontal]:grid-cols-[minmax(0,var(--resizable-first))_auto_minmax(0,var(--resizable-second))]',
             'data-[direction=vertical]:grid-rows-[minmax(0,var(--resizable-first))_auto_minmax(0,var(--resizable-second))]',
         ]) }}>

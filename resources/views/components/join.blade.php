@@ -1,5 +1,5 @@
 @props(['direction' => 'horizontal'])
 
-<div {{ $attributes->class(['join', 'join-horizontal' => $direction === 'horizontal', 'join-vertical' => $direction === 'vertical']) }}>
+<div {{ $attributes->class(['daisy-join', 'daisy-join-horizontal' => $direction === 'horizontal', 'daisy-join-vertical' => $direction === 'vertical']) }}>
     {{ $slot }}
 </div>

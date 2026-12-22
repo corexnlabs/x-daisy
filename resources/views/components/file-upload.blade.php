@@ -113,7 +113,7 @@
     @if ($isDisabled) disabled @endif
     @if ($isReadonly) readonly @endif
     @if ($isManual) manual @endif
-    {{ $hostAttributes->class(['fieldset', 'w-full']) }}
+    {{ $hostAttributes->class(['daisy-fieldset', 'w-full']) }}
 >
     @include('x-ui::partials.field-legend')
 
@@ -122,7 +122,7 @@
             data-x-file-dropzone
             for="{{ $inputId }}"
             @class([
-                'flex w-full cursor-pointer items-center gap-3 rounded-box border border-dashed border-base-300 bg-base-200 px-4 py-6 text-left',
+                'flex w-full cursor-pointer items-center gap-3 daisy-rounded-box border border-dashed border-base-300 bg-base-200 px-4 py-6 text-left',
                 'pointer-events-none opacity-60' => $isDisabled,
             ])
             :class="{ 'border-primary bg-base-100': $fileUpload.dragging, 'border-error': $fileUpload.invalid }"
@@ -166,25 +166,25 @@
             <template x-for="item in $fileUpload.items" :key="item.id">
                 <li
                     data-file-row
-                    class="flex items-center gap-3 rounded-box border border-base-300 bg-base-100 p-2"
+                    class="flex items-center gap-3 daisy-rounded-box border border-base-300 bg-base-100 p-2"
                     :class="{ 'text-error': item.status === 'rejected' || item.status === 'error' }"
                     x-data="{ get $file() { return item } }"
                 >
                     @if ($fileSlot)
                         {{ $fileSlot }}
                     @else
-                        <img x-show="$file.previewUrl" :src="$file.previewUrl" alt="" class="size-12 rounded-box object-cover">
-                        <span x-show="!$file.previewUrl" class="badge badge-soft badge-sm uppercase" x-text="$file.extension"></span>
+                        <img x-show="$file.previewUrl" :src="$file.previewUrl" alt="" class="size-12 daisy-rounded-box object-cover">
+                        <span x-show="!$file.previewUrl" class="daisy-badge daisy-badge-soft daisy-badge-sm uppercase" x-text="$file.extension"></span>
                         <span class="grid min-w-0 grow gap-1">
                             <span class="truncate text-sm" x-text="$file.name"></span>
                             <span class="text-xs text-base-content/60" x-text="$file.sizeText"></span>
-                            <progress class="progress progress-primary h-1 w-full" max="100" x-show="$file.status === 'uploading'" :value="$file.progress"></progress>
+                            <progress class="daisy-progress daisy-progress-primary h-1 w-full" max="100" x-show="$file.status === 'uploading'" :value="$file.progress"></progress>
                             <span class="text-xs text-error" x-show="$file.errors.length" x-text="$file.errors[0]"></span>
                         </span>
                         <span class="inline-flex shrink-0 items-center gap-1">
-                            <button type="button" class="btn btn-ghost btn-xs" x-show="$file.status === 'uploading'" @click="$file.cancel()">Cancel</button>
-                            <button type="button" class="btn btn-ghost btn-xs" x-show="$file.status === 'error' || $file.status === 'cancelled'" @click="$file.retry()">Retry</button>
-                            <button type="button" class="btn btn-ghost btn-xs" @click="$file.remove()">Remove</button>
+                            <button type="button" class="daisy-btn daisy-btn-ghost daisy-btn-xs" x-show="$file.status === 'uploading'" @click="$file.cancel()">Cancel</button>
+                            <button type="button" class="daisy-btn daisy-btn-ghost daisy-btn-xs" x-show="$file.status === 'error' || $file.status === 'cancelled'" @click="$file.retry()">Retry</button>
+                            <button type="button" class="daisy-btn daisy-btn-ghost daisy-btn-xs" @click="$file.remove()">Remove</button>
                         </span>
                     @endif
                 </li>
@@ -203,17 +203,17 @@
         <div>
             <p id="{{ $errorId }}" class="text-error" x-show="$fileUpload.invalid" x-cloak x-text="$fileUpload.validationMessage || 'Invalid'"></p>
             @if ($descriptionSlot)
-                <div x-show="!$fileUpload.invalid" {{ $descriptionAttributes->class('label') }}>
+                <div x-show="!$fileUpload.invalid" {{ $descriptionAttributes->class('daisy-label') }}>
                     {{ $descriptionSlot }}
                 </div>
             @elseif ($descriptionText !== null)
-                <p x-show="!$fileUpload.invalid" {{ $descriptionAttributes->class('label') }}>{{ $descriptionText }}</p>
+                <p x-show="!$fileUpload.invalid" {{ $descriptionAttributes->class('daisy-label') }}>{{ $descriptionText }}</p>
             @endif
         </div>
         @if ($descriptionEndSlot)
-            <div {{ $descriptionEndAttributes->class('label') }}>{{ $descriptionEndSlot }}</div>
+            <div {{ $descriptionEndAttributes->class('daisy-label') }}>{{ $descriptionEndSlot }}</div>
         @elseif ($descriptionEndText !== null)
-            <p {{ $descriptionEndAttributes->class('label') }}>{{ $descriptionEndText }}</p>
+            <p {{ $descriptionEndAttributes->class('daisy-label') }}>{{ $descriptionEndText }}</p>
         @endif
     </div>
 </fieldset>

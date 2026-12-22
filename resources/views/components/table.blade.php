@@ -11,15 +11,15 @@
 
 @if ($scroll)<div {{ $scrollAttributes }}>@endif
     <table {{ Attributes::exceptPrefixed($attributes, 'scroll')->class([
-        'table', ([
-            'xs' => 'table-xs',
-            'sm' => 'table-sm',
-            'md' => 'table-md',
-            'lg' => 'table-lg',
-            'xl' => 'table-xl',
+        'daisy-table', ([
+            'xs' => 'daisy-table-xs',
+            'sm' => 'daisy-table-sm',
+            'md' => 'daisy-table-md',
+            'lg' => 'daisy-table-lg',
+            'xl' => 'daisy-table-xl',
         ][$size] ?? null),
-        'table-zebra' => filter_var($zebra, FILTER_VALIDATE_BOOLEAN),
-        'table-pin-rows' => filter_var($pinRows, FILTER_VALIDATE_BOOLEAN),
-        'table-pin-cols' => filter_var($pinCols, FILTER_VALIDATE_BOOLEAN),
+        'daisy-table-zebra' => filter_var($zebra, FILTER_VALIDATE_BOOLEAN),
+        'daisy-table-pin-rows' => filter_var($pinRows, FILTER_VALIDATE_BOOLEAN),
+        'daisy-table-pin-cols' => filter_var($pinCols, FILTER_VALIDATE_BOOLEAN),
     ]) }}>{{ $slot }}</table>
 @if ($scroll)</div>@endif

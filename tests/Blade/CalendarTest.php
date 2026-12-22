@@ -50,7 +50,7 @@ class CalendarTest extends TestCase
                 append:class="text-xs">
                 <x-slot:label>Departure</x-slot:label>
                 <x-slot:value class="font-semibold"><span data-custom-value></span></x-slot:value>
-                <x-slot:append class="link"><a href="/schedule">Schedule</a></x-slot:append>
+                <x-slot:append class="daisy-link"><a href="/schedule">Schedule</a></x-slot:append>
             </x-ui::date-picker>
             BLADE);
         $page = HTMLDocument::createFromString('<!doctype html>'.$markup);
@@ -61,11 +61,11 @@ class CalendarTest extends TestCase
         $this->assertNotNull($host->querySelector('dialog#depart-panel.border-primary'));
         $announcement = $host->querySelector('#depart > [data-calendar-announcement][role="status"][aria-atomic="true"]');
         $this->assertSame('$datePicker.announcement', $announcement->getAttribute('x-text'));
-        $shell = $host->querySelector('.input.input-accent.input-xl.input-ghost');
+        $shell = $host->querySelector('.daisy-input.daisy-input-accent.daisy-input-xl.daisy-input-ghost');
         $trigger = $shell->querySelector('button[data-trigger="custom"][aria-controls="depart-panel"]');
         $this->assertNotNull($trigger->querySelector('.font-semibold > [data-custom-value]'));
         $this->assertNull($trigger->querySelector('button, a'));
-        $this->assertNotNull($shell->querySelector('.link.text-xs > a[href="/schedule"]'));
+        $this->assertNotNull($shell->querySelector('.daisy-link.text-xs > a[href="/schedule"]'));
         $this->assertNotNull($shell->querySelector('button[aria-label="Clear departure"]'));
         $this->assertCount(1, $host->querySelectorAll('[name="depart"]'));
         $this->assertSame('2026-08-12', $host->querySelector('[name="depart"]')->getAttribute('value'));
@@ -109,15 +109,15 @@ class CalendarTest extends TestCase
         $this->assertSame('saved-periods', $group->getAttribute('aria-labelledby'));
         $this->assertSame('Saved periods', $group->querySelector('#saved-periods.font-bold')->textContent);
         $this->assertCount(2, $group->querySelectorAll('button[x-as="date-preset"]'));
-        $this->assertNotNull($group->querySelector('button[type="button"].btn-soft.btn-sm[preset="previous-week"]'));
-        $this->assertNotNull($group->querySelector('button.btn-outline.btn-lg.btn-accent.font-medium[title="Use the August reporting period"]'));
+        $this->assertNotNull($group->querySelector('button[type="button"].daisy-btn-soft.daisy-btn-sm[preset="previous-week"]'));
+        $this->assertNotNull($group->querySelector('button.daisy-btn-outline.daisy-btn-lg.daisy-btn-accent.font-medium[title="Use the August reporting period"]'));
     }
 
     public function test_preset_group_has_a_default_caption_and_is_omitted_without_presets(): void
     {
         $markup = Blade::render(<<<'BLADE'
             <x-ui::calendar id="locked" readonly>
-                <x-ui::date-preset value="2026-08-12" class="btn-xs btn-ghost">August 12</x-ui::date-preset>
+                <x-ui::date-preset value="2026-08-12" class="daisy-btn-xs daisy-btn-ghost">August 12</x-ui::date-preset>
             </x-ui::calendar>
             <x-ui::calendar id="custom-day-only">
                 <x-slot:day>Day</x-slot:day>
@@ -129,7 +129,7 @@ class CalendarTest extends TestCase
 
         $this->assertTrue($group->hasAttribute('disabled'));
         $this->assertSame('Quick dates', $group->querySelector('#locked-presets-label')->textContent);
-        $this->assertNotNull($group->querySelector('button.btn-xs.btn-ghost:not(.btn-sm, .btn-soft)'));
+        $this->assertNotNull($group->querySelector('button.daisy-btn-xs.daisy-btn-ghost:not(.daisy-btn-sm, .daisy-btn-soft)'));
         $this->assertNull($page->querySelector('#custom-day-only fieldset, #no-presets fieldset'));
     }
 

@@ -35,7 +35,7 @@ class ComponentsTest extends TestCase
 
         $this->assertCount(1, $page->querySelectorAll('form'));
         $this->assertCount(4, $page->querySelectorAll('#booking dialog[wire\\:ignore\\.self]'));
-        $this->assertCount(3, $page->querySelectorAll('#booking dialog button[type="button"].modal-backdrop'));
+        $this->assertCount(3, $page->querySelectorAll('#booking dialog button[type="button"].daisy-modal-backdrop'));
         $this->assertNotNull($page->querySelector('#booking select[name="owner"]'));
         $this->assertNotNull($page->querySelector('#booking button[type="submit"]'));
     }
@@ -60,19 +60,19 @@ class ComponentsTest extends TestCase
             'input' => [
                 '<x-ui::input><span>Given name</span></x-ui::input>',
                 'input',
-                'class="input ',
+                'class="daisy-input ',
                 'Given name',
             ],
             'otp' => [
                 '<x-ui::otp />',
                 'otp',
-                'class="otp ',
+                'class="daisy-otp ',
                 'type="text"',
             ],
             'countdown' => [
                 '<x-ui::countdown />',
                 'countdown',
-                'class="countdown ',
+                'class="daisy-countdown ',
                 'x-for="(part, index) in $countdown.parts"',
             ],
             'tabs' => [
@@ -85,19 +85,19 @@ class ComponentsTest extends TestCase
                 </x-ui::tabs>
                 BLADE,
                 'tabs',
-                'tabs tabs-border',
+                'daisy-tabs daisy-tabs-border',
                 'Panel copy',
             ],
             'tab' => [
                 '<x-ui::tab name="overview">Overview</x-ui::tab>',
                 'tab',
-                'class="tab"',
+                'class="daisy-tab"',
                 'Overview',
             ],
             'tab panel' => [
                 '<x-ui::tab-panel name="overview">Panel copy</x-ui::tab-panel>',
                 'tab-panel',
-                'class="tab-content ',
+                'class="daisy-tab-content ',
                 'Panel copy',
             ],
             'dropdown' => [
@@ -116,7 +116,7 @@ class ComponentsTest extends TestCase
             'dropdown trigger' => [
                 '<x-ui::dropdown-trigger>Account</x-ui::dropdown-trigger>',
                 'dropdown-trigger',
-                'class="btn"',
+                'class="daisy-btn"',
                 'Account',
             ],
             'dialog' => [
@@ -129,13 +129,13 @@ class ComponentsTest extends TestCase
                 </x-ui::dialog>
                 BLADE,
                 'dialog',
-                'class="modal"',
+                'class="daisy-modal"',
                 'Update the name',
             ],
             'dialog trigger' => [
                 '<x-ui::dialog-trigger>Edit profile</x-ui::dialog-trigger>',
                 'dialog-trigger',
-                'class="btn"',
+                'class="daisy-btn"',
                 'Edit profile',
             ],
             'overlay' => [
@@ -154,25 +154,25 @@ class ComponentsTest extends TestCase
             'overlay trigger' => [
                 '<x-ui::overlay-trigger>Filters</x-ui::overlay-trigger>',
                 'overlay-trigger',
-                'class="btn"',
+                'class="daisy-btn"',
                 'Filters',
             ],
             'textarea' => [
                 '<x-ui::textarea label="Bio" placeholder="Bio" />',
                 'input',
-                'class="textarea w-full ',
+                'class="daisy-textarea w-full ',
                 'placeholder="Bio"',
             ],
             'select' => [
                 '<x-ui::select label="Owner"><option value="ada">Ada</option></x-ui::select>',
                 'input',
-                'class="select w-full ',
+                'class="daisy-select w-full ',
                 'Ada',
             ],
             'progress' => [
                 '<x-ui::progress max="100" />',
                 'progress',
-                'class="progress"',
+                'class="daisy-progress"',
                 'max="100"',
             ],
         ];
@@ -199,15 +199,15 @@ class ComponentsTest extends TestCase
     {
         $html = Blade::render('<x-ui::badge color="primary" variant="soft" size="sm">3</x-ui::badge>');
 
-        $this->assertStringContainsString('badge badge-primary badge-soft badge-sm', $html);
-        $this->assertMatchesRegularExpression('/<span class="badge badge-primary badge-soft badge-sm">\s*3\s*<\/span>/', $html);
+        $this->assertStringContainsString('daisy-badge daisy-badge-primary daisy-badge-soft daisy-badge-sm', $html);
+        $this->assertMatchesRegularExpression('/<span class="daisy-badge daisy-badge-primary daisy-badge-soft daisy-badge-sm">\s*3\s*<\/span>/', $html);
     }
 
     public function test_badge_renders_start_and_end_icons(): void
     {
         $html = Blade::render('<x-ui::badge icon="check" icon-end="x" color="success">Paid</x-ui::badge>');
 
-        $this->assertStringContainsString('badge badge-success', $html);
+        $this->assertStringContainsString('daisy-badge daisy-badge-success', $html);
         $this->assertLessThan(strpos($html, 'Paid'), strpos($html, 'i-tabler-check'));
         $this->assertLessThan(strpos($html, 'i-tabler-x'), strpos($html, 'Paid'));
         $this->assertStringNotContainsString('icon-end=', $html);
@@ -240,7 +240,7 @@ class ComponentsTest extends TestCase
     {
         $html = Blade::render('<x-ui::button color="primary" variant="outline" size="sm" wide block active disabled>Save</x-ui::button>');
 
-        $this->assertStringContainsString('btn btn-primary btn-outline btn-sm btn-wide btn-block btn-active btn-disabled', $html);
+        $this->assertStringContainsString('daisy-btn daisy-btn-primary daisy-btn-outline daisy-btn-sm daisy-btn-wide daisy-btn-block daisy-btn-active daisy-btn-disabled', $html);
         $this->assertStringContainsString('type="button"', $html);
         $this->assertStringContainsString('disabled', $html);
         $this->assertStringContainsString('Save', $html);
@@ -251,8 +251,8 @@ class ComponentsTest extends TestCase
         $html = Blade::render('<x-ui::button icon="inbox" badge-end="3">Inbox</x-ui::button>');
 
         $this->assertLessThan(strpos($html, 'Inbox'), strpos($html, 'i-tabler-inbox'));
-        $this->assertLessThan(strpos($html, 'class="badge"'), strpos($html, 'Inbox'));
-        $this->assertMatchesRegularExpression('/<span class="badge">\s*3\s*<\/span>/', $html);
+        $this->assertLessThan(strpos($html, 'class="daisy-badge"'), strpos($html, 'Inbox'));
+        $this->assertMatchesRegularExpression('/<span class="daisy-badge">\s*3\s*<\/span>/', $html);
     }
 
     public function test_button_slot_replaces_the_icon_prop(): void
@@ -272,7 +272,7 @@ class ComponentsTest extends TestCase
     {
         $html = Blade::render('<x-ui::button icon="trash" aria-label="Delete" />');
 
-        $this->assertStringContainsString('btn-square', $html);
+        $this->assertStringContainsString('daisy-btn-square', $html);
         $this->assertStringContainsString('i-tabler-trash', $html);
         $this->assertStringContainsString('aria-label="Delete"', $html);
     }
@@ -281,8 +281,8 @@ class ComponentsTest extends TestCase
     {
         $html = Blade::render('<x-ui::button icon="plus" shape="circle" aria-label="Add" />');
 
-        $this->assertStringContainsString('btn-circle', $html);
-        $this->assertStringNotContainsString('btn-square', $html);
+        $this->assertStringContainsString('daisy-btn-circle', $html);
+        $this->assertStringNotContainsString('daisy-btn-square', $html);
     }
 
     public function test_button_forwards_prefixed_attributes_to_nested_components(): void
@@ -292,7 +292,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('class="i-tabler-inbox shrink-0 size-4"', $html);
         $this->assertStringContainsString('aria-label="Inbox icon"', $html);
         $this->assertStringContainsString('class="i-tabler-arrow-right shrink-0 size-3"', $html);
-        $this->assertStringContainsString('badge badge-error badge-soft', $html);
+        $this->assertStringContainsString('daisy-badge daisy-badge-error daisy-badge-soft', $html);
         $this->assertStringContainsString('class="i-tabler-bell shrink-0 size-3"', $html);
         $this->assertStringNotContainsString('icon:class', $html);
         $this->assertStringNotContainsString('badge:color', $html);
@@ -322,13 +322,13 @@ class ComponentsTest extends TestCase
 
         $this->assertStringNotContainsString('<fieldset', $html);
         $this->assertStringContainsString('data-input-label', $html);
-        $this->assertStringContainsString('input input-primary input-sm w-full', $html);
-        $this->assertStringContainsString('data-[input-invalid=true]:input-error!', $html);
-        $this->assertLessThan(strpos($html, 'class="input '), strpos($html, 'Email'));
+        $this->assertStringContainsString('daisy-input daisy-input-primary daisy-input-sm w-full', $html);
+        $this->assertStringContainsString('data-[input-invalid=true]:daisy-input-error!', $html);
+        $this->assertLessThan(strpos($html, 'class="daisy-input '), strpos($html, 'Email'));
         $this->assertLessThan(strpos($html, 'Optional'), strpos($html, 'Email'));
-        $this->assertLessThan(strpos($html, 'i-tabler-mail'), strpos($html, 'class="input '));
+        $this->assertLessThan(strpos($html, 'i-tabler-mail'), strpos($html, 'class="daisy-input '));
         $this->assertLessThan(strpos($html, 'type="email"'), strpos($html, 'i-tabler-mail'));
-        $this->assertLessThan(strpos($html, 'class="badge badge-xs"'), strpos($html, 'type="email"'));
+        $this->assertLessThan(strpos($html, 'class="daisy-badge daisy-badge-xs"'), strpos($html, 'type="email"'));
         $this->assertLessThan(strpos($html, 'Work email'), strpos($html, 'i-tabler-mail'));
         $this->assertLessThan(strpos($html, '0/120'), strpos($html, 'Work email'));
         $this->assertStringNotContainsString('$input.clear()', $html);
@@ -385,10 +385,10 @@ class ComponentsTest extends TestCase
 
         $this->assertStringContainsString('class="text-sm font-medium underline"', $html);
         $this->assertStringContainsString('text-xs">Optional', $html);
-        $this->assertStringContainsString('class="label italic"', $html);
-        $this->assertStringContainsString('class="label ms-auto tabular-nums"', $html);
+        $this->assertStringContainsString('class="daisy-label italic"', $html);
+        $this->assertStringContainsString('class="daisy-label ms-auto tabular-nums"', $html);
         $this->assertStringContainsString('class="i-tabler-mail shrink-0 size-4"', $html);
-        $this->assertStringContainsString('badge badge-error', $html);
+        $this->assertStringContainsString('daisy-badge daisy-badge-error', $html);
         $this->assertStringContainsString('aria-label="Reset"', $html);
         $this->assertStringContainsString('opacity-70', $html);
         $this->assertStringNotContainsString('label:class', $html);
@@ -444,11 +444,11 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('x-model="bio"', $host[0]);
         $this->assertStringContainsString('wire:model="bio"', $host[0]);
         $this->assertStringContainsString('max-w-xs', $host[0]);
-        $this->assertStringContainsString('textarea textarea-primary textarea-ghost textarea-sm w-full', $textarea[0]);
+        $this->assertStringContainsString('daisy-textarea daisy-textarea-primary daisy-textarea-ghost daisy-textarea-sm w-full', $textarea[0]);
         $this->assertStringContainsString('name="bio"', $textarea[0]);
         $this->assertStringContainsString('rows="4"', $textarea[0]);
         $this->assertStringContainsString('placeholder="Bio"', $textarea[0]);
-        $this->assertStringContainsString('textarea-error!', $textarea[0]);
+        $this->assertStringContainsString('daisy-textarea-error!', $textarea[0]);
         $this->assertStringNotContainsString('x-model', $textarea[0]);
         $this->assertStringNotContainsString('wire:model', $textarea[0]);
         $this->assertStringContainsString('Optional', $html);
@@ -472,8 +472,8 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('x-model="owner"', $host[0]);
         $this->assertStringNotContainsString('x-model', $select[0]);
         $this->assertStringContainsString('name="owner"', $select[0]);
-        $this->assertStringContainsString('class="select w-full ', $html);
-        $this->assertStringContainsString('select-error!', $select[0]);
+        $this->assertStringContainsString('class="daisy-select w-full ', $html);
+        $this->assertStringContainsString('daisy-select-error!', $select[0]);
         $this->assertStringContainsString('<option value="" disabled selected>Choose</option>', $html);
         $this->assertStringContainsString('<option value="ada">Ada</option>', $html);
         $this->assertStringNotContainsString('x-as="select"', $html);
@@ -486,7 +486,7 @@ class ComponentsTest extends TestCase
         preg_match('/<input\b[^>]*>/', $html, $input);
 
         $this->assertStringContainsString('type="checkbox"', $input[0]);
-        $this->assertStringContainsString('checkbox checkbox-primary checkbox-sm', $input[0]);
+        $this->assertStringContainsString('daisy-checkbox daisy-checkbox-primary daisy-checkbox-sm', $input[0]);
         $this->assertStringContainsString('x-model="remember"', $input[0]);
         $this->assertStringContainsString('name="remember"', $input[0]);
         $this->assertStringContainsString('Remember me', $html);
@@ -495,8 +495,8 @@ class ComponentsTest extends TestCase
 
         $invalid = Blade::render('<x-ui::checkbox label="Accept" color="primary" description="Required to continue" error="Please accept" />');
 
-        $this->assertStringContainsString('checkbox-error', $invalid);
-        $this->assertStringNotContainsString('checkbox-primary', $invalid);
+        $this->assertStringContainsString('daisy-checkbox-error', $invalid);
+        $this->assertStringNotContainsString('daisy-checkbox-primary', $invalid);
         $this->assertStringContainsString('Please accept', $invalid);
         $this->assertStringNotContainsString('Required to continue', $invalid);
     }
@@ -510,12 +510,12 @@ class ComponentsTest extends TestCase
         preg_match('/<input\b[^>]*>/', $toggle, $toggleInput);
 
         $this->assertStringContainsString('type="radio"', $radioInput[0]);
-        $this->assertStringContainsString('radio radio-accent radio-lg', $radioInput[0]);
+        $this->assertStringContainsString('daisy-radio daisy-radio-accent daisy-radio-lg', $radioInput[0]);
         $this->assertStringContainsString('name="size"', $radioInput[0]);
         $this->assertStringContainsString('value="sm"', $radioInput[0]);
         $this->assertStringContainsString('Small', $radio);
         $this->assertStringContainsString('type="checkbox"', $toggleInput[0]);
-        $this->assertStringContainsString('toggle toggle-success', $toggleInput[0]);
+        $this->assertStringContainsString('daisy-toggle daisy-toggle-success', $toggleInput[0]);
         $this->assertStringContainsString('wire:model="alerts"', $toggleInput[0]);
         $this->assertStringNotContainsString('x-as=', $radio);
         $this->assertStringNotContainsString('x-as=', $toggle);
@@ -531,18 +531,18 @@ class ComponentsTest extends TestCase
         preg_match('/<fieldset\b[^>]*>/', $range, $fieldset);
 
         $this->assertStringContainsString('type="range"', $rangeInput[0]);
-        $this->assertStringContainsString('range range-primary range-md range-vertical', $rangeInput[0]);
+        $this->assertStringContainsString('daisy-range daisy-range-primary daisy-range-md daisy-range-vertical', $rangeInput[0]);
         $this->assertStringContainsString('x-model.number="volume"', $rangeInput[0]);
         $this->assertStringContainsString('min="0"', $rangeInput[0]);
         $this->assertStringNotContainsString('w-full', $rangeInput[0]);
         $this->assertStringNotContainsString('x-model', $fieldset[0]);
         $this->assertStringContainsString('Volume', $range);
         $this->assertStringContainsString('type="file"', $fileInput[0]);
-        $this->assertStringContainsString('file-input file-input-error file-input-ghost file-input-xs w-full', $fileInput[0]);
+        $this->assertStringContainsString('daisy-file-input daisy-file-input-error daisy-file-input-ghost daisy-file-input-xs w-full', $fileInput[0]);
         $this->assertStringContainsString('accept="image/*"', $fileInput[0]);
         $this->assertStringContainsString('wire:model="avatar"', $fileInput[0]);
         $this->assertStringContainsString('Choose a file', $file);
-        $this->assertStringNotContainsString('file-input-neutral', $file);
+        $this->assertStringNotContainsString('daisy-file-input-neutral', $file);
         $this->assertStringNotContainsString('x-as=', $range);
         $this->assertStringNotContainsString('x-as=', $file);
     }
@@ -556,20 +556,20 @@ class ComponentsTest extends TestCase
         preg_match('/<progress\b[^>]*>/', $bar, $progress);
 
         $this->assertStringContainsString('x-as="progress"', $progress[0]);
-        $this->assertStringContainsString('progress progress-primary', $progress[0]);
+        $this->assertStringContainsString('daisy-progress daisy-progress-primary', $progress[0]);
         $this->assertStringContainsString('x-model="amount"', $progress[0]);
         $this->assertStringContainsString('max="100"', $progress[0]);
         $this->assertStringContainsString('w-56', $progress[0]);
-        $this->assertStringContainsString('radial-progress', $radial);
+        $this->assertStringContainsString('daisy-radial-progress', $radial);
         $this->assertStringContainsString('text-primary', $radial);
         $this->assertStringContainsString('role="progressbar"', $radial);
-        $this->assertStringContainsString('--size: 5rem;', $radial);
-        $this->assertStringContainsString('--thickness: 4px;', $radial);
+        $this->assertStringContainsString('--daisy-size: 5rem;', $radial);
+        $this->assertStringContainsString('--daisy-thickness: 4px;', $radial);
         $this->assertStringContainsString('$progress.percentage', $radial);
         $this->assertStringContainsString('Math.round($progress.percentage)', $radial);
         $this->assertStringContainsString('Done', $labeled);
         $this->assertStringNotContainsString('Math.round($progress.percentage)', $labeled);
-        $this->assertStringNotContainsString('progress-primary', $radial);
+        $this->assertStringNotContainsString('daisy-progress-primary', $radial);
     }
 
     public function test_combobox_keeps_the_model_on_the_field_and_the_name_on_the_hidden_control(): void
@@ -607,14 +607,14 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('multiple', $fieldset[0]);
         $this->assertStringContainsString('filter="manual"', $fieldset[0]);
         $this->assertStringContainsString('max-w-xs', $fieldset[0]);
-        $this->assertStringContainsString('fieldset w-full', $fieldset[0]);
-        $this->assertStringNotContainsString('dropdown', $fieldset[0]);
+        $this->assertStringContainsString('daisy-fieldset w-full', $fieldset[0]);
+        $this->assertStringNotContainsString('daisy-dropdown', $fieldset[0]);
         $this->assertStringNotContainsString('name="owner"', $fieldset[0]);
         $this->assertStringContainsString('data-combobox-trigger', $trigger[0]);
         $this->assertStringContainsString('x-as="overlay-trigger"', $trigger[0]);
-        $this->assertStringContainsString('input input-primary input-ghost input-sm', $trigger[0]);
-        $this->assertStringContainsString('h-auto min-h-(--size) py-0.5', $trigger[0]);
-        $this->assertStringContainsString("'input-error': \$select.invalid", $trigger[0]);
+        $this->assertStringContainsString('daisy-input daisy-input-primary daisy-input-ghost daisy-input-sm', $trigger[0]);
+        $this->assertStringContainsString('h-auto min-h-(--daisy-size) py-0.5', $trigger[0]);
+        $this->assertStringContainsString("'daisy-input-error': \$select.invalid", $trigger[0]);
         $this->assertStringContainsString('$overlay.presentation === \'dialog\' ? \'dialog\' : \'listbox\'', $trigger[0]);
         $this->assertStringNotContainsString('x-model', $trigger[0]);
         $this->assertStringContainsString('x-as="select-control"', $control[0]);
@@ -731,7 +731,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('keywords="math"', $option[0]);
         $this->assertStringContainsString('selected', $option[0]);
         $this->assertStringContainsString('role="option"', $button[0]);
-        $this->assertStringContainsString('menu-active', $button[0]);
+        $this->assertStringContainsString('daisy-menu-active', $button[0]);
         $this->assertStringContainsString('Ada Lovelace', $html);
         $this->assertStringContainsString('Platform', $html);
         $this->assertStringContainsString('AL', $html);
@@ -771,7 +771,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('accept="image/*"', $fieldset[0]);
         $this->assertStringContainsString('max-file-size="2048"', $fieldset[0]);
         $this->assertStringContainsString('max-w-lg', $fieldset[0]);
-        $this->assertStringContainsString('fieldset w-full', $fieldset[0]);
+        $this->assertStringContainsString('daisy-fieldset w-full', $fieldset[0]);
         $this->assertStringNotContainsString('name="photos"', $fieldset[0]);
         $this->assertStringContainsString('x-as="file-control"', $livewireInput[0]);
         $this->assertStringContainsString('type="file"', $livewireInput[0]);
@@ -825,7 +825,7 @@ class ComponentsTest extends TestCase
 
         $this->assertStringContainsString('<a', $html);
         $this->assertStringContainsString('href="/ui"', $html);
-        $this->assertStringContainsString('btn-outline', $html);
+        $this->assertStringContainsString('daisy-btn-outline', $html);
         $this->assertStringContainsString('i-tabler-arrow-right', $html);
         $this->assertStringContainsString('Next', $html);
         $this->assertStringNotContainsString('type="button"', $html);

@@ -1,1 +1,1 @@
-<div {{ $attributes->class('mockup-code max-w-full overflow-x-auto') }}>{{ $slot }}</div>
+<div {{ $attributes->class('daisy-mockup-code max-w-full overflow-x-auto') }}>{{ $slot }}</div>

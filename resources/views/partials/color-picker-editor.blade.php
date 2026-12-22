@@ -11,7 +11,7 @@
         @isset($preview)
             {{ $preview }}
         @else
-            <span aria-hidden="true" class="h-9 w-14 shrink-0 rounded-field border border-base-content/25"
+            <span aria-hidden="true" class="h-9 w-14 shrink-0 daisy-rounded-field border border-base-content/25"
                 style="background-color: {{ $initial }}" x-bind:style="{ backgroundColor: $colorPicker.draft }"></span>
             <span class="min-w-0 font-mono text-sm" x-text="$colorPicker.draft">{{ $initial }}</span>
         @endisset
@@ -28,7 +28,7 @@
             x-bind:aria-describedby="[@js($hexDescription), $colorPicker.invalid ? @js($errorId) : ''].filter(Boolean).join(' ') || null"
             @disabled($isDisabled || ! $inline) @readonly($isReadonly)
             {{ $hexAttributes->except(['id', 'name', 'type', 'value', 'readonly', 'disabled', 'aria-describedby', 'data-color-picker-hex'])
-                ->class([...$inputClasses, 'w-full min-w-0 font-mono aria-[invalid=true]:input-error!'])
+                ->class([...$inputClasses, 'w-full min-w-0 font-mono aria-[invalid=true]:daisy-input-error!'])
                 ->merge(['aria-describedby' => $hexDescription ?: null, 'form' => $native->get('form'), 'autocomplete' => 'off', 'spellcheck' => 'false']) }}>
         <div hidden x-bind:hidden="!$colorPicker.invalid" id="{{ $errorId }}" role="status"
             {{ $part('error-message', $errorMessage ?? null)->except(['id', 'hidden', 'role'])->class('text-sm text-base-content border-s-2 border-error ps-2') }}>
@@ -54,7 +54,7 @@
                     {{ $slider->except(['type', 'name', 'id', 'min', 'max', 'step', 'value', 'disabled', 'data-color-picker-channel'])
                         ->class([
                             ...$rangeClasses, 'w-full',
-                            '[--range-fill:0] [--hue-track:linear-gradient(to_right,red,yellow,lime,cyan,blue,magenta,red)] [&::-webkit-slider-runnable-track]:[background-image:var(--hue-track)] [&::-moz-range-track]:[background-image:var(--hue-track)] rtl:[--hue-track:linear-gradient(to_left,red,yellow,lime,cyan,blue,magenta,red)]' => $channel === 'hue',
+                            '[--daisy-range-fill:0] [--hue-track:linear-gradient(to_right,red,yellow,lime,cyan,blue,magenta,red)] [&::-webkit-slider-runnable-track]:[background-image:var(--hue-track)] [&::-moz-range-track]:[background-image:var(--hue-track)] rtl:[--hue-track:linear-gradient(to_left,red,yellow,lime,cyan,blue,magenta,red)]' => $channel === 'hue',
                         ]) }}>
             </div>
         @endforeach
@@ -70,10 +70,10 @@
                         x-bind:disabled="$colorPicker.disabled || $colorPicker.readonly{{ $inline ? '' : ' || !$colorPicker.open' }}"
                         x-on:click="$colorPicker.choose(@js($swatchColor))" @disabled($isDisabled || $isReadonly || ! $inline)
                         {{ $part('swatch')->except(['type', 'disabled', 'aria-pressed'])->class([
-                            'btn btn-square btn-ghost border border-base-300 p-0.5 aria-pressed:border-base-content aria-pressed:outline aria-pressed:outline-base-content/75',
-                            \XDaisy\Support\Modifiers::sizeClass('btn', $actionSize),
+                            'daisy-btn daisy-btn-square daisy-btn-ghost border border-base-300 p-0.5 aria-pressed:border-base-content aria-pressed:outline aria-pressed:outline-base-content/75',
+                            \XDaisy\Support\Modifiers::sizeClass('daisy-btn', $actionSize),
                         ])->merge(['aria-label' => $swatchLabel, 'title' => $swatchLabel]) }}>
-                        <span aria-hidden="true" class="size-full rounded-field border border-base-content/20" style="background-color: {{ $swatchColor }}"></span>
+                        <span aria-hidden="true" class="size-full daisy-rounded-field border border-base-content/20" style="background-color: {{ $swatchColor }}"></span>
                     </button>
                 @endforeach
             </div>

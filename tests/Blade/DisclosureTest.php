@@ -26,12 +26,12 @@ class DisclosureTest extends TestCase
             BLADE);
         $page = HTMLDocument::createFromString('<!doctype html>'.$markup);
 
-        $arrow = $page->querySelector('details#arrow.collapse.collapse-arrow[open]');
-        $this->assertSame('Workspace', $arrow->querySelector('summary:first-child.collapse-title')->textContent);
-        $this->assertSame('Workspace settings.', $arrow->querySelector('.collapse-content > p')->textContent);
+        $arrow = $page->querySelector('details#arrow.daisy-collapse.daisy-collapse-arrow[open]');
+        $this->assertSame('Workspace', $arrow->querySelector('summary:first-child.daisy-collapse-title')->textContent);
+        $this->assertSame('Workspace settings.', $arrow->querySelector('.daisy-collapse-content > p')->textContent);
         $this->assertFalse($arrow->hasAttribute('name'));
-        $this->assertFalse($page->querySelector('details#plus.collapse.collapse-plus')->hasAttribute('open'));
-        $this->assertSame('collapse', $page->querySelector('details#plain')->getAttribute('class'));
+        $this->assertFalse($page->querySelector('details#plus.daisy-collapse.daisy-collapse-plus')->hasAttribute('open'));
+        $this->assertSame('daisy-collapse', $page->querySelector('details#plain')->getAttribute('class'));
     }
 
     public function test_collapse_routes_attributes_and_combines_title_classes(): void
@@ -46,10 +46,10 @@ class DisclosureTest extends TestCase
             BLADE);
         $page = HTMLDocument::createFromString('<!doctype html>'.$markup);
 
-        $details = $page->querySelector('details.collapse.border[data-section="settings"]');
-        $title = $details->querySelector('summary#settings-title.collapse-title.text-primary.font-semibold');
+        $details = $page->querySelector('details.daisy-collapse.border[data-section="settings"]');
+        $title = $details->querySelector('summary#settings-title.daisy-collapse-title.text-primary.font-semibold');
         $this->assertSame('title', $title->getAttribute('data-part'));
-        $body = $details->querySelector('.collapse-content.text-sm');
+        $body = $details->querySelector('.daisy-collapse-content.text-sm');
         $this->assertSame('settings-title', $body->getAttribute('aria-labelledby'));
         $this->assertSame('/settings', $body->querySelector('a')->getAttribute('href'));
         $this->assertNull($page->getElementById('fallback'));
@@ -77,9 +77,9 @@ class DisclosureTest extends TestCase
         $this->assertFalse($settings->hasAttribute('name'));
         $this->assertCount(2, $settings->querySelectorAll('details[name="settings"]'));
         $this->assertCount(1, $settings->querySelectorAll('details[open]'));
-        $open = $settings->querySelector('details.collapse-plus[open]');
+        $open = $settings->querySelector('details.daisy-collapse-plus[open]');
         $this->assertSame('Profile', $open->querySelector('summary.font-bold')->textContent);
-        $this->assertSame('Profile settings.', trim($open->querySelector('.collapse-content.text-sm')->textContent));
+        $this->assertSame('Profile settings.', trim($open->querySelector('.daisy-collapse-content.text-sm')->textContent));
         $this->assertCount(1, $page->querySelectorAll('#help > details[name="help"]'));
         $this->assertCount(0, $page->querySelectorAll('#help > details[open]'));
     }

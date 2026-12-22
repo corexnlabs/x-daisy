@@ -27,7 +27,7 @@
     <p class="sr-only" aria-live="polite" aria-atomic="true" x-text="navigationLabel"></p>
 
     @if ($range)
-        <p class="rounded-field bg-primary/8 px-3 py-2 text-sm text-base-content empty:sr-only"
+        <p class="daisy-rounded-field bg-primary/8 px-3 py-2 text-sm text-base-content empty:sr-only"
             role="status" aria-atomic="true" x-text="calendar.rangePending ? @js(__('Choose the end date.')) : ''"></p>
     @endif
 
@@ -43,7 +43,7 @@
                 }
             @endphp
             <fieldset
-                {{ $presetGroup->except('disabled')->class('min-w-0 rounded-box border border-base-300 bg-base-200/60 p-2')->merge($presetDefaults) }}
+                {{ $presetGroup->except('disabled')->class('min-w-0 daisy-rounded-box border border-base-300 bg-base-200/60 p-2')->merge($presetDefaults) }}
                 @disabled($flag('disabled') || $flag('readonly') || $presetGroup->has('disabled'))>
                 <div class="flex flex-wrap items-center justify-between gap-2 @min-[46rem]/calendar:group-data-[preset-rail]/calendar-layout:flex-col @min-[46rem]/calendar:group-data-[preset-rail]/calendar-layout:items-stretch">
                     <div {{ $presetCaption->class('px-1 text-xs font-semibold text-base-content/75') }}>{{ $presetsLabel }}</div>
@@ -115,12 +115,12 @@
                                     <template x-if="calendar.grid.view === 'month'">
                                         <x-ui::button variant="ghost" size="sm" x-effect="calendar.bind($el, option.button)"
                                             x-text="option.label"
-                                            :attributes="$part('month-option')->class('w-full px-0 data-[disabled]:opacity-35 data-[selected]:btn-primary')" />
+                                            :attributes="$part('month-option')->class('w-full px-0 data-[disabled]:opacity-35 data-[selected]:daisy-btn-primary')" />
                                     </template>
                                     <template x-if="calendar.grid.view === 'year'">
                                         <x-ui::button variant="ghost" size="sm" x-effect="calendar.bind($el, option.button)"
                                             x-text="option.label"
-                                            :attributes="$part('year-option')->class('w-full px-0 data-[disabled]:opacity-35 data-[selected]:btn-primary')" />
+                                            :attributes="$part('year-option')->class('w-full px-0 data-[disabled]:opacity-35 data-[selected]:daisy-btn-primary')" />
                                     </template>
                                 </td>
                             </template>

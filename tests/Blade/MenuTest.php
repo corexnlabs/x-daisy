@@ -13,13 +13,13 @@ class MenuTest extends TestCase
     public function test_menu_accepts_native_items_and_merges_list_attributes(): void
     {
         $menu = $this->renderMenu(<<<'BLADE'
-            <x-ui::menu size="sm" direction="horizontal" class="rounded-box" aria-label="Settings">
+            <x-ui::menu size="sm" direction="horizontal" class="daisy-rounded-box" aria-label="Settings">
                 <li><a href="/profile">Profile</a></li>
             </x-ui::menu>
             BLADE)->querySelector('ul');
 
         $this->assertSame('Settings', $menu->getAttribute('aria-label'));
-        foreach (['menu', 'menu-sm', 'menu-horizontal', 'rounded-box'] as $class) {
+        foreach (['daisy-menu', 'daisy-menu-sm', 'daisy-menu-horizontal', 'daisy-rounded-box'] as $class) {
             $this->assertTrue($menu->classList->contains($class));
         }
         $this->assertSame('Profile', $menu->querySelector('li > a')->textContent);
@@ -34,11 +34,11 @@ class MenuTest extends TestCase
             </x-ui::menu>
             BLADE);
 
-        $link = $menu->querySelector('li > a.menu-active');
+        $link = $menu->querySelector('li > a.daisy-menu-active');
         $this->assertSame('/profile', $link->getAttribute('href'));
         $this->assertSame('page', $link->getAttribute('aria-current'));
 
-        $button = $menu->querySelector('li > button.menu-active');
+        $button = $menu->querySelector('li > button.daisy-menu-active');
         $this->assertSame('button', $button->getAttribute('type'));
         $this->assertSame('save', $button->getAttribute('wire:click'));
         $this->assertSame('open = false', $button->getAttribute('x-on:click'));
@@ -56,11 +56,11 @@ class MenuTest extends TestCase
             </x-ui::menu>
             BLADE);
 
-        $label = $menu->querySelector('li.menu-disabled.archived-row > span[role="link"]');
+        $label = $menu->querySelector('li.daisy-menu-disabled.archived-row > span[role="link"]');
         $this->assertSame('true', $label->getAttribute('aria-disabled'));
         $this->assertFalse($label->hasAttribute('href'));
         $this->assertFalse($label->hasAttribute('tabindex'));
-        $this->assertTrue($menu->querySelector('li.menu-disabled > button')->hasAttribute('disabled'));
+        $this->assertTrue($menu->querySelector('li.daisy-menu-disabled > button')->hasAttribute('disabled'));
     }
 
     public function test_heading_and_submenu_use_native_list_markup(): void
@@ -77,7 +77,7 @@ class MenuTest extends TestCase
             </x-ui::menu>
             BLADE);
 
-        $heading = $menu->querySelector('li.menu-title.group-heading.heading');
+        $heading = $menu->querySelector('li.daisy-menu-title.group-heading.heading');
         $this->assertSame('Browse', trim($heading->textContent));
         $this->assertSame('Browse', $heading->getAttribute('title'));
         $details = $menu->querySelector('li.submenu-row > details#more-details');
@@ -118,7 +118,7 @@ class MenuTest extends TestCase
             BLADE);
 
         $this->assertCount(1, $dropdown->querySelectorAll('ul'));
-        $list = $dropdown->querySelector('[x-as="dropdown"] > ul.dropdown-content.menu');
+        $list = $dropdown->querySelector('[x-as="dropdown"] > ul.daisy-dropdown-content.daisy-menu');
         $this->assertSame('/profile', $list->querySelector('li > a')->getAttribute('href'));
         $this->assertSame('$dropdown.hide()', $list->querySelector('li > button')->getAttribute('x-on:click'));
     }

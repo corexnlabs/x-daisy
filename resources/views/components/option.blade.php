@@ -78,7 +78,7 @@
     :aria-selected="$option.selected ? 'true' : 'false'"
     :aria-disabled="$option.disabled ? 'true' : 'false'"
     :disabled="$option.disabled"
-    :class="{ 'menu-active': $option.selected }"
+    :class="{ 'daisy-menu-active': $option.selected }"
     @click="
         if ($option.disabled) return;
         $option.toggle();

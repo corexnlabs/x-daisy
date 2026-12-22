@@ -19,7 +19,7 @@
 @endphp
 
 @if ($isHeading)
-    <li {{ $attributes->merge($itemAttributes->getAttributes(), escape: false)->class('menu-title') }}>{{ $slot }}</li>
+    <li {{ $attributes->merge($itemAttributes->getAttributes(), escape: false)->class('daisy-menu-title') }}>{{ $slot }}</li>
 @elseif (isset($submenu))
     <li {{ $itemAttributes }}>
         <details {{ $detailsAttributes }}>
@@ -28,13 +28,13 @@
         </details>
     </li>
 @else
-    <li {{ $itemAttributes->class(['menu-disabled' => $isDisabled]) }}>
+    <li {{ $itemAttributes->class(['daisy-menu-disabled' => $isDisabled]) }}>
         @if ($isLink && $isDisabled)
-            <span {{ $attributes->except(['href', 'role', 'aria-disabled', 'tabindex', 'contenteditable'])->class(['menu-active' => $isActive]) }} role="link" aria-disabled="true">{{ $slot }}</span>
+            <span {{ $attributes->except(['href', 'role', 'aria-disabled', 'tabindex', 'contenteditable'])->class(['daisy-menu-active' => $isActive]) }} role="link" aria-disabled="true">{{ $slot }}</span>
         @elseif ($isLink)
-            <a href="{{ $href }}" {{ $attributes->class(['menu-active' => $isActive]) }}>{{ $slot }}</a>
+            <a href="{{ $href }}" {{ $attributes->class(['daisy-menu-active' => $isActive]) }}>{{ $slot }}</a>
         @else
-            <button @disabled($isDisabled) {{ $attributes->class(['menu-active' => $isActive])->merge(['type' => 'button']) }}>{{ $slot }}</button>
+            <button @disabled($isDisabled) {{ $attributes->class(['daisy-menu-active' => $isActive])->merge(['type' => 'button']) }}>{{ $slot }}</button>
         @endif
     </li>
 @endif

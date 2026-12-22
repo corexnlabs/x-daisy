@@ -64,7 +64,7 @@ class InspectorComponentsTest extends TestCase
 
         $root = $page->querySelector('#viewer[x-as="clipboard"]');
         $this->assertNotNull($root->querySelector('#header'));
-        $this->assertNotNull($root->querySelector('button#copy-attribute.custom-copy.btn-xs[data-clipboard-trigger]'));
+        $this->assertNotNull($root->querySelector('button#copy-attribute.custom-copy.daisy-btn-xs[data-clipboard-trigger]'));
         $this->assertSame($json, $root->querySelector('[data-clipboard-source]')->textContent);
         $this->assertNotNull($root->querySelector('[aria-live="polite"]'));
 

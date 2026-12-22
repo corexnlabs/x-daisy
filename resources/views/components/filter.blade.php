@@ -1,7 +1,7 @@
 @props(['as' => 'div'])
 
 @if ($as === 'form')
-    <form {{ $attributes->class('filter') }}>{{ $slot }}</form>
+    <form {{ $attributes->class('daisy-filter') }}>{{ $slot }}</form>
 @else
-    <div {{ $attributes->class('filter') }}>{{ $slot }}</div>
+    <div {{ $attributes->class('daisy-filter') }}>{{ $slot }}</div>
 @endif

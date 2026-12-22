@@ -2,11 +2,11 @@
 
 @php use XDaisy\Support\Attributes; @endphp
 
-<div {{ Attributes::exceptPrefixed($attributes, 'item')->class('indicator') }}>
+<div {{ Attributes::exceptPrefixed($attributes, 'item')->class('daisy-indicator') }}>
     @isset($item)
         <span {{ Attributes::part($attributes, 'item', $item)->class([
-            'indicator-item', (['start' => 'indicator-start', 'center' => 'indicator-center', 'end' => 'indicator-end'][$horizontal] ?? null),
-            (['top' => 'indicator-top', 'middle' => 'indicator-middle', 'bottom' => 'indicator-bottom'][$vertical] ?? null),
+            'daisy-indicator-item', (['start' => 'daisy-indicator-start', 'center' => 'daisy-indicator-center', 'end' => 'daisy-indicator-end'][$horizontal] ?? null),
+            (['top' => 'daisy-indicator-top', 'middle' => 'daisy-indicator-middle', 'bottom' => 'daisy-indicator-bottom'][$vertical] ?? null),
         ]) }}>{{ $item }}</span>
     @endisset
     {{ $slot }}

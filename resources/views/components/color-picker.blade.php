@@ -87,7 +87,7 @@
     @if ($inline)
         <div role="group" @if ($label !== null) aria-labelledby="{{ $labelId }}" @else aria-label="{{ $titleText }}" @endif
             @if ($description !== null) aria-describedby="{{ $descriptionId }}" @endif
-            class="rounded-box border border-base-300 bg-base-100 p-3 sm:p-4">
+            class="daisy-rounded-box border border-base-300 bg-base-100 p-3 sm:p-4">
             @include('x-ui::partials.color-picker-editor')
         </div>
     @else
@@ -102,7 +102,7 @@
                 {{ $part('trigger')->except(['id', 'type', 'x-as', 'disabled', 'aria-haspopup', 'aria-expanded', 'aria-controls', 'aria-describedby'])
                     ->class([...$inputClasses, 'flex w-full min-w-0 items-center gap-2 text-start enabled:cursor-pointer disabled:opacity-70'])
                     ->merge(['aria-label' => $label === null ? $titleText : null, 'aria-describedby' => $triggerDescription ?: null]) }}>
-                <span aria-hidden="true" class="size-[1.25em] shrink-0 rounded-field border border-base-content/25"
+                <span aria-hidden="true" class="size-[1.25em] shrink-0 daisy-rounded-field border border-base-content/25"
                     style="background-color: {{ $initial }}"
                     x-bind:style="{ backgroundColor: $colorPicker.value }"></span>
                 <span class="min-w-0 grow truncate font-mono" x-text="$colorPicker.value">{{ $initial }}</span>
@@ -112,12 +112,12 @@
             <dialog x-as="overlay-panel" data-color-picker-panel anchored natural-width id="{{ $panelId }}"
                 x-bind:aria-modal="$overlay.presentation === 'dialog' ? 'true' : null"
                 x-bind:class="$overlay.presentation === 'dialog'
-                    ? 'modal modal-bottom sm:modal-middle'
-                    : 'z-50 max-h-[min(85dvh,40rem)] w-80 max-w-[calc(100vw-1rem)] overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-lg open:grid open:grid-rows-[minmax(0,1fr)]'"
+                    ? 'daisy-modal daisy-modal-bottom sm:daisy-modal-middle'
+                    : 'z-50 max-h-[min(85dvh,40rem)] w-80 max-w-[calc(100vw-1rem)] overflow-hidden daisy-rounded-box border border-base-300 bg-base-100 shadow-lg open:grid open:grid-rows-[minmax(0,1fr)]'"
                 {{ $part('panel')->except(['id', 'x-as', 'anchored', 'natural-width', 'data-color-picker-panel'])
                     ->merge(['aria-label' => $titleText, 'closedby' => 'any', 'wire:ignore.self' => '']) }}>
                 <div class="grid min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden"
-                    x-bind:class="$overlay.presentation === 'dialog' ? 'modal-box max-h-[90dvh] w-full p-0 sm:w-88 sm:max-w-[calc(100vw-2rem)]' : ''">
+                    x-bind:class="$overlay.presentation === 'dialog' ? 'daisy-modal-box max-h-[90dvh] w-full p-0 sm:w-88 sm:max-w-[calc(100vw-2rem)]' : ''">
                     <header class="border-b border-base-300 px-4 py-3">
                         <h2 {{ $part('title', $title ?? null)->class('font-semibold') }}>{{ $title ?? $titleText }}</h2>
                     </header>
@@ -126,16 +126,16 @@
                     </div>
                     <footer class="flex flex-wrap justify-end gap-2 border-t border-base-300 bg-base-100 px-4 py-3">
                         <x-ui::button type="button" variant="ghost" x-on:click="$colorPicker.cancel()"
-                            :attributes="Attributes::withDefaultSize($part('cancel', $cancel ?? null), 'btn', $actionSize)">
+                            :attributes="Attributes::withDefaultSize($part('cancel', $cancel ?? null), 'daisy-btn', $actionSize)">
                             {{ $cancel ?? __('Cancel') }}
                         </x-ui::button>
                         <x-ui::button type="button" color="primary" x-on:click="$colorPicker.apply()"
-                            :attributes="Attributes::withDefaultSize($part('apply', $apply ?? null), 'btn', $actionSize)">
+                            :attributes="Attributes::withDefaultSize($part('apply', $apply ?? null), 'daisy-btn', $actionSize)">
                             {{ $apply ?? __('Apply') }}
                         </x-ui::button>
                     </footer>
                 </div>
-                <button type="button" class="modal-backdrop" x-show="$overlay.presentation === 'dialog'"
+                <button type="button" class="daisy-modal-backdrop" x-show="$overlay.presentation === 'dialog'"
                     aria-label="{{ __('Dismiss color picker') }}"
                     x-on:click="$el.closest('dialog').getAttribute('closedby') === 'any' && $overlay.dismiss !== 'manual' && $colorPicker.cancel()"></button>
             </dialog>

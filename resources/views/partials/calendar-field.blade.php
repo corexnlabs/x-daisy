@@ -77,7 +77,7 @@
             x-on:input.stop x-on:change.stop
             {{ $part('overlay')->except(['x-as', 'data-date-picker-overlay'])->merge($presentationAttributes->getAttributes(), escape: false)->class('min-w-0') }}>
             <div {{ $part('trigger-shell')->class([...$triggerClasses, 'flex w-full min-w-0 items-center gap-2 focus-within:outline-2']) }}
-                x-bind:class="{ 'input-error!': $datePicker.invalid }">
+                x-bind:class="{ 'daisy-input-error!': $datePicker.invalid }">
                 @if ($prependSlot || $icon)
                     <span data-date-picker-accessory {{ $part('prepend', $prependSlot)->class('inline-flex shrink-0 items-center') }}>
                         @if ($prependSlot)
@@ -123,12 +123,12 @@
             <dialog x-as="overlay-panel" anchored natural-width id="{{ $id }}-panel"
                 aria-labelledby="{{ $id }}-title" x-bind:aria-modal="$overlay.presentation === 'dialog' ? 'true' : null"
                 x-bind:class="$overlay.presentation === 'dialog'
-                    ? 'modal modal-bottom sm:modal-middle'
-                    : 'z-50 max-h-[min(85dvh,40rem)] w-[calc(var(--calendar-width)+2rem)] max-w-[calc(100vw-1rem)] overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-lg open:grid open:grid-rows-[minmax(0,1fr)]'"
+                    ? 'daisy-modal daisy-modal-bottom sm:daisy-modal-middle'
+                    : 'z-50 max-h-[min(85dvh,40rem)] w-[calc(var(--calendar-width)+2rem)] max-w-[calc(100vw-1rem)] overflow-hidden daisy-rounded-box border border-base-300 bg-base-100 shadow-lg open:grid open:grid-rows-[minmax(0,1fr)]'"
                 {{ $part('panel')->except(['id', 'x-as', 'aria-labelledby', 'anchored', 'natural-width'])->merge(['closedby' => $attributes->get('closedby', 'any'), 'wire:ignore.self' => '']) }}>
                 <div class="grid min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden"
                     x-bind:class="$overlay.presentation === 'dialog'
-                        ? 'modal-box max-h-[90dvh] w-full p-0 sm:w-[calc(var(--calendar-width)+2rem)] sm:max-w-[calc(100vw-2rem)]'
+                        ? 'daisy-modal-box max-h-[90dvh] w-full p-0 sm:w-[calc(var(--calendar-width)+2rem)] sm:max-w-[calc(100vw-2rem)]'
                         : ''">
                     <header {{ $part('dialog-header')->class('flex min-w-0 items-center justify-between gap-3 border-b border-base-300 px-4 py-2') }}>
                         <h2 id="{{ $id }}-title" {{ $part('dialog-title')->except('id')->class('font-semibold') }}>{{ $title }}</h2>

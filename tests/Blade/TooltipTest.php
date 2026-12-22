@@ -19,8 +19,8 @@ class TooltipTest extends TestCase
             BLADE, ['tip' => '<strong>Copies the link</strong>']);
         $page = HTMLDocument::createFromString('<!doctype html>'.$markup);
 
-        $tooltip = $page->querySelector('#copy.tooltip.tooltip-top.inline-flex[data-ui-tooltip][x-as="tooltip"]');
-        $content = $tooltip->querySelector('span.tooltip-content[role="tooltip"][hidden][data-tooltip-content]');
+        $tooltip = $page->querySelector('#copy.daisy-tooltip.daisy-tooltip-top.inline-flex[data-ui-tooltip][x-as="tooltip"]');
+        $content = $tooltip->querySelector('span.daisy-tooltip-content[role="tooltip"][hidden][data-tooltip-content]');
         $this->assertSame('<strong>Copies the link</strong>', trim($content->textContent));
         $this->assertNull($content->querySelector('strong'));
         $trigger = $tooltip->querySelector('button[data-tooltip-trigger]');
@@ -39,8 +39,8 @@ class TooltipTest extends TestCase
             BLADE);
         $page = HTMLDocument::createFromString('<!doctype html>'.$markup);
 
-        $tooltip = $page->querySelector('.tooltip-left');
-        $content = $tooltip->querySelector('#shortcut.tooltip-content.font-mono.font-semibold');
+        $tooltip = $page->querySelector('.daisy-tooltip-left');
+        $content = $tooltip->querySelector('#shortcut.daisy-tooltip-content.font-mono.font-semibold');
         $this->assertCount(2, $content->querySelectorAll('kbd'));
         $this->assertSame('preserved', $content->getAttribute('data-extra'));
         $this->assertSame('tooltip', $content->getAttribute('role'));

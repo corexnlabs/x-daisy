@@ -66,7 +66,7 @@
     }
 
     if (filter_var($attributes->get('validator'), FILTER_VALIDATE_BOOLEAN)) {
-        $controlClasses[] = 'validator';
+        $controlClasses[] = 'daisy-validator';
     }
     $attributes = $attributes->except('validator');
 
@@ -77,7 +77,7 @@
     $attributes = Attributes::exceptPrefixed($attributes, 'label', 'label-end', 'description', 'description-end');
 @endphp
 
-<fieldset class="fieldset w-full">
+<fieldset class="daisy-fieldset w-full">
     @include('x-ui::partials.field-legend')
 
     <input type="range" {{ $attributes->class(implode(' ', $controlClasses)) }} />

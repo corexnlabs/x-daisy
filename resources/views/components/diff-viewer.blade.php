@@ -13,14 +13,14 @@
     $numberClasses = 'w-10 border-e border-base-content/10 px-2 py-1 text-end align-top text-xs leading-5 text-base-content/70 tabular-nums';
 @endphp
 
-<div {{ $root->class('min-w-0 rounded-box border border-base-300 bg-base-200/50') }}>
+<div {{ $root->class('min-w-0 daisy-rounded-box border border-base-300 bg-base-200/50') }}>
     @if ($filename !== null)
-        <div {{ Attributes::prefixed($attributes, 'header')->class('flex items-center gap-2 rounded-t-box border-b border-base-300 bg-base-200 px-3 py-2 text-sm font-medium') }}>
+        <div {{ Attributes::prefixed($attributes, 'header')->class('flex items-center gap-2 daisy-rounded-t-box border-b border-base-300 bg-base-200 px-3 py-2 text-sm font-medium') }}>
             <x-ui::icon name="file-diff" class="size-4" />
             <span class="min-w-0 wrap-anywhere">{{ $filename }}</span>
         </div>
     @endif
-    <x-ui::scroll-area :label="$label" :attributes="$attributes->whereStartsWith('viewport:')" class="rounded-b-box">
+    <x-ui::scroll-area :label="$label" :attributes="$attributes->whereStartsWith('viewport:')" class="daisy-rounded-b-box">
         <table dir="ltr" {{ Attributes::prefixed($attributes, 'table')->except('dir')->class([
             'border-collapse text-start font-mono text-sm leading-5',
             'min-w-[max(100%,34rem)]' => $split,

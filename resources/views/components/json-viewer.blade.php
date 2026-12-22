@@ -13,8 +13,8 @@
     $viewport = $attributes->whereStartsWith('viewport:');
 @endphp
 
-<div @if ($canCopy) x-as="clipboard" @endif {{ $root->class('min-w-0 rounded-box border border-base-300 bg-base-200/50') }}>
-    <div {{ Attributes::prefixed($attributes, 'header')->class('flex flex-wrap items-center justify-between gap-2 rounded-t-box border-b border-base-300 bg-base-200 px-3 py-2') }}>
+<div @if ($canCopy) x-as="clipboard" @endif {{ $root->class('min-w-0 daisy-rounded-box border border-base-300 bg-base-200/50') }}>
+    <div {{ Attributes::prefixed($attributes, 'header')->class('flex flex-wrap items-center justify-between gap-2 daisy-rounded-t-box border-b border-base-300 bg-base-200 px-3 py-2') }}>
         <div class="flex min-w-0 items-center gap-2 text-sm font-medium">
             <x-ui::icon name="braces" class="size-4" />
             <span class="wrap-anywhere">{{ $label }}</span>
@@ -37,7 +37,7 @@
         @if ($canCopy)
             <span hidden data-clipboard-source>{{ new HtmlString(str_replace("\r", '&#13;', e($document['source']))) }}</span>
         @endif
-        <x-ui::scroll-area :label="$label" :attributes="$viewport" class="rounded-b-box">
+        <x-ui::scroll-area :label="$label" :attributes="$viewport" class="daisy-rounded-b-box">
             <div dir="ltr" {{ Attributes::prefixed($attributes, 'tree')->except('dir')->class('min-w-max p-3 font-mono text-sm leading-6 whitespace-nowrap') }}>
                 @include('x-ui::partials.json-viewer-node', ['node' => $document['root'], 'key' => null, 'last' => true, 'depth' => 0])
             </div>

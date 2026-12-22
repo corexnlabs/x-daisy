@@ -18,15 +18,15 @@
     @if (filter_var($open, FILTER_VALIDATE_BOOLEAN)) open @endif
     @if ($groupName !== null) name="{{ $groupName }}" @endif
     {{ $attributes->class([
-        'collapse',
-        'collapse-arrow' => $variant === 'arrow',
-        'collapse-plus' => $variant === 'plus',
+        'daisy-collapse',
+        'daisy-collapse-arrow' => $variant === 'arrow',
+        'daisy-collapse-plus' => $variant === 'plus',
     ]) }}
 >
     @if ($title !== null)
-        <summary {{ $titleAttributes->class('collapse-title') }}>{{ $title }}</summary>
+        <summary {{ $titleAttributes->class('daisy-collapse-title') }}>{{ $title }}</summary>
     @endif
-    <div {{ $contentAttributes->class('collapse-content') }}>
+    <div {{ $contentAttributes->class('daisy-collapse-content') }}>
         {{ $slot }}
     </div>
 </details>

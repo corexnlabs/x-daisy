@@ -1,1 +1,1 @@
-<ul {{ $attributes->class('list') }}>{{ $slot }}</ul>
+<ul {{ $attributes->class('daisy-list') }}>{{ $slot }}</ul>

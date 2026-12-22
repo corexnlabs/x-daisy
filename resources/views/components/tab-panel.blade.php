@@ -7,5 +7,5 @@
     x-show="$tabPanel.selected"
     x-cloak
     :class="{ 'block!': $tabPanel.selected }"
-    {{ $attributes->class('tab-content border-base-300 bg-base-100 p-6') }}
+    {{ $attributes->class('daisy-tab-content border-base-300 bg-base-100 p-6') }}
 >{{ $slot }}</div>

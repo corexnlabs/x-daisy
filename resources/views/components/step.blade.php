@@ -17,18 +17,18 @@
 @endphp
 
 <li {{ $attributes->class([
-    'step',
-    'step-neutral' => $color === 'neutral',
-    'step-primary' => $color === 'primary',
-    'step-secondary' => $color === 'secondary',
-    'step-accent' => $color === 'accent',
-    'step-info' => $color === 'info',
-    'step-success' => $color === 'success',
-    'step-warning' => $color === 'warning',
-    'step-error' => $color === 'error',
+    'daisy-step',
+    'daisy-step-neutral' => $color === 'neutral',
+    'daisy-step-primary' => $color === 'primary',
+    'daisy-step-secondary' => $color === 'secondary',
+    'daisy-step-accent' => $color === 'accent',
+    'daisy-step-info' => $color === 'info',
+    'daisy-step-success' => $color === 'success',
+    'daisy-step-warning' => $color === 'warning',
+    'daisy-step-error' => $color === 'error',
 ]) }}>
     @isset($marker)
-        <span {{ $markerAttributes->class('step-icon') }}>{{ $marker }}</span>
+        <span {{ $markerAttributes->class('daisy-step-icon') }}>{{ $marker }}</span>
     @endisset
 
     <span {{ $labelAttributes->class('min-w-0') }}>{{ $slot->isNotEmpty() ? $slot : $label }}</span>

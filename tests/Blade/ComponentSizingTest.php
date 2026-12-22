@@ -34,44 +34,44 @@ class ComponentSizingTest extends TestCase
             </x-ui::combobox>
             BLADE, ['size' => $size]);
 
-        $this->assertNotNull($page->querySelector("#inbox.btn-{$size} .badge-{$badgeSize}"));
-        $this->assertNotNull($page->querySelector("#notes .badge-{$badgeSize}"));
-        $this->assertNotNull($page->querySelector("#organizer .badge-{$badgeSize}"));
-        $this->assertNotNull($page->querySelector("#editors input[data-combobox-search].input-{$size}"));
-        $this->assertNotNull($page->querySelector("#editors [role=listbox].menu-{$size} [role=option]"));
-        $this->assertNotNull($page->querySelector("#editors [data-combobox-done].btn-{$size}"));
-        $this->assertNotNull($page->querySelector("#editors .badge-ghost.badge-{$badgeSize}"));
+        $this->assertNotNull($page->querySelector("#inbox.daisy-btn-{$size} .daisy-badge-{$badgeSize}"));
+        $this->assertNotNull($page->querySelector("#notes .daisy-badge-{$badgeSize}"));
+        $this->assertNotNull($page->querySelector("#organizer .daisy-badge-{$badgeSize}"));
+        $this->assertNotNull($page->querySelector("#editors input[data-combobox-search].daisy-input-{$size}"));
+        $this->assertNotNull($page->querySelector("#editors [role=listbox].daisy-menu-{$size} [role=option]"));
+        $this->assertNotNull($page->querySelector("#editors [data-combobox-done].daisy-btn-{$size}"));
+        $this->assertNotNull($page->querySelector("#editors .daisy-badge-ghost.daisy-badge-{$badgeSize}"));
     }
 
     public function test_part_overrides_and_authored_controls_keep_their_own_sizes(): void
     {
         $page = $this->renderComponents(<<<'BLADE'
             <x-ui::button id="default" badge="2">Inbox</x-ui::button>
-            <x-ui::button id="compact" size="xl" badge="2" badge:size="xs" badge-end="New" badge-end:class="badge-sm">Inbox</x-ui::button>
+            <x-ui::button id="compact" size="xl" badge="2" badge:size="xs" badge-end="New" badge-end:class="daisy-badge-sm">Inbox</x-ui::button>
             <x-ui::input id="custom" size="lg">
                 <x-slot:prepend><x-ui::button size="xs">Preview</x-ui::button></x-slot:prepend>
             </x-ui::input>
             <x-ui::combobox id="standard" searchable multiple />
             <x-ui::combobox id="remote" size="sm" endpoint="/people" search:size="lg" menu:size="xl" badge:size="md" multiple />
             <x-ui::combobox id="authored-search" size="lg">
-                <x-slot:search><input type="search" class="input input-xs" x-model="$select.query"></x-slot:search>
+                <x-slot:search><input type="search" class="daisy-input daisy-input-xs" x-model="$select.query"></x-slot:search>
             </x-ui::combobox>
             BLADE);
 
-        $this->assertSame('badge', $page->querySelector('#default .badge')->className);
-        $this->assertNotNull($page->querySelector('#compact .badge-xs'));
-        $this->assertSame('badge badge-sm', $page->querySelector('#compact .badge-sm')->className);
-        $this->assertNotNull($page->querySelector('#custom button.btn-xs'));
-        $this->assertNotNull($page->querySelector('#standard input[data-combobox-search].input-sm'));
+        $this->assertSame('daisy-badge', $page->querySelector('#default .daisy-badge')->className);
+        $this->assertNotNull($page->querySelector('#compact .daisy-badge-xs'));
+        $this->assertSame('daisy-badge daisy-badge-sm', $page->querySelector('#compact .daisy-badge-sm')->className);
+        $this->assertNotNull($page->querySelector('#custom button.daisy-btn-xs'));
+        $this->assertNotNull($page->querySelector('#standard input[data-combobox-search].daisy-input-sm'));
         $this->assertSame([], array_values(array_intersect(
             iterator_to_array($page->querySelector('#standard [role=listbox]')->classList),
             ['menu-xs', 'menu-sm', 'menu-md', 'menu-lg', 'menu-xl'],
         )));
-        $this->assertNotNull($page->querySelector('#standard .badge-ghost.badge-sm'));
-        $this->assertNotNull($page->querySelector('#remote input[data-combobox-search].input-lg'));
-        $this->assertNotNull($page->querySelector('#remote [role=listbox].menu-xl template'));
-        $this->assertNotNull($page->querySelector('#remote .badge-ghost.badge-md'));
-        $this->assertNotNull($page->querySelector('#authored-search input[type=search].input-xs'));
+        $this->assertNotNull($page->querySelector('#standard .daisy-badge-ghost.daisy-badge-sm'));
+        $this->assertNotNull($page->querySelector('#remote input[data-combobox-search].daisy-input-lg'));
+        $this->assertNotNull($page->querySelector('#remote [role=listbox].daisy-menu-xl template'));
+        $this->assertNotNull($page->querySelector('#remote .daisy-badge-ghost.daisy-badge-md'));
+        $this->assertNotNull($page->querySelector('#authored-search input[type=search].daisy-input-xs'));
         $this->assertNull($page->querySelector('#authored-search [data-combobox-search]'));
     }
 
@@ -98,16 +98,16 @@ class ComponentSizingTest extends TestCase
             </x-ui::megamenu>
             BLADE);
 
-        $this->assertStringContainsString('[:where(&)>:where([data-ui-surface-trigger])]:btn-lg', $page->getElementById('outer')->className);
-        $this->assertNotNull($page->querySelector('#outer > [data-ui-surface-trigger].btn-sm'));
-        $this->assertNotNull($page->querySelector('#outer > .menu-xl'));
-        $this->assertStringContainsString('[:where(&)>:where([data-ui-surface-trigger])]:btn-sm', $page->getElementById('inner')->className);
-        $this->assertStringContainsString('[@scope_(.menu_.menu)_to_(:scope_.menu)]:[:scope&]:menu-sm', $page->querySelector('#inner > .menu-sm')->className);
-        $this->assertNotNull($page->querySelector('#adaptive > .menu-sm[aria-label=Filters][x-show]'));
-        $this->assertNotNull($page->querySelector('#adaptive > dialog .modal-box'));
-        $this->assertNotNull($page->querySelector('[x-as=dialog-trigger].btn-xl'));
-        $this->assertNotNull($page->querySelector('[popovertarget=default-nav].btn-sm'));
-        $this->assertNotNull($page->querySelector('[popovertarget=help-nav].btn-md'));
+        $this->assertStringContainsString('[:where(&)>:where([data-ui-surface-trigger])]:daisy-btn-lg', $page->getElementById('outer')->className);
+        $this->assertNotNull($page->querySelector('#outer > [data-ui-surface-trigger].daisy-btn-sm'));
+        $this->assertNotNull($page->querySelector('#outer > .daisy-menu-xl'));
+        $this->assertStringContainsString('[:where(&)>:where([data-ui-surface-trigger])]:daisy-btn-sm', $page->getElementById('inner')->className);
+        $this->assertStringContainsString('[@scope_(.daisy-menu_.daisy-menu)_to_(:scope_.daisy-menu)]:[:scope&]:daisy-menu-sm', $page->querySelector('#inner > .daisy-menu-sm')->className);
+        $this->assertNotNull($page->querySelector('#adaptive > .daisy-menu-sm[aria-label=Filters][x-show]'));
+        $this->assertNotNull($page->querySelector('#adaptive > dialog .daisy-modal-box'));
+        $this->assertNotNull($page->querySelector('[x-as=dialog-trigger].daisy-btn-xl'));
+        $this->assertNotNull($page->querySelector('[popovertarget=default-nav].daisy-btn-sm'));
+        $this->assertNotNull($page->querySelector('[popovertarget=help-nav].daisy-btn-md'));
     }
 
     private function renderComponents(string $blade, array $data = []): HTMLDocument

@@ -6,7 +6,7 @@
     $textAttributes = Attributes::part($attributes, 'text', $text ?? null);
 @endphp
 
-<label {{ Attributes::exceptPrefixed($attributes, 'text')->class($floating ? 'floating-label' : 'label') }}>
+<label {{ Attributes::exceptPrefixed($attributes, 'text')->class($floating ? 'daisy-floating-label' : 'daisy-label') }}>
     {{ $slot }}
     @isset($text)
         <span {{ $textAttributes }}>{{ $text }}</span>
