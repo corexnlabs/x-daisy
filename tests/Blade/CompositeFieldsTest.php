@@ -13,11 +13,11 @@ class CompositeFieldsTest extends TestCase
     public function test_number_field_uses_one_native_control_and_forwards_stepper_attributes(): void
     {
         $page = $this->render(<<<'BLADE'
-            <x-ui::number-input name="units" native:name="quantity" label="Quantity" size="lg" min="0" max="3" step="0.25"
+            <x-ui::input.number name="units" native:name="quantity" label="Quantity" size="lg" min="0" max="3" step="0.25"
                 wire:model.live="quantity" error-display="inline" increment:class="font-bold" increment:data-part="fallback">
                 <x-slot:increment data-part="plus" class="daisy-btn-primary">More</x-slot:increment>
-            </x-ui::number-input>
-            <x-ui::number-input name="fraction" step="any" />
+            </x-ui::input.number>
+            <x-ui::input.number name="fraction" step="any" />
             BLADE);
 
         $field = $page->querySelector('[wire\\:model\\.live="quantity"]');
@@ -32,8 +32,8 @@ class CompositeFieldsTest extends TestCase
     public function test_joined_steppers_follow_actions_and_side_steppers_surround_the_input(): void
     {
         $page = $this->render(<<<'BLADE'
-            <x-ui::number-input badge-end="kg" clearable />
-            <x-ui::number-input steppers="sides" decrement-icon="chevron-down" increment-icon="chevron-up" />
+            <x-ui::input.number badge-end="kg" clearable />
+            <x-ui::input.number steppers="sides" decrement-icon="chevron-down" increment-icon="chevron-up" />
             BLADE);
 
         $group = $page->querySelector('.daisy-badge + button[aria-label="Clear"] + .daisy-join:last-child');
@@ -46,9 +46,9 @@ class CompositeFieldsTest extends TestCase
     public function test_stepper_slots_override_only_the_matching_icon(): void
     {
         $page = $this->render(<<<'BLADE'
-            <x-ui::number-input steppers="joined" decrement-icon="arrow-down" increment-icon="arrow-up">
+            <x-ui::input.number steppers="joined" decrement-icon="arrow-down" increment-icon="arrow-up">
                 <x-slot:increment>More</x-slot:increment>
-            </x-ui::number-input>
+            </x-ui::input.number>
             BLADE);
 
         $this->assertNotNull($page->querySelector('.daisy-join .i-tabler-arrow-down'));
@@ -59,7 +59,7 @@ class CompositeFieldsTest extends TestCase
     public function test_tags_editor_and_repeated_values_have_separate_markup(): void
     {
         $page = $this->render(<<<'BLADE'
-            <x-ui::tags-input label="Topics" name="topics[]" :value="['Blade']" required readonly max="4" x-model="topics"
+            <x-ui::input.tags label="Topics" name="topics[]" :value="['Blade']" required readonly max="4" x-model="topics"
                 native:id="topic-editor" native:form="post" chip:class="text-primary" remove:data-part="remove" />
             BLADE);
 
@@ -102,9 +102,9 @@ class CompositeFieldsTest extends TestCase
     {
         $page = $this->render(<<<'BLADE'
             <x-ui::resizable direction="vertical" min="25" max="70" value="65" x-model="split" class="h-56">
-                <x-ui::resizable-panel id="primary" class="p-3">Primary panel</x-ui::resizable-panel>
-                <x-ui::resizable-handle aria-label="Resize preview" class="ring-1">Grip</x-ui::resizable-handle>
-                <x-ui::resizable-panel>Preview</x-ui::resizable-panel>
+                <x-ui::resizable.panel id="primary" class="p-3">Primary panel</x-ui::resizable.panel>
+                <x-ui::resizable.handle aria-label="Resize preview" class="ring-1">Grip</x-ui::resizable.handle>
+                <x-ui::resizable.panel>Preview</x-ui::resizable.panel>
             </x-ui::resizable>
             BLADE);
 

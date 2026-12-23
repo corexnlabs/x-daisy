@@ -61,14 +61,14 @@ class DisclosureTest extends TestCase
     {
         $markup = Blade::render(<<<'BLADE'
             <x-ui::accordion name="settings" id="settings" class="my-4">
-                <x-ui::accordion-item open variant="plus" title:class="font-bold" content:class="text-sm">
+                <x-ui::accordion.item open variant="plus" title:class="font-bold" content:class="text-sm">
                     <x-slot:title>Profile</x-slot:title>
                     Profile settings.
-                </x-ui::accordion-item>
-                <x-ui::accordion-item><x-slot:title>Notifications</x-slot:title></x-ui::accordion-item>
+                </x-ui::accordion.item>
+                <x-ui::accordion.item><x-slot:title>Notifications</x-slot:title></x-ui::accordion.item>
             </x-ui::accordion>
             <x-ui::accordion name="help" id="help">
-                <x-ui::accordion-item><x-slot:title>Keyboard</x-slot:title></x-ui::accordion-item>
+                <x-ui::accordion.item><x-slot:title>Keyboard</x-slot:title></x-ui::accordion.item>
             </x-ui::accordion>
             BLADE);
         $page = HTMLDocument::createFromString('<!doctype html>'.$markup);

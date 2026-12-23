@@ -30,7 +30,7 @@ class ComponentSizingTest extends TestCase
             <x-ui::textarea root:id="notes" :$size badge-end="Draft" />
             <x-ui::select root:id="organizer" :$size badge-end="Draft"><option>Ada</option></x-ui::select>
             <x-ui::combobox id="editors" :$size searchable multiple>
-                <x-ui::option value="ada" label="Ada" />
+                <x-ui::combobox.option value="ada" label="Ada" />
             </x-ui::combobox>
             BLADE, ['size' => $size]);
 
@@ -79,19 +79,19 @@ class ComponentSizingTest extends TestCase
     {
         $page = $this->renderComponents(<<<'BLADE'
             <x-ui::dropdown id="outer" size="lg" menu:size="xl">
-                <x-slot:trigger><x-ui::dropdown-trigger size="sm">Open</x-ui::dropdown-trigger></x-slot:trigger>
+                <x-slot:trigger><x-ui::dropdown.trigger size="sm">Open</x-ui::dropdown.trigger></x-slot:trigger>
                 <li>
                     <x-ui::dropdown id="inner" size="sm">
-                        <x-slot:trigger><x-ui::dropdown-trigger>More</x-ui::dropdown-trigger></x-slot:trigger>
+                        <x-slot:trigger><x-ui::dropdown.trigger>More</x-ui::dropdown.trigger></x-slot:trigger>
                         <li><button type="button">Action</button></li>
                     </x-ui::dropdown>
                 </li>
             </x-ui::dropdown>
             <x-ui::overlay id="adaptive" size="sm" menu:aria-label="Filters">
-                <x-slot:trigger><x-ui::overlay-trigger>Open filters</x-ui::overlay-trigger></x-slot:trigger>
+                <x-slot:trigger><x-ui::overlay.trigger>Open filters</x-ui::overlay.trigger></x-slot:trigger>
                 <li>Filters</li>
             </x-ui::overlay>
-            <x-ui::dialog-trigger size="xl">Confirm</x-ui::dialog-trigger>
+            <x-ui::dialog.trigger size="xl">Confirm</x-ui::dialog.trigger>
             <x-ui::megamenu id="default-nav" size="sm">Navigation</x-ui::megamenu>
             <x-ui::megamenu id="help-nav" size="sm" toggle:size="lg">
                 <x-slot:toggle size="md">Help</x-slot:toggle>

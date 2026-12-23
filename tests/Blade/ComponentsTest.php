@@ -11,6 +11,30 @@ use XDaisy\Tests\TestCase;
 
 class ComponentsTest extends TestCase
 {
+    public function test_retired_component_tags_are_no_longer_registered(): void
+    {
+        $removed = [
+            'accordion-item', 'bento-item', 'breadcrumb-item', 'calendar-day', 'carousel-item',
+            'option', 'date-preset', 'description-list-item', 'dialog-trigger', 'dock-item',
+            'dropdown-trigger', 'filter-option', 'footer-title', 'list-item', 'megamenu-item',
+            'menu-item', 'mockup-code-line', 'overlay-trigger', 'resizable-handle', 'resizable-panel',
+            'stat', 'step', 'tab', 'tab-panel', 'timeline-item',
+            'tags-input', 'number-input', 'file-input', 'otp',
+            'mockup-browser', 'mockup-phone', 'mockup-window', 'mockup-code', 'mockup-code.line',
+            'date-picker', 'date-picker.preset', 'color-picker',
+            'json-viewer', 'diff-viewer', 'hover-3d', 'hover-gallery',
+        ];
+
+        foreach ($removed as $tag) {
+            try {
+                Blade::compileString("<x-ui::{$tag} />");
+                $this->fail("Legacy component [ui::{$tag}] still resolves.");
+            } catch (\InvalidArgumentException $exception) {
+                $this->assertStringContainsString("[ui::{$tag}]", $exception->getMessage());
+            }
+        }
+    }
+
     public function test_livewire_provider_is_not_loaded(): void
     {
         $this->assertFalse($this->app->providerIsLoaded('Livewire\\LivewireServiceProvider'));
@@ -26,8 +50,8 @@ class ComponentsTest extends TestCase
             <form id="booking" wire:submit="save">
                 <x-ui::dialog>Details</x-ui::dialog>
                 <x-ui::overlay><li>Filters</li></x-ui::overlay>
-                <x-ui::combobox name="owner"><x-ui::option value="ada">Ada</x-ui::option></x-ui::combobox>
-                <x-ui::date-picker name="arrival" />
+                <x-ui::combobox name="owner"><x-ui::combobox.option value="ada">Ada</x-ui::combobox.option></x-ui::combobox>
+                <x-ui::picker.date name="arrival" />
                 <button type="submit">Save</button>
             </form>
             BLADE);
@@ -64,7 +88,7 @@ class ComponentsTest extends TestCase
                 'Given name',
             ],
             'otp' => [
-                '<x-ui::otp />',
+                '<x-ui::input.otp />',
                 'otp',
                 'class="daisy-otp ',
                 'type="text"',
@@ -79,9 +103,9 @@ class ComponentsTest extends TestCase
                 <<<'BLADE'
                 <x-ui::tabs>
                     <x-slot:list>
-                        <x-ui::tab name="overview">Overview</x-ui::tab>
+                        <x-ui::tabs.tab name="overview">Overview</x-ui::tabs.tab>
                     </x-slot:list>
-                    <x-ui::tab-panel name="overview">Panel copy</x-ui::tab-panel>
+                    <x-ui::tabs.panel name="overview">Panel copy</x-ui::tabs.panel>
                 </x-ui::tabs>
                 BLADE,
                 'tabs',
@@ -89,13 +113,13 @@ class ComponentsTest extends TestCase
                 'Panel copy',
             ],
             'tab' => [
-                '<x-ui::tab name="overview">Overview</x-ui::tab>',
+                '<x-ui::tabs.tab name="overview">Overview</x-ui::tabs.tab>',
                 'tab',
                 'class="daisy-tab"',
                 'Overview',
             ],
             'tab panel' => [
-                '<x-ui::tab-panel name="overview">Panel copy</x-ui::tab-panel>',
+                '<x-ui::tabs.panel name="overview">Panel copy</x-ui::tabs.panel>',
                 'tab-panel',
                 'class="daisy-tab-content ',
                 'Panel copy',
@@ -104,7 +128,7 @@ class ComponentsTest extends TestCase
                 <<<'BLADE'
                 <x-ui::dropdown placement="end">
                     <x-slot:trigger>
-                        <x-ui::dropdown-trigger>Account</x-ui::dropdown-trigger>
+                        <x-ui::dropdown.trigger>Account</x-ui::dropdown.trigger>
                     </x-slot:trigger>
                     <li>Settings</li>
                 </x-ui::dropdown>
@@ -114,7 +138,7 @@ class ComponentsTest extends TestCase
                 'Settings',
             ],
             'dropdown trigger' => [
-                '<x-ui::dropdown-trigger>Account</x-ui::dropdown-trigger>',
+                '<x-ui::dropdown.trigger>Account</x-ui::dropdown.trigger>',
                 'dropdown-trigger',
                 'class="daisy-btn"',
                 'Account',
@@ -123,7 +147,7 @@ class ComponentsTest extends TestCase
                 <<<'BLADE'
                 <x-ui::dialog>
                     <x-slot:trigger>
-                        <x-ui::dialog-trigger>Edit profile</x-ui::dialog-trigger>
+                        <x-ui::dialog.trigger>Edit profile</x-ui::dialog.trigger>
                     </x-slot:trigger>
                     <p>Update the name</p>
                 </x-ui::dialog>
@@ -133,7 +157,7 @@ class ComponentsTest extends TestCase
                 'Update the name',
             ],
             'dialog trigger' => [
-                '<x-ui::dialog-trigger>Edit profile</x-ui::dialog-trigger>',
+                '<x-ui::dialog.trigger>Edit profile</x-ui::dialog.trigger>',
                 'dialog-trigger',
                 'class="daisy-btn"',
                 'Edit profile',
@@ -142,7 +166,7 @@ class ComponentsTest extends TestCase
                 <<<'BLADE'
                 <x-ui::overlay placement="end">
                     <x-slot:trigger>
-                        <x-ui::overlay-trigger>Filters</x-ui::overlay-trigger>
+                        <x-ui::overlay.trigger>Filters</x-ui::overlay.trigger>
                     </x-slot:trigger>
                     <li>Active</li>
                 </x-ui::overlay>
@@ -152,7 +176,7 @@ class ComponentsTest extends TestCase
                 'Active',
             ],
             'overlay trigger' => [
-                '<x-ui::overlay-trigger>Filters</x-ui::overlay-trigger>',
+                '<x-ui::overlay.trigger>Filters</x-ui::overlay.trigger>',
                 'overlay-trigger',
                 'class="daisy-btn"',
                 'Filters',
@@ -524,7 +548,7 @@ class ComponentsTest extends TestCase
     public function test_range_and_file_input_keep_the_model_on_the_control(): void
     {
         $range = Blade::render('<x-ui::range label="Volume" color="primary" size="md" min="0" max="100" x-model.number="volume" vertical />');
-        $file = Blade::render('<x-ui::file-input label="Avatar" color="neutral" variant="ghost" size="xs" accept="image/*" wire:model="avatar" error="Choose a file" />');
+        $file = Blade::render('<x-ui::input.file label="Avatar" color="neutral" variant="ghost" size="xs" accept="image/*" wire:model="avatar" error="Choose a file" />');
 
         preg_match('/<input\b[^>]*>/', $range, $rangeInput);
         preg_match('/<input\b[^>]*>/', $file, $fileInput);
@@ -592,7 +616,7 @@ class ComponentsTest extends TestCase
                 max-selection-shown="2"
                 filter="manual"
             >
-                <x-ui::option value="ada" label="Ada">Ada</x-ui::option>
+                <x-ui::combobox.option value="ada" label="Ada">Ada</x-ui::combobox.option>
             </x-ui::combobox>
         BLADE);
 
@@ -652,7 +676,7 @@ class ComponentsTest extends TestCase
                 <x-slot:search><input type="search" data-custom-search /></x-slot:search>
                 <x-slot:empty>Nobody matches</x-slot:empty>
                 <x-slot:prepend>At</x-slot:prepend>
-                <x-ui::option value="ada">Ada</x-ui::option>
+                <x-ui::combobox.option value="ada">Ada</x-ui::combobox.option>
             </x-ui::combobox>
         BLADE);
 
@@ -671,7 +695,7 @@ class ComponentsTest extends TestCase
     {
         $html = Blade::render(<<<'BLADE'
             <x-ui::combobox label="City" mode="dialog" breakpoint="md">
-                <x-ui::option value="oslo">Oslo</x-ui::option>
+                <x-ui::combobox.option value="oslo">Oslo</x-ui::combobox.option>
             </x-ui::combobox>
         BLADE);
 
@@ -703,7 +727,7 @@ class ComponentsTest extends TestCase
     public function test_option_forwards_row_attributes_separately_from_button_attributes(): void
     {
         $html = Blade::render(<<<'BLADE'
-            <x-ui::option value="ada" row:wire:key="person-ada" row:class="option-row" data-action="choose">Ada</x-ui::option>
+            <x-ui::combobox.option value="ada" row:wire:key="person-ada" row:class="option-row" data-action="choose">Ada</x-ui::combobox.option>
             BLADE);
 
         $this->assertMatchesRegularExpression('/<li\b[^>]*wire:key="person-ada"[^>]*class="option-row"/', $html);
@@ -714,11 +738,11 @@ class ComponentsTest extends TestCase
     public function test_option_renders_a_selection_template_and_keeps_the_row_text(): void
     {
         $html = Blade::render(<<<'BLADE'
-            <x-ui::option value="ada" label="Ada Lovelace" description="Platform" keywords="math" selected>
+            <x-ui::combobox.option value="ada" label="Ada Lovelace" description="Platform" keywords="math" selected>
                 <x-slot:prepend><span>AL</span></x-slot:prepend>
                 <x-slot:selection><strong>Ada</strong></x-slot:selection>
                 Ada Lovelace
-            </x-ui::option>
+            </x-ui::combobox.option>
         BLADE);
 
         preg_match('/<li\b[^>]*>/', $html, $option);
@@ -790,7 +814,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('name="avatar"', $formInput[0]);
         $this->assertStringContainsString('Drop a file here', $form);
         $this->assertStringNotContainsString('wire:model', $form);
-        $this->assertStringNotContainsString('x-as=', Blade::render('<x-ui::file-input />'));
+        $this->assertStringNotContainsString('x-as=', Blade::render('<x-ui::input.file />'));
     }
 
     public function test_file_upload_slots_replace_the_dropzone_row_and_empty_state(): void

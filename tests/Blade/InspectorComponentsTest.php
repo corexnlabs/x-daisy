@@ -57,7 +57,7 @@ class InspectorComponentsTest extends TestCase
     {
         $json = "{\r\n  \"danger\": \"<img src=x>\", \"items\": [[], {}, {\"big\": 123456789012345678901234567890}]\r\n}";
         $page = $this->render(<<<'BLADE'
-            <x-ui::json-viewer :data="$json" label="Response" id="viewer" expand-depth="1"
+            <x-ui::viewer.json :data="$json" label="Response" id="viewer" expand-depth="1"
                 header:id="header" viewport:id="json-scroller" tree:class="custom-tree"
                 copy:id="copy-attribute" copy:class="custom-copy" copy:size="xs" />
             BLADE, ['json' => $json]);
@@ -81,9 +81,9 @@ class InspectorComponentsTest extends TestCase
     public function test_json_viewer_handles_scalars_copy_opt_out_and_encoding_errors(): void
     {
         $page = $this->render(<<<'BLADE'
-            <x-ui::json-viewer id="scalar" data="not JSON" :copyable="false" />
-            <x-ui::json-viewer id="null-value" :data="null" />
-            <x-ui::json-viewer id="unencodable" :data="['unavailable' => INF]" />
+            <x-ui::viewer.json id="scalar" data="not JSON" :copyable="false" />
+            <x-ui::viewer.json id="null-value" :data="null" />
+            <x-ui::viewer.json id="unencodable" :data="['unavailable' => INF]" />
             BLADE);
 
         $scalar = $page->querySelector('#scalar');
@@ -99,7 +99,7 @@ class InspectorComponentsTest extends TestCase
     public function test_inline_diff_labels_edits_and_preserves_blank_lines_and_final_newline_changes(): void
     {
         $page = $this->render(<<<'BLADE'
-            <x-ui::diff-viewer id="viewer" filename="notes.txt" :old="$before" :new="$after"
+            <x-ui::viewer.diff id="viewer" filename="notes.txt" :old="$before" :new="$after"
                 header:id="heading" viewport:tabindex="-1" table:class="custom-table" />
             BLADE, ['before' => "start\r\n  <img>\r\ndone", 'after' => "start\n  <img>\n\ndone\n"]);
 
@@ -121,7 +121,7 @@ class InspectorComponentsTest extends TestCase
     public function test_split_diff_aligns_changes_and_uses_one_viewport(): void
     {
         $page = $this->render(<<<'BLADE'
-            <x-ui::diff-viewer mode="split" wrap :old="$before" :new="$after" />
+            <x-ui::viewer.diff mode="split" wrap :old="$before" :new="$after" />
             BLADE, ['before' => "header\nold\nfooter\n", 'after' => "header\nnew\nextra\nfooter\n"]);
 
         $this->assertCount(1, $page->querySelectorAll('[data-scroll-area-viewport]'));

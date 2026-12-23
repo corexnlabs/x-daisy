@@ -14,7 +14,7 @@ class CatalogComponentsTest extends TestCase
     {
         $page = $this->renderComponent(<<<'BLADE'
             <x-ui::breadcrumbs aria-label="Workspace">
-                <x-ui::breadcrumb-item current>Booking</x-ui::breadcrumb-item>
+                <x-ui::breadcrumbs.item current>Booking</x-ui::breadcrumbs.item>
             </x-ui::breadcrumbs>
             <x-ui::navbar end:id="forwarded" end:class="font-bold">
                 <x-slot:end id="actions" class="gap-2"><button type="button">Action</button></x-slot:end>
@@ -25,10 +25,10 @@ class CatalogComponentsTest extends TestCase
                 Booking content
             </x-ui::drawer>
             <x-ui::megamenu id="links">
-                <x-ui::megamenu-item id="bookings">
+                <x-ui::megamenu.item id="bookings">
                     <x-slot:trigger>Bookings</x-slot:trigger>
                     <p>Links</p>
-                </x-ui::megamenu-item>
+                </x-ui::megamenu.item>
             </x-ui::megamenu>
             BLADE);
 
@@ -70,7 +70,7 @@ class CatalogComponentsTest extends TestCase
                 <x-slot:before class="font-bold">Before</x-slot:before>
                 <x-slot:after>After</x-slot:after>
             </x-ui::diff>
-            <x-ui::hover-3d zone:data-zone="tilt"><div>Room preview</div></x-ui::hover-3d>
+            <x-ui::hover.3d zone:data-zone="tilt"><div>Room preview</div></x-ui::hover.3d>
             <x-ui::status label="Online" color="success" />
             <x-ui::mask src="/image.png" alt="Profile photo" shape="circle" />
             BLADE);

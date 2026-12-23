@@ -299,11 +299,11 @@
             >
                 @if ($remote)
                     <template x-for="result in $select.remote.options" x-bind:key="result.value">
-                        <x-ui::option row:x-bind:data-x-option-value="result.value" row:x-bind:label="result.label"
+                        <x-ui::combobox.option row:x-bind:data-x-option-value="result.value" row:x-bind:label="result.label"
                             row:x-bind:description="result.description" row:x-bind:disabled="result.disabled">
                             <span x-text="result.label"></span>
                             <x-slot:description><span x-text="result.description"></span></x-slot:description>
-                        </x-ui::option>
+                        </x-ui::combobox.option>
                     </template>
                 @else
                     {{ $slot }}

@@ -13,10 +13,10 @@ class CatalogFormsTest extends TestCase
     public function test_otp_renders_one_accessible_control_and_authored_cells(): void
     {
         $page = $this->renderComponent(<<<'BLADE'
-            <x-ui::otp length="4" name="code" value="0123" required joined invalid
+            <x-ui::input.otp length="4" name="code" value="0123" required joined invalid
                 size="sm" color="primary" class="custom" wire:model.live="code"
                 aria-label="Forwarded label" input:aria-label="Verification code" cell:class="rounded-md" />
-            <x-ui::otp />
+            <x-ui::input.otp />
             BLADE);
 
         $label = $page->querySelector('label.daisy-otp.daisy-otp-sm.daisy-otp-joined.daisy-otp-error.custom');
@@ -45,7 +45,7 @@ class CatalogFormsTest extends TestCase
             </x-ui::fieldset>
             <x-ui::rating name="score" :value="2.5" half clearable option:class="bg-warning" />
             <x-ui::filter as="form" id="filter">
-                <x-ui::filter-option name="filter" value="" label="All" reset />
+                <x-ui::filter.option name="filter" value="" label="All" reset />
             </x-ui::filter>
             <x-ui::input label="Username" validator>
                 <input required aria-describedby="hint">

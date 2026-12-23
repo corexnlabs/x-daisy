@@ -91,7 +91,7 @@
                                                     </template>
                                                 @endforeach
                                                 <template x-if="!@js(array_map('strval', array_keys($dayViews))).includes($day.value)">
-                                                    <x-ui::calendar-day :attributes="$part('day', $daySlot)">{{ $daySlot ?? '' }}</x-ui::calendar-day>
+                                                    <x-ui::calendar.day :attributes="$part('day', $daySlot)">{{ $daySlot ?? '' }}</x-ui::calendar.day>
                                                 </template>
                                             </td>
                                         </template>

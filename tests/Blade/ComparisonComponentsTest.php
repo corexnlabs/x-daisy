@@ -44,9 +44,9 @@ class ComparisonComponentsTest extends TestCase
     {
         $page = $this->render(<<<'BLADE'
             <x-ui::description-list layout="vertical" bordered id="details">
-                <x-ui::description-list-item term="Owner" class="owner" term:class="text-primary" description:class="font-medium">
+                <x-ui::description-list.item term="Owner" class="owner" term:class="text-primary" description:class="font-medium">
                     <x-slot:description class="underline"><a href="/members/ada">Ada</a></x-slot:description>
-                </x-ui::description-list-item>
+                </x-ui::description-list.item>
                 <div><dt>Service</dt><dt>Product</dt><dd>Exports</dd><dd>Reports</dd></div>
             </x-ui::description-list>
             BLADE);

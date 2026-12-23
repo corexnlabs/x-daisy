@@ -15,10 +15,10 @@ class MetricsComponentsTest extends TestCase
         $page = $this->render(<<<'BLADE'
             <x-ui::bento-grid id="dashboard" columns="4" class="my-grid" grid:class="gap-2" grid:data-layout="tiles">
                 <article id="plain">Plain card</article>
-                <x-ui::bento-item id="feature" col-span="3" row-span="2" class="featured" style="color: red">
+                <x-ui::bento-grid.item id="feature" col-span="3" row-span="2" class="featured" style="color: red">
                     <article>Featured card</article>
-                </x-ui::bento-item>
-                <x-ui::bento-item id="basic" col-span="0" />
+                </x-ui::bento-grid.item>
+                <x-ui::bento-grid.item id="basic" col-span="0" />
             </x-ui::bento-grid>
             <x-ui::bento-grid id="default" />
             <x-ui::bento-grid id="two" columns="2" />

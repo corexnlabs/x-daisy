@@ -43,14 +43,14 @@ class DaisyPrefixTest extends TestCase
     {
         $html = html_entity_decode(Blade::render(<<<'BLADE'
             <x-ui::dropdown size="sm" placement="bottom-end">
-                <x-slot:trigger><x-ui::dropdown-trigger>Open</x-ui::dropdown-trigger></x-slot:trigger>
-                <x-ui::menu-item active>One</x-ui::menu-item>
+                <x-slot:trigger><x-ui::dropdown.trigger>Open</x-ui::dropdown.trigger></x-slot:trigger>
+                <x-ui::menu.item active>One</x-ui::menu.item>
             </x-ui::dropdown>
-            <x-ui::otp length="4" joined />
+            <x-ui::input.otp length="4" joined />
             <x-ui::progress radial size="6rem" thickness="4px" />
             <x-ui::countdown />
             <x-ui::textarea />
-            <x-ui::combobox><x-ui::option value="1">One</x-ui::option></x-ui::combobox>
+            <x-ui::combobox><x-ui::combobox.option value="1">One</x-ui::combobox.option></x-ui::combobox>
             BLADE));
         foreach ([
             'daisy-dropdown-bottom daisy-dropdown-end', 'daisy-dropdown-open', 'daisy-menu-active',

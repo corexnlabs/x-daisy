@@ -2,6 +2,76 @@
 
 x-daisy is a Blade component library styled with DaisyUI. This migration version uses the fixed `daisy-` prefix so its components can share pages with Bootstrap 4.
 
+## Upgrading to dotted component names
+
+This release removes the old Blade names without aliases. Keep the `x-ui::` prefix. Update opening and closing tags, dynamic component names and direct view references. Leave HTML elements, CSS classes, demo URLs and `x-as` directives unchanged.
+
+### Standalone families
+
+Use `<x-ui::input.number name="units" />` directly. No wrapper is required. The base `<x-ui::input>`, the separate `<x-ui::file-upload>` widget and the `<x-ui::diff>` image comparison control keep their names.
+
+| Previous tag | New tag |
+| --- | --- |
+| `tags-input` | `input.tags` |
+| `number-input` | `input.number` |
+| `file-input` | `input.file` |
+| `otp` | `input.otp` |
+| `mockup-browser` | `mockup.browser` |
+| `mockup-phone` | `mockup.phone` |
+| `mockup-window` | `mockup.window` |
+| `mockup-code` | `mockup.code` |
+| `mockup-code.line` | `mockup.code.line` |
+| `date-picker` | `picker.date` |
+| `date-picker.preset` | `picker.date.preset` |
+| `color-picker` | `picker.color` |
+| `json-viewer` | `viewer.json` |
+| `diff-viewer` | `viewer.diff` |
+| `hover-3d` | `hover.3d` |
+| `hover-gallery` | `hover.gallery` |
+
+### Child components
+
+Use `<x-ui::tabs.tab>` and `</x-ui::tabs.tab>` inside `<x-ui::tabs>`. If upgrading from the original flat names, use the final names below directly.
+
+| Current tag | New tag |
+| --- | --- |
+| `accordion-item` | `accordion.item` |
+| `bento-item` | `bento-grid.item` |
+| `breadcrumb-item` | `breadcrumbs.item` |
+| `calendar-day` | `calendar.day` |
+| `carousel-item` | `carousel.item` |
+| `option` | `combobox.option` |
+| `date-preset` inside `calendar` | `calendar.preset` |
+| `date-preset` inside the date picker | `picker.date.preset` |
+| `description-list-item` | `description-list.item` |
+| `dialog-trigger` | `dialog.trigger` |
+| `dock-item` | `dock.item` |
+| `dropdown-trigger` | `dropdown.trigger` |
+| `filter-option` | `filter.option` |
+| `footer-title` | `footer.title` |
+| `list-item` | `list.item` |
+| `megamenu-item` | `megamenu.item` |
+| `menu-item` | `menu.item` |
+| `mockup-code-line` | `mockup.code.line` |
+| `overlay-trigger` | `overlay.trigger` |
+| `resizable-handle` | `resizable.handle` |
+| `resizable-panel` | `resizable.panel` |
+| `stat` | `stats.stat` |
+| `step` | `steps.step` |
+| `tab` | `tabs.tab` |
+| `tab-panel` | `tabs.panel` |
+| `timeline-item` | `timeline.item` |
+
+Both preset tags share the same implementation. Choose the tag by the enclosing control, including when passing presets through a slot.
+
+### Published views
+
+If you have published views, back up your changes before upgrading. When `resources/views/vendor/x-ui/components` exists, the provider uses that entire directory for anonymous components. Merge the complete new view tree into your published copy, preserving customizations. For example, move `tabs.blade.php` to `tabs/index.blade.php` and `tab-panel.blade.php` to `tabs/panel.blade.php`. Apply shared preset changes to `partials/date-preset.blade.php`. Remove obsolete flat files after merging so they cannot shadow the new views.
+
+Move `input.blade.php` to `input/index.blade.php`. Blade loads the flat file first if both exist. Move the contents of `mockup-code/` and `date-picker/` to `mockup/code/` and `picker/date/` respectively. For other variants, replace dots with directory separators, for example `hover/3d.blade.php` for `hover.3d`. Remove obsolete paths once you have merged local changes.
+
+Run `php artisan view:clear` after updating templates and published views. Rebuild your assets if you compile Tailwind from these views.
+
 ## Laravel and Tailwind 4 setup
 
 Use the DaisyUI setting below. The package views supply the component classes, including variants that are assembled from Blade props. The example paths are relative to `resources/css/app.css`.
@@ -66,9 +136,9 @@ Use `control:class` to override padding or gaps with Tailwind utilities. Use `ps
 The default `steppers="joined"` places both buttons after the field’s accessories and actions. The group and button order mirror in RTL. Use `steppers="sides"` to keep the previous layout or `step="any"` to allow arbitrary decimals without buttons.
 
 ```blade
-<x-ui::number-input badge-end="kg" step="0.25" />
-<x-ui::number-input steppers="sides" />
-<x-ui::number-input decrement-icon="chevron-down" increment-icon="chevron-up" />
+<x-ui::input.number badge-end="kg" step="0.25" />
+<x-ui::input.number steppers="sides" />
+<x-ui::input.number decrement-icon="chevron-down" increment-icon="chevron-up" />
 ```
 
 In either layout, each button uses its named slot (`decrement` or `increment`) first, then its icon prop, then the default `minus` or `plus` icon.

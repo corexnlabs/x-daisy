@@ -109,8 +109,8 @@ class TextFieldComponentsTest extends TestCase
     {
         $page = $this->renderComponent(<<<'BLADE'
             <x-ui::input icon="search" badge-end="New" clearable />
-            <x-ui::number-input icon="hash" badge-end="kg" clearable />
-            <x-ui::tags-input icon="tag" badge-end="New" clearable />
+            <x-ui::input.number icon="hash" badge-end="kg" clearable />
+            <x-ui::input.tags icon="tag" badge-end="New" clearable />
             <x-ui::textarea icon="notes" badge-end="New" clearable />
             <x-ui::select icon="users" badge-end="New" clearable error-display="inline">
                 <option>Ada</option>

@@ -19,29 +19,29 @@ class Host extends Component
             <x-ui::input wire:model="name">
                 <span>Given name</span>
             </x-ui::input>
-            <x-ui::otp wire:model="code" />
+            <x-ui::input.otp wire:model="code" />
             <x-ui::countdown />
             <x-ui::tabs>
                 <x-slot:list>
-                    <x-ui::tab name="overview">Overview</x-ui::tab>
+                    <x-ui::tabs.tab name="overview">Overview</x-ui::tabs.tab>
                 </x-slot:list>
-                <x-ui::tab-panel name="overview">Panel copy</x-ui::tab-panel>
+                <x-ui::tabs.panel name="overview">Panel copy</x-ui::tabs.panel>
             </x-ui::tabs>
             <x-ui::dropdown placement="end">
                 <x-slot:trigger>
-                    <x-ui::dropdown-trigger>Account</x-ui::dropdown-trigger>
+                    <x-ui::dropdown.trigger>Account</x-ui::dropdown.trigger>
                 </x-slot:trigger>
                 <li>Settings</li>
             </x-ui::dropdown>
             <x-ui::dialog>
                 <x-slot:trigger>
-                    <x-ui::dialog-trigger>Edit profile</x-ui::dialog-trigger>
+                    <x-ui::dialog.trigger>Edit profile</x-ui::dialog.trigger>
                 </x-slot:trigger>
                 <p>Update the name</p>
             </x-ui::dialog>
             <x-ui::overlay placement="end">
                 <x-slot:trigger>
-                    <x-ui::overlay-trigger>Filters</x-ui::overlay-trigger>
+                    <x-ui::overlay.trigger>Filters</x-ui::overlay.trigger>
                 </x-slot:trigger>
                 <li>Active</li>
             </x-ui::overlay>

@@ -29,8 +29,8 @@ class MenuTest extends TestCase
     {
         $menu = $this->renderMenu(<<<'BLADE'
             <x-ui::menu>
-                <x-ui::menu-item href="/profile" active aria-current="page">Profile</x-ui::menu-item>
-                <x-ui::menu-item active item:class="row" item:data-item="save" wire:click="save" x-on:click="open = false">Save</x-ui::menu-item>
+                <x-ui::menu.item href="/profile" active aria-current="page">Profile</x-ui::menu.item>
+                <x-ui::menu.item active item:class="row" item:data-item="save" wire:click="save" x-on:click="open = false">Save</x-ui::menu.item>
             </x-ui::menu>
             BLADE);
 
@@ -51,8 +51,8 @@ class MenuTest extends TestCase
     {
         $menu = $this->renderMenu(<<<'BLADE'
             <x-ui::menu>
-                <x-ui::menu-item href="/archived" disabled item:class="archived-row" tabindex="0">Archived</x-ui::menu-item>
-                <x-ui::menu-item disabled>Save</x-ui::menu-item>
+                <x-ui::menu.item href="/archived" disabled item:class="archived-row" tabindex="0">Archived</x-ui::menu.item>
+                <x-ui::menu.item disabled>Save</x-ui::menu.item>
             </x-ui::menu>
             BLADE);
 
@@ -67,13 +67,13 @@ class MenuTest extends TestCase
     {
         $menu = $this->renderMenu(<<<'BLADE'
             <x-ui::menu>
-                <x-ui::menu-item heading item:class="group-heading" item:title="Fallback" class="heading" title="Browse">Browse</x-ui::menu-item>
-                <x-ui::menu-item id="more" item:class="submenu-row" details:id="more-details" details:open x-on:click="expanded = true">
+                <x-ui::menu.item heading item:class="group-heading" item:title="Fallback" class="heading" title="Browse">Browse</x-ui::menu.item>
+                <x-ui::menu.item id="more" item:class="submenu-row" details:id="more-details" details:open x-on:click="expanded = true">
                     More
                     <x-slot:submenu class="pl-4">
-                        <x-ui::menu-item href="/reports">Reports</x-ui::menu-item>
+                        <x-ui::menu.item href="/reports">Reports</x-ui::menu.item>
                     </x-slot:submenu>
-                </x-ui::menu-item>
+                </x-ui::menu.item>
             </x-ui::menu>
             BLADE);
 
@@ -93,11 +93,11 @@ class MenuTest extends TestCase
     {
         $menu = $this->renderMenu(<<<'BLADE'
             <x-ui::menu>
-                <x-ui::menu-item :details:open="false">
+                <x-ui::menu.item :details:open="false">
                     More
-                    <x-slot:submenu><x-ui::menu-item>Report</x-ui::menu-item></x-slot:submenu>
-                </x-ui::menu-item>
-                <x-ui::menu-item id="save" details:id="absent" details:open>Save</x-ui::menu-item>
+                    <x-slot:submenu><x-ui::menu.item>Report</x-ui::menu.item></x-slot:submenu>
+                </x-ui::menu.item>
+                <x-ui::menu.item id="save" details:id="absent" details:open>Save</x-ui::menu.item>
             </x-ui::menu>
             BLADE);
 
@@ -111,9 +111,9 @@ class MenuTest extends TestCase
     {
         $dropdown = $this->renderMenu(<<<'BLADE'
             <x-ui::dropdown>
-                <x-slot:trigger><x-ui::dropdown-trigger>Open</x-ui::dropdown-trigger></x-slot:trigger>
+                <x-slot:trigger><x-ui::dropdown.trigger>Open</x-ui::dropdown.trigger></x-slot:trigger>
                 <li><a href="/profile">Profile</a></li>
-                <x-ui::menu-item x-on:click="$dropdown.hide()">Close</x-ui::menu-item>
+                <x-ui::menu.item x-on:click="$dropdown.hide()">Close</x-ui::menu.item>
             </x-ui::dropdown>
             BLADE);
 

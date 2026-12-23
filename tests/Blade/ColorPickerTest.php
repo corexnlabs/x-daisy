@@ -13,13 +13,13 @@ class ColorPickerTest extends TestCase
     public function test_adaptive_picker_has_one_panel_and_named_control_with_forwarding(): void
     {
         $page = $this->render(<<<'BLADE'
-            <x-ui::color-picker id="accent" label="Accent" name="old" native:name="accent_color" native:form="theme"
+            <x-ui::picker.color id="accent" label="Accent" name="old" native:name="accent_color" native:form="theme"
                 value="#AbC" size="sm" color="secondary" x-model="accent" wire:model.live="accent"
                 trigger:class="font-bold" panel:id="accent-panel" hue:class="custom-hue"
                 hex:id="accent-hex" hex:aria-describedby="external" apply:class="uppercase"
                 :swatches="[['value' => 'fff', 'label' => 'Paper'], ['value' => 'invalid'], '#ffffff']">
                 <x-slot:apply data-part="confirm" class="italic">Use color</x-slot:apply>
-            </x-ui::color-picker>
+            </x-ui::picker.color>
             BLADE);
 
         $host = $page->querySelector('#accent[x-as="color-picker"][x-model="accent"]');
@@ -38,7 +38,7 @@ class ColorPickerTest extends TestCase
     public function test_inline_picker_omits_panel_and_empty_palette_and_preserves_readonly_form_value(): void
     {
         $page = $this->render(<<<'BLADE'
-            <x-ui::color-picker mode="inline" name="accent" value="bad value" :swatches="[]" readonly />
+            <x-ui::picker.color mode="inline" name="accent" value="bad value" :swatches="[]" readonly />
             BLADE);
 
         $this->assertNotNull($page->querySelector('[data-color-inline] [role="group"]'));

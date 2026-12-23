@@ -14,16 +14,16 @@ class SequenceComponentsTest extends TestCase
     {
         $page = $this->renderComponent(<<<'BLADE'
             <x-ui::steps id="booking" direction="vertical" class="w-full" aria-label="Booking progress">
-                <x-ui::step label="Choose a room" color="success" />
-                <x-ui::step id="current" current color="primary" class="custom-step" label="Fallback"
+                <x-ui::steps.step label="Choose a room" color="success" />
+                <x-ui::steps.step id="current" current color="primary" class="custom-step" label="Fallback"
                     label:class="font-bold" label:data-part="label"
                     marker:id="fallback" marker:class="ring-2">
                     <x-slot:marker id="marker" class="bg-primary" aria-hidden="true">✓</x-slot:marker>
                     <a href="/review">Review</a>
-                </x-ui::step>
-                <x-ui::step label="<Confirm>" data-content="!" :current="false" />
+                </x-ui::steps.step>
+                <x-ui::steps.step label="<Confirm>" data-content="!" :current="false" />
             </x-ui::steps>
-            <x-ui::steps id="default-steps"><x-ui::step label="One" /></x-ui::steps>
+            <x-ui::steps id="default-steps"><x-ui::steps.step label="One" /></x-ui::steps>
             BLADE);
 
         $steps = $page->querySelector('ol#booking.daisy-steps.daisy-steps-vertical.w-full');
@@ -47,7 +47,7 @@ class SequenceComponentsTest extends TestCase
     {
         $page = $this->renderComponent(<<<'BLADE'
             <x-ui::timeline id="activity" compact snap-icon class="mt-4" aria-label="Activity">
-                <x-ui::timeline-item id="event" class="my-event" box="both" connector="both"
+                <x-ui::timeline.item id="event" class="my-event" box="both" connector="both"
                     before:class="bg-primary" after:class="bg-secondary"
                     start:class="font-bold" start:id="forwarded"
                     middle:data-part="marker" end:class="p-3" end:id="forwarded-end">
@@ -55,10 +55,10 @@ class SequenceComponentsTest extends TestCase
                     <x-slot:middle aria-hidden="true">Done</x-slot:middle>
                     <x-slot:end id="details" class="text-primary"><a href="/booking">Booking</a></x-slot:end>
                     Ignored default
-                </x-ui::timeline-item>
-                <x-ui::timeline-item id="next" box="end" end:data-part="details">
+                </x-ui::timeline.item>
+                <x-ui::timeline.item id="next" box="end" end:data-part="details">
                     <p>Reservation changed.</p>
-                </x-ui::timeline-item>
+                </x-ui::timeline.item>
             </x-ui::timeline>
             <x-ui::timeline direction="horizontal" id="horizontal" />
             BLADE);
@@ -84,9 +84,9 @@ class SequenceComponentsTest extends TestCase
         $page = $this->renderComponent(<<<'BLADE'
             <x-ui::timeline>
                 @foreach (['auto', 'before', 'after', 'both', 'none'] as $mode)
-                    <x-ui::timeline-item :id="$mode" :connector="$mode" before:data-line="before" after:data-line="after">
+                    <x-ui::timeline.item :id="$mode" :connector="$mode" before:data-line="before" after:data-line="after">
                         An event
-                    </x-ui::timeline-item>
+                    </x-ui::timeline.item>
                 @endforeach
             </x-ui::timeline>
             BLADE);
@@ -112,8 +112,8 @@ class SequenceComponentsTest extends TestCase
     {
         $page = $this->renderComponent(<<<'BLADE'
             <x-ui::stats id="metrics" direction="vertical" class="w-full" aria-label="Booking metrics">
-                <x-ui::stat id="cancelled" class="border" heading="Cancelled" :value="0" description="This week" />
-                <x-ui::stat id="guest" heading="Guest" value="Value prop" description="Description prop"
+                <x-ui::stats.stat id="cancelled" class="border" heading="Cancelled" :value="0" description="This week" />
+                <x-ui::stats.stat id="guest" heading="Guest" value="Value prop" description="Description prop"
                     heading:class="font-bold" value:class="text-primary" value:id="forwarded"
                     description:data-part="description" figure:data-part="figure" actions:class="my-4">
                     <x-slot:heading class="uppercase">Host</x-slot:heading>
@@ -122,8 +122,8 @@ class SequenceComponentsTest extends TestCase
                     <x-slot:figure class="size-8"><span>MR</span></x-slot:figure>
                     <x-slot:actions><button type="button" wire:click="book">Book</button></x-slot:actions>
                     Default value
-                </x-ui::stat>
-                <x-ui::stat id="default" heading="Room" value="Fallback">Garden room</x-ui::stat>
+                </x-ui::stats.stat>
+                <x-ui::stats.stat id="default" heading="Room" value="Fallback">Garden room</x-ui::stats.stat>
             </x-ui::stats>
             <x-ui::stats id="horizontal" />
             BLADE);

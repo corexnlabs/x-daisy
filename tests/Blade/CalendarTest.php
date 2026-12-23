@@ -19,7 +19,7 @@ class CalendarTest extends TestCase
                 native:data-control="native" day:class="font-bold" day:data-priority="forwarded"
                 previous:data-action="prev">
                 <x-slot:day class="text-primary" data-priority="slot"><span>Day</span></x-slot:day>
-                <x-ui::date-preset preset="today" data-preset-button="yes">Today</x-ui::date-preset>
+                <x-ui::calendar.preset preset="today" data-preset-button="yes">Today</x-ui::calendar.preset>
             </x-ui::calendar>
             BLADE);
         $page = HTMLDocument::createFromString('<!doctype html>'.$markup);
@@ -44,14 +44,14 @@ class CalendarTest extends TestCase
     public function test_picker_authors_one_adaptive_panel_and_keeps_interactive_accessories_outside_trigger(): void
     {
         $markup = Blade::render(<<<'BLADE'
-            <x-ui::date-picker id="depart" name="depart" mode="dialog" breakpoint="720"
+            <x-ui::picker.date id="depart" name="depart" mode="dialog" breakpoint="720"
                 value="2026-08-12" wire:model.live="departure" size="xl" color="accent" variant="ghost" clearable
                 trigger:data-trigger="custom" panel:class="border-primary" clear-action:aria-label="Clear departure"
                 append:class="text-xs">
                 <x-slot:label>Departure</x-slot:label>
                 <x-slot:value class="font-semibold"><span data-custom-value></span></x-slot:value>
                 <x-slot:append class="daisy-link"><a href="/schedule">Schedule</a></x-slot:append>
-            </x-ui::date-picker>
+            </x-ui::picker.date>
             BLADE);
         $page = HTMLDocument::createFromString('<!doctype html>'.$markup);
         $host = $page->querySelector('#depart[x-as="date-picker"]');
@@ -89,13 +89,13 @@ class CalendarTest extends TestCase
     public function test_preset_group_uses_its_forwarded_caption_in_the_single_picker_panel(): void
     {
         $markup = Blade::render(<<<'BLADE'
-            <x-ui::date-picker id="report" selection="range" months="2" name="period"
+            <x-ui::picker.date id="report" selection="range" months="2" name="period"
                 header:id="calendar-navigation" presets:class="bg-base-100" presets:data-group="reports"
                 presets-label="Saved periods" presets-label:id="saved-periods" presets-label:class="font-bold">
-                <x-ui::date-preset preset="previous-week">Previous week</x-ui::date-preset>
-                <x-ui::date-preset value="2026-08-01/2026-08-31" variant="outline" size="lg" color="accent"
-                    class="font-medium" title="Use the August reporting period">August</x-ui::date-preset>
-            </x-ui::date-picker>
+                <x-ui::picker.date.preset preset="previous-week">Previous week</x-ui::picker.date.preset>
+                <x-ui::picker.date.preset value="2026-08-01/2026-08-31" variant="outline" size="lg" color="accent"
+                    class="font-medium" title="Use the August reporting period">August</x-ui::picker.date.preset>
+            </x-ui::picker.date>
             BLADE);
         $page = HTMLDocument::createFromString('<!doctype html>'.$markup);
         $host = $page->querySelector('#report');
@@ -117,12 +117,12 @@ class CalendarTest extends TestCase
     {
         $markup = Blade::render(<<<'BLADE'
             <x-ui::calendar id="locked" readonly>
-                <x-ui::date-preset value="2026-08-12" class="daisy-btn-xs daisy-btn-ghost">August 12</x-ui::date-preset>
+                <x-ui::calendar.preset value="2026-08-12" class="daisy-btn-xs daisy-btn-ghost">August 12</x-ui::calendar.preset>
             </x-ui::calendar>
             <x-ui::calendar id="custom-day-only">
                 <x-slot:day>Day</x-slot:day>
             </x-ui::calendar>
-            <x-ui::date-picker id="no-presets" />
+            <x-ui::picker.date id="no-presets" />
             BLADE);
         $page = HTMLDocument::createFromString('<!doctype html>'.$markup);
         $group = $page->querySelector('#locked fieldset[aria-labelledby="locked-presets-label"]');
@@ -136,7 +136,7 @@ class CalendarTest extends TestCase
     public function test_local_datetime_draft_fields_stay_out_of_native_form_submission(): void
     {
         $markup = Blade::render(<<<'BLADE'
-            <x-ui::date-picker type="datetime-local" selection="range" name="shift"
+            <x-ui::picker.date type="datetime-local" selection="range" name="shift"
                 value="2026-08-12T09:00/2026-08-12T16:00" min="2026-08-12T08:00"
                 time:class="font-mono" time:name="draft-time" apply:aria-label="Apply shift" />
             BLADE);
