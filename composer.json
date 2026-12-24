@@ -1,5 +1,5 @@
 {
-    "name": "x-as/x-daisy",
+    "name": "corexnlabs/x-daisy",
     "version": "0.1.0",
     "description": "DaisyUI Blade components for the x-as Alpine behaviors.",
     "type": "library",

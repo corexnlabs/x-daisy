@@ -78,24 +78,24 @@ Use the DaisyUI setting below. The package views supply the component classes, i
 
 ```css
 @import "tailwindcss";
-@import "../../vendor/x-as/x-daisy/resources/css/dialog.css";
-@import "../../vendor/x-as/x-daisy/resources/css/panel.css";
-@import "../../vendor/x-as/x-daisy/resources/css/tooltip.css";
-@import "../../vendor/x-as/x-daisy/resources/css/text-field.css";
+@import "../../vendor/corexnlabs/x-daisy/resources/css/dialog.css";
+@import "../../vendor/corexnlabs/x-daisy/resources/css/panel.css";
+@import "../../vendor/corexnlabs/x-daisy/resources/css/tooltip.css";
+@import "../../vendor/corexnlabs/x-daisy/resources/css/text-field.css";
 
 @plugin "daisyui" {
     prefix: "daisy-";
 }
 @plugin "@egoist/tailwindcss-icons";
 
-@source "../../vendor/x-as/x-daisy/resources/views/**/*.blade.php";
+@source "../../vendor/corexnlabs/x-daisy/resources/views/**/*.blade.php";
 @source "../../storage/framework/x-daisy.html";
 ```
 
 Add the icon discovery plugin to your Vite plugins before Tailwind.
 
 ```js
-import { xDaisy } from './vendor/x-as/x-daisy/resources/js/vite.js';
+import { xDaisy } from './vendor/corexnlabs/x-daisy/resources/js/vite.js';
 
 // Inside defineConfig({ ... })
 plugins: [xDaisy(), laravel(/* existing options */), tailwindcss()]
